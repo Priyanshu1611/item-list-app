@@ -51,6 +51,43 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `${tag}: nothing sent to any server (${sent.join(', ')})`);
   await ctx.close();
 }
+
+// GST calculator and HSN finder
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE)) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[calc] pageerror ${e.message}`));
+  await page.goto(BASE + '/gst-calculator/');
+  expect((await page.textContent('#grand')) === '₹1,180.00' && (await page.textContent('#rows')).includes('CGST 9%₹90.00'), 'calculator: ₹1,000 + 18% = ₹1,180 with ₹90 CGST and SGST');
+  await page.check('[name=mode][value=remove]');
+  await page.fill('[name=amount]', '1180');
+  expect((await page.textContent('#rows')).includes('Price before GST₹1,000.00') && (await page.textContent('#grand')) === '₹1,180.00', 'calculator: removing 18% from ₹1,180 leaves ₹1,000');
+  await page.check('[name=where][value=other]');
+  await page.getByRole('radio', { name: '5%', exact: true }).click();
+  await page.fill('[name=amount]', '350');
+  expect((await page.textContent('#rows')).includes('IGST 5%₹16.67') && (await page.textContent('#grand')) === '₹350.00', 'calculator: ₹350 incl. 5% IGST is ₹16.67 tax, like the app');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'calculator: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-21-gst-calculator.png`, fullPage: true });
+  await page.goto(BASE + '/hsn-code-finder/');
+  await page.fill('#q', 'sariya');
+  await page.locator('#res li').first().waitFor();
+  expect((await page.locator('#res li').first().innerText()).includes('7214'), 'HSN finder: sariya finds 7214');
+  await page.fill('#q', 'pvc pipe');
+  await page.waitForTimeout(400);
+  expect((await page.locator('#res').innerText()).includes('3917'), 'HSN finder: pvc pipe finds 3917');
+  await page.fill('#q', '8536');
+  await page.waitForTimeout(400);
+  expect((await page.locator('#res li').first().innerText()).includes('HSN 8536'), 'HSN finder: a code finds itself');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'HSN finder: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-22-hsn-finder.png`, fullPage: true });
+  await page.locator('#res li a').first().click();
+  await page.locator('#items .item').first().waitFor();
+  expect((await page.locator('#items [data-k=hsn]').first().inputValue()) === '8536', 'HSN finder: Use in a bill fills the HSN in the bill maker');
+  expect(sent.length === 0, `calculator and HSN finder send nothing (${sent.join(', ')})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
 process.exit(problems.length ? 1 : 0);

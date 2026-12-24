@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HSN code finder for GST bills, in Hindi and English · HSN कोड · MyDukanBook</title>
+<meta name="description" content="Find HSN and SAC codes for GST bills by item name, in English or Hindi words like sariya and taar. Common codes for hardware, sanitary, paint and electrical shops. HSN कोड खोजें।">
+<link rel="canonical" href="https://mydukanbook.pages.dev/hsn-code-finder/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="HSN code finder for GST bills">
+<meta property="og:description" content="Find HSN and SAC codes for GST bills by item name, in English or Hindi words like sariya and taar. Common codes for hardware, sanitary, paint and electrical shops. HSN कोड खोजें।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/hsn-code-finder/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 28px 0 8px; }
+.intro { color: var(--ink-soft); margin: 0 0 6px; max-width: 46em; }
+.private { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 6px 0 20px; }
+.layout { display: grid; gap: 18px; align-items: start; }
+.panel { background: var(--surface); border-radius: 14px; padding: 18px; }
+.panel h2 { font-size: 19px; margin: 0 0 12px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label small { font-weight: 400; }
+label { display: grid; gap: 3px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+input, select { font: 400 16px/1.3 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"] { border-color: var(--lena); }
+.err { color: var(--lena); font-size: 13px; font-weight: 600; min-height: 0; }
+.seg { display: flex; background: var(--sunk); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; text-align: center; padding: 9px 6px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+.seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); }
+.item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: repeat(6, 1fr); align-items: end; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item .name { grid-column: 1 / 5; } .item .hsn { grid-column: 5 / 7; }
+.item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: span 2; }
+.item .incl { grid-column: 1 / 5; display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 15px; }
+.item .incl input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.item .line { grid-column: 5 / 7; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
+.item .rm { grid-column: 1 / -1; justify-self: start; }
+.totals { position: sticky; top: 12px; border-top: 6px solid var(--mint); }
+.tr { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.grand { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; font-weight: 700; }
+.grand b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.words { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.actions { display: grid; gap: 8px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi { margin: 26px 0; background: var(--surface); border-radius: 14px; padding: 18px; }
+.hi h2 { margin: 0 0 6px; font-size: 22px; }
+.hi p { margin: 0; color: var(--ink-soft); }
+.faq { margin: 0 0 30px; }
+.faq h2 { font-size: 24px; }
+details { background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+footer { border-top: 1px solid var(--line); padding: 20px 0; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.made { text-align: center; color: var(--faint); font-size: 14px; margin: 0 0 18px; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 1.6fr 1fr; }
+  .item { grid-template-columns: 2.6fr 1.1fr 0.8fr 1.1fr 1.1fr 0.8fr 1fr; }
+  .item .name, .item .hsn, .item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: auto; }
+  .item .incl { grid-column: 1 / 5; } .item .line { grid-column: 5 / 8; }
+}
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } .top .login { display: none; } }
+[hidden] { display: none !important; }
+
+.small { color:var(--muted); font-size:14px; margin:0 0 18px; }
+.res { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:10px; }
+.res li { border-top:1px solid var(--line); padding-top:10px; }
+.rt { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.code { font-size:19px; font-variant-numeric:tabular-nums; }
+.m { color:var(--muted); font-size:15px; }
+.codes { width:100%; border-collapse:collapse; }
+.codes th, .codes td { text-align:left; vertical-align:top; padding:8px 6px; border-top:1px solid var(--line); }
+.codes td:first-child { white-space:nowrap; }
+.panel h2 { font-size: 20px; }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an HSN code?", "acceptedAnswer": {"@type": "Answer", "text": "HSN (Harmonized System of Nomenclature) codes classify goods; SAC codes classify services. GST invoices show the code of each item."}}, {"@type": "Question", "name": "How many digits of HSN do I need on my bill?", "acceptedAnswer": {"@type": "Answer", "text": "Businesses with turnover up to ₹5 crore generally show 4 digits on B2B invoices, and larger businesses 6 digits. Confirm what applies to you with your CA."}}, {"@type": "Question", "name": "Does this list show GST rates?", "acceptedAnswer": {"@type": "Answer", "text": "No. Rates changed on 22 September 2025 and can differ within one heading, so check the current rate on the official CBIC GST rate finder."}}, {"@type": "Question", "name": "Where does this list come from?", "acceptedAnswer": {"@type": "Answer", "text": "It is the open HSN and SAC list for Indian shops published by Billing Bazaar under the MIT licence: 446 HSN and 203 SAC codes, mostly 4-digit headings. It is not the full official schedule."}}]}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <a class="btn small login" href="/gst-bill-maker/">GST bill maker</a>
+  <a class="btn small primary" href="/app?utm_source=hsn-code-finder&amp;utm_campaign=madewith">Start free</a>
+</div></header>
+<main class="wrap">
+  <h1>HSN code finder</h1>
+  <p class="intro">Find the HSN code for goods, or the SAC code for services, by name in English, or Hindi words typed in English letters like sariya, nal or taar. Then use it on your bill.</p>
+  <span class="private">Search runs in your browser. Nothing you type is sent to us.</span>
+  <section class="panel">
+    <label><span>Search by item name or code</span><input id="q" type="search" placeholder="e.g. pvc pipe, tap, paint, wire, 7318" autocomplete="off"></label>
+    <p class="small" id="count" aria-live="polite" style="margin:8px 0 0"></p>
+    <ol id="res" class="res"></ol>
+  </section>
+  <section class="panel" style="margin-top:18px">
+    <h2>Common codes for hardware, sanitary, paint and electrical shops</h2>
+    <table class="codes"><thead><tr><th>HSN</th><th>Goods</th></tr></thead><tbody><tr><td><b>2523</b></td><td>Portland cement, aluminous cement, slag cement, supersulphate cement and similar hydraulic cements<br><span class="m">Cement (OPC, PPC), white cement, cement clinker</span></td></tr><tr><td><b>3208</b></td><td>Paints and varnishes based on synthetic polymers or chemically modified natural polymers, dispersed or dissolved in a non-aqueous medium<br><span class="m">Enamel paint, oil-based paints, varnish, lacquer</span></td></tr><tr><td><b>3209</b></td><td>Paints and varnishes based on synthetic polymers or chemically modified natural polymers, dispersed or dissolved in an aqueous medium<br><span class="m">Emulsion paint, acrylic wall paint</span></td></tr><tr><td><b>3917</b></td><td>Tubes, pipes and hoses, and fittings therefor, of plastics<br><span class="m">PVC, CPVC, HDPE pipes, garden hose, plastic pipe fittings</span></td></tr><tr><td><b>3922</b></td><td>Baths, shower-baths, sinks, wash-basins, lavatory seats and covers, flushing cisterns and similar sanitary ware, of plastics<br><span class="m">Plastic toilet seat covers, PVC flushing cisterns</span></td></tr><tr><td><b>3925</b></td><td>Builders&#x27; ware of plastics, n.e.s.<br><span class="m">Plastic water tanks over 300 litres, PVC doors and windows</span></td></tr><tr><td><b>6907</b></td><td>Ceramic flags and paving, hearth or wall tiles; ceramic mosaic cubes<br><span class="m">Floor tiles, wall tiles, vitrified tiles</span></td></tr><tr><td><b>6910</b></td><td>Ceramic sinks, wash basins, baths, water closet pans, flushing cisterns, urinals and similar sanitary fixtures<br><span class="m">Wash basins, western and Indian toilets, urinals</span></td></tr><tr><td><b>7214</b></td><td>Other bars and rods of iron or non-alloy steel, not further worked than forged, hot-rolled, hot-drawn or hot-extruded<br><span class="m">TMT bars, steel rods, saria</span></td></tr><tr><td><b>7306</b></td><td>Other tubes, pipes and hollow profiles of iron or steel<br><span class="m">GI pipes, MS pipes, square and rectangular hollow sections</span></td></tr><tr><td><b>7308</b></td><td>Structures and parts of structures of iron or steel<br><span class="m">Steel structures, shuttering, scaffolding, steel doors and frames</span></td></tr><tr><td><b>7318</b></td><td>Screws, bolts, nuts, coach screws, screw hooks, rivets, cotters, washers and similar articles, of iron or steel<br><span class="m">Screws, nuts, bolts, washers, rivets</span></td></tr><tr><td><b>7324</b></td><td>Sanitary ware and parts thereof, of iron or steel<br><span class="m">Stainless steel kitchen sinks</span></td></tr><tr><td><b>7326</b></td><td>Other articles of iron or steel<br><span class="m">Hooks, wire articles and other steel articles</span></td></tr><tr><td><b>8414</b></td><td>Air or vacuum pumps, air or other gas compressors and fans; ventilating or recycling hoods<br><span class="m">Ceiling fans, table fans, exhaust fans, air compressors, kitchen chimneys</span></td></tr><tr><td><b>8481</b></td><td>Taps, cocks, valves and similar appliances for pipes, boiler shells, tanks, vats or the like<br><span class="m">Water taps, valves, bathroom fittings</span></td></tr><tr><td><b>8536</b></td><td>Electrical apparatus for switching or protecting electrical circuits, for a voltage not exceeding 1,000 volts<br><span class="m">Switches, sockets, plugs, MCBs, fuses, relays</span></td></tr><tr><td><b>8539</b></td><td>Electric filament or discharge lamps; arc lamps; light-emitting diode (LED) light sources<br><span class="m">LED bulbs, CFLs, tube lights, halogen lamps</span></td></tr><tr><td><b>8544</b></td><td>Insulated wire, cable and other insulated electric conductors; optical fibre cables<br><span class="m">House wiring wire, electric cables, data cables, USB cables</span></td></tr><tr><td><b>9405</b></td><td>Luminaires and lighting fittings; illuminated signs and nameplates<br><span class="m">LED panel lights, tube light fittings, chandeliers, table lamps, decorative lights</span></td></tr></tbody></table>
+  </section>
+  <section class="hi" lang="hi">
+    <h2>HSN कोड खोजें</h2>
+    <p>सामान का नाम English या रोमन हिन्दी में लिखिए, जैसे sariya, nal, pipe, paint, taar, और उसका HSN कोड पाइए। फिर उसी कोड से <a href="/gst-bill-maker/">मुफ़्त GST बिल बनाइए</a>। GST दर के लिए CBIC की आधिकारिक साइट देखें।</p>
+  </section>
+<section class="faq"><h2>Questions</h2><details><summary>What is an HSN code?</summary><p>HSN (Harmonized System of Nomenclature) codes classify goods; SAC codes classify services. GST invoices show the code of each item.</p></details><details><summary>How many digits of HSN do I need on my bill?</summary><p>Businesses with turnover up to ₹5 crore generally show 4 digits on B2B invoices, and larger businesses 6 digits. Confirm what applies to you with your CA.</p></details><details><summary>Does this list show GST rates?</summary><p>No. Rates changed on 22 September 2025 and can differ within one heading, so check the current rate on the official CBIC GST rate finder.</p></details><details><summary>Where does this list come from?</summary><p>It is the open HSN and SAC list for Indian shops published by Billing Bazaar under the MIT licence: 446 HSN and 203 SAC codes, mostly 4-digit headings. It is not the full official schedule.</p></details></section>
+  <div class="cta" style="margin-bottom:18px"><p>Save the HSN code with each item once, and it prints on every bill.</p><a class="btn primary" href="/app?utm_source=hsn-code-finder&amp;utm_campaign=madewith">Save bills and keep khata: Start free</a></div>
+  <p class="small">Source: <a href="https://github.com/zee4refer/hsn-sac-codes-india" rel="noopener">HSN and SAC codes for Indian shops</a> by Billing Bazaar, used under the <a href="/hsn-code-finder/data/LICENSE.txt">MIT licence</a>. Codes follow the official HSN headings; check rates on the <a href="https://cbic-gst.gov.in/gst-goods-services-rates.html" rel="noopener">CBIC GST rate finder</a> and confirm the exact code for your product with your CA.</p>
+  <p class="made">Made free with <a href="/?utm_source=hsn-code-finder&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-bill-maker/">Free GST bill maker</a> · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
+<script>
+(function () {
+  var q = document.getElementById('q'), res = document.getElementById('res'), count = document.getElementById('count'), data = null;
+  function load() { if (data) return Promise.resolve(data); return fetch('/hsn-code-finder/data/codes.json').then(function (r) { return r.json(); }).then(function (d) { data = d; return d; }); }
+  function score(x, words, digits) {
+    if (digits) return x.c.indexOf(digits) === 0 ? 100 - x.c.length : -1;
+    var hay = (x.w + ' ' + x.i + ' ' + x.d + ' ' + x.g).toLowerCase(), s = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i], re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!re.test(hay)) return -1;
+      if ((' ' + x.w.toLowerCase() + ' ').indexOf(' ' + w) >= 0) s += 3;
+      if (x.d.toLowerCase().indexOf(w) >= 0) s += 2;
+      s += 1;
+    }
+    return s;
+  }
+  function show() {
+    var v = q.value.trim().toLowerCase();
+    res.textContent = '';
+    if (v.length < 2) { count.textContent = ''; return; }
+    load().then(function (d) {
+      var digits = /^\d+$/.test(v) ? v : '', words = v.split(/\s+/).filter(Boolean);
+      var hits = d.map(function (x) { return { x: x, s: score(x, words, digits) }; }).filter(function (h) { return h.s >= 0; })
+        .sort(function (a, b) { return b.s - a.s || a.x.c.localeCompare(b.x.c); }).slice(0, 30);
+      count.textContent = hits.length ? (hits.length === 30 ? 'Top 30 matches' : hits.length + (hits.length === 1 ? ' match' : ' matches')) : 'No match. Try another word, or ask your CA for the exact code.';
+      hits.forEach(function (h) {
+        var x = h.x, li = document.createElement('li');
+        var top = document.createElement('div'); top.className = 'rt';
+        var code = document.createElement('b'); code.className = 'code'; code.textContent = x.t + ' ' + x.c;
+        var use = document.createElement('a'); use.className = 'btn small'; use.textContent = 'Use in a bill';
+        use.href = '/gst-bill-maker/?hsn=' + encodeURIComponent(x.c) + '&item=' + encodeURIComponent((x.i.split(',')[0] || '').trim().slice(0, 60));
+        top.appendChild(code); top.appendChild(use);
+        var dsc = document.createElement('div'); dsc.textContent = x.d;
+        var ex = document.createElement('div'); ex.className = 'm'; ex.textContent = x.i;
+        li.appendChild(top); li.appendChild(dsc); if (x.i) li.appendChild(ex);
+        res.appendChild(li);
+      });
+    }).catch(function () { count.textContent = 'Could not load the list. Check your internet and try again.'; });
+  }
+  var t; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(show, 120); });
+  var p = new URLSearchParams(location.search).get('q'); if (p) { q.value = p.slice(0, 60); show(); }
+
+  // Page visit count only, same as the other pages. Nothing you type is sent.
+  if (!/^(localhost|127\.)/.test(location.hostname)) {
+    var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks', qs = new URLSearchParams(location.search), ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+    if (ref === location.hostname) ref = '';
+    var track = function (kind) {
+      fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (qs.get('utm_source') || '').slice(0, 80) || null,
+          utm_medium: (qs.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80) || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+    };
+    document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+    track('visit');
+  }
+})();
+</script>
+</body>
+</html>

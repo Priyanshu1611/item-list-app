@@ -182,7 +182,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
     <details><summary>How is CGST, SGST or IGST decided?</summary><p>When the customer's state is the same as your shop's state, the tax is split into CGST and SGST. When it is a different state, IGST is charged. If you leave the customer's state empty, your shop's state is used.</p></details>
     <details><summary>Does it keep a record of my bills?</summary><p>No. Each bill is made once and printed or shared. To save bills with their own numbering and keep an udhaar khata, use the free MyDukanBook app.</p></details>
   </section>
-  <p class="made">Made free with <a href="/?utm_source=billmaker&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/hardware-shop-billing-app/">Billing app for hardware shops</a></p>
+  <p class="made">Made free with <a href="/?utm_source=billmaker&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a> · <a href="/hardware-shop-billing-app/">Billing app for hardware shops</a></p>
 </main>
 
 <footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
@@ -190,7 +190,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
 <template id="item-t">
   <div class="item">
     <label class="name">Item<input data-k="name" maxlength="120" required></label>
-    <label class="hsn">HSN / SAC<input data-k="hsn" maxlength="8" inputmode="numeric"></label>
+    <label class="hsn"><span>HSN / SAC <small><a href="/hsn-code-finder/" target="_blank" rel="noopener">find</a></small></span><input data-k="hsn" maxlength="8" inputmode="numeric"></label>
     <label class="qty">Qty<input data-k="qty" inputmode="decimal" value="1"></label>
     <label class="unit">Unit<select data-k="unit"><option>pcs</option><option>kg</option><option>g</option><option>ltr</option><option>ml</option><option>mtr</option><option>box</option><option>pack</option><option>dozen</option><option>bag</option><option>set</option><option>pair</option></select></label>
     <label class="rate">Rate ₹<input data-k="rate" inputmode="decimal"></label>
@@ -348,7 +348,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
   f.elements.date.value = todayIST();
   f.elements.number.value = 'INV/' + M.financialYear(new Date()) + '/0001';
   if (saved.s_name && !saved.s_gstin) f.elements.kind.value = 'non_gst';
-  addItem();
+  // From the HSN finder: /gst-bill-maker/?hsn=3917&item=PVC pipes
+  var from = new URLSearchParams(location.search), fh = (from.get('hsn') || '').replace(/\D/g, '').slice(0, 8);
+  addItem(fh ? { hsn: fh, name: (from.get('item') || '').slice(0, 120) } : null);
   update();
 
   // Page visit count only (no bill details), same as the other pages.

@@ -14,7 +14,7 @@ cpSync('web/landing', DIST, { recursive: true, filter: (src) => !src.endsWith('p
 
 // Install-as-app support (manifest, icons, service worker) on the home page and in the app.
 const pwaHead = readFileSync('web/landing/pwa-head.html', 'utf8');
-for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html', 'hardware-shop-billing-app/index.html', 'gst-bill-maker/index.html']) {
+for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html', 'hardware-shop-billing-app/index.html', 'gst-bill-maker/index.html', 'gst-calculator/index.html', 'hsn-code-finder/index.html']) {
   const f = join(DIST, page), html = readFileSync(f, 'utf8');
   if (!html.includes('</head>')) throw new Error(`${page} has no </head>`);
   let out = html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>');
