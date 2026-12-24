@@ -35,3 +35,16 @@ export function upiQrSvg(p: UpiPay, px = 120): string {
   const cell = Math.max(2, Math.floor(px / (qr.getModuleCount() + 4)));
   return qr.createSvgTag({ cellSize: cell, margin: cell * 2, scalable: false });
 }
+
+/**
+ * The same QR as a raster <img> (GIF data URL). html2canvas (used to make the
+ * web PDF) does not render inline SVG reliably, so the PDF path uses this.
+ */
+export function upiQrImg(p: UpiPay, px = 120): string {
+  const qr = qrcode(0, 'M');
+  qr.addData(upiUri(p));
+  qr.make();
+  const cell = Math.max(2, Math.round(px / (qr.getModuleCount() + 4)));
+  const url = qr.createDataURL(cell, cell * 2);
+  return `<img src="${url}" width="${px}" height="${px}" alt="UPI QR" style="display:block;image-rendering:pixelated" />`;
+}

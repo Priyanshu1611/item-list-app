@@ -9,7 +9,7 @@ import { amountInWords } from './amountInWords';
 import { plainAmount, qty as fmtQty, shortDate } from '../../lib/format';
 import { stateName } from '../../lib/states';
 import type { Invoice, InvoiceLine } from './api';
-import { isUpiId, payPageUrl, upiQrSvg } from '../../lib/upi';
+import { isUpiId, payPageUrl, upiQrSvg, upiQrImg } from '../../lib/upi';
 import { madeWithHtml, madeWithText } from '../../lib/madeWith';
 
 const upiFor = (inv: Invoice, amount: number) => ({ pa: inv.seller.upi_id ?? '', pn: inv.seller.trade_name || inv.seller.name, am: amount, tn: inv.number });
@@ -38,7 +38,7 @@ export function invoiceTitle(inv: Pick<Invoice, 'kind' | 'doc'>) {
   return inv.kind === 'gst' ? 'Tax Invoice' : 'Bill';
 }
 
-export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize = 'a4'): string {
+export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize = 'a4', rasterQr = false): string {
   const s = inv.seller;
   const gst = inv.kind === 'gst';
   const est = inv.doc === 'estimate';
@@ -119,7 +119,7 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
   ${taxTable}
   ${inv.notes ? `<div style="margin-top:6px"><span class="muted">Note:</span> ${esc(inv.notes)}</div>` : ''}
   ${est ? '<div style="margin-top:8px"><b>This is an estimate, not a tax invoice.</b> Prices may change.</div>' : ''}
-  ${est ? '' : isUpiId(s.upi_id) && due > 0 ? `<div class="upi"><div>${upiQrSvg(upiFor(inv, due), narrow ? 110 : 120)}</div><div>Scan to pay <b>₹${money(due)}</b><br>with any UPI app<br><span class="muted">UPI: ${esc(s.upi_id)}</span></div></div>` : s.upi_id ? `<div style="margin-top:6px" class="muted">UPI: ${esc(s.upi_id)}</div>` : ''}
+  ${est ? '' : isUpiId(s.upi_id) && due > 0 ? `<div class="upi"><div>${(rasterQr ? upiQrImg : upiQrSvg)(upiFor(inv, due), narrow ? 110 : 120)}</div><div>Scan to pay <b>₹${money(due)}</b><br>with any UPI app<br><span class="muted">UPI: ${esc(s.upi_id)}</span></div></div>` : s.upi_id ? `<div style="margin-top:6px" class="muted">UPI: ${esc(s.upi_id)}</div>` : ''}
   ${s.footer ? `<div style="margin-top:8px" class="${narrow ? 'c' : ''}">${esc(s.footer)}</div>` : ''}
   ${cancelled && inv.cancel_reason ? `<div style="margin-top:6px;color:#B3261E">Cancelled: ${esc(inv.cancel_reason)}</div>` : ''}
   ${gst && !narrow && !est ? `<div class="sign">For ${esc(s.name)}<br><br><br>Authorised signatory</div>` : ''}

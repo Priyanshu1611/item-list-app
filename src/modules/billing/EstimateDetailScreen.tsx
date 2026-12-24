@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Screen, Divider, Txt, Button, Loading, ErrorBox, useToast, useLayout, color as C, space, radius } from '../../ui';
 import { useT } from '../../lib/i18n';
 import { useQuery } from '../../lib/query';
@@ -41,12 +41,12 @@ export function EstimateDetailScreen({ estimateId, onBack, onMakeBill, onOpenBil
       {e.status === 'open'
         ? <Button title={t('est_make_bill')} icon="receipt-text-outline" variant="brand" full onPress={() => onMakeBill(e.id)} testID="est-make-bill" />
         : e.invoice_id ? <Button title={t('est_view_bill', { no: e.invoice_number ?? '' })} icon="receipt-text" variant="secondary" full onPress={() => onOpenBill(e.invoice_id!)} testID="est-open-bill" /> : null}
-      <Button title={t('share_whatsapp')} icon="whatsapp" full onPress={() => sendWhatsApp(invoiceText(doc, e.lines), e.buyer_phone)} testID="est-whatsapp" />
+      <Button title={t('share_whatsapp')} icon="whatsapp" full loading={busy === 'share'} onPress={() => run('share', () => shareBillPdf(doc, e.lines, 'a4'))} testID="est-whatsapp" />
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button title={t('print_a4')} icon="printer-outline" variant="secondary" style={{ flex: 1 }} loading={busy === 'a4'} onPress={() => run('a4', () => printBill(doc, e.lines, 'a4'))} testID="est-print" />
         <Button title={t('print_receipt')} icon="receipt" variant="secondary" style={{ flex: 1 }} loading={busy === '80'} onPress={() => run('80', () => printBill(doc, e.lines, '80mm'))} />
       </View>
-      {Platform.OS !== 'web' ? <Button title={t('share_pdf')} icon="file-pdf-box" variant="secondary" full loading={busy === 'pdf'} onPress={() => run('pdf', () => shareBillPdf(doc, e.lines))} /> : null}
+      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(doc, e.lines), e.buyer_phone)} />
     </View>
   );
 

@@ -75,7 +75,7 @@ const en = {
   clear: 'Clear', review_bill: 'Review bill', edit_items: 'Edit items', paid_must: 'Paid amount must be between 0 and the total.',
 
   bill_no: 'Bill no.', print_a4: 'Print (A4)', print_receipt: 'Print receipt (80 mm)', share_whatsapp: 'Send on WhatsApp',
-  share_pdf: 'Share PDF', cancel_bill: 'Cancel bill', cancel_reason: 'Reason for cancelling',
+  share_pdf: 'Share PDF', send_text: 'Send as text + pay link', cancel_bill: 'Cancel bill', cancel_reason: 'Reason for cancelling',
   cancel_title: 'Cancel bill {no}?', cancel_body: 'The bill stays in your records marked cancelled. Its amount is reversed in the khata.',
   keep_bill: 'Keep bill', bill_cancelled: 'Bill cancelled', open_khata: 'Open khata', paid_by: 'Paid by {mode}',
   balance_due: 'Balance due', place_of_supply: 'Place of supply', hsn: 'HSN', bill_whatsapp: 'Bill {no} from {shop}\nAmount: {amount}\nDate: {date}',
@@ -213,7 +213,7 @@ const hi: Record<Key, string> = {
   clear: 'साफ़ करें', review_bill: 'बिल देखें', edit_items: 'सामान बदलें', paid_must: 'दी गई रकम 0 और कुल रकम के बीच होनी चाहिए।',
 
   bill_no: 'बिल नं.', print_a4: 'प्रिंट (A4)', print_receipt: 'रसीद प्रिंट (80 mm)', share_whatsapp: 'WhatsApp पर भेजें',
-  share_pdf: 'PDF भेजें', cancel_bill: 'बिल रद्द करें', cancel_reason: 'रद्द करने का कारण',
+  share_pdf: 'PDF भेजें', send_text: 'टेक्स्ट + पेमेंट लिंक भेजें', cancel_bill: 'बिल रद्द करें', cancel_reason: 'रद्द करने का कारण',
   cancel_title: 'बिल {no} रद्द करें?', cancel_body: 'बिल रिकॉर्ड में "रद्द" लिखा रहेगा। खाते में इसकी रकम वापस हो जाएगी।',
   keep_bill: 'बिल रखें', bill_cancelled: 'बिल रद्द हो गया', open_khata: 'खाता खोलें', paid_by: '{mode} से भुगतान',
   balance_due: 'बाकी रकम', place_of_supply: 'आपूर्ति का स्थान', hsn: 'HSN', bill_whatsapp: '{shop} से बिल {no}\nरकम: {amount}\nतारीख: {date}',

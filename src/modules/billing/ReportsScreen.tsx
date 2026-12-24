@@ -29,7 +29,8 @@ export function ReportsScreen({ shopId, onBack }: { shopId: string; onBack: () =
   const label = `${MONTHS[m - 1]} ${y}`;
 
   const bills = useQuery(`rep:bills:${shopId}:${ym}`, () => listBills(shopId, { from, to, limit: 2000 }));
-  const purch = useQuery(`rep:pur:${shopId}:${ym}`, () => listPurchases(shopId, { from, to, limit: 2000 }));
+  // listPurchases can fail if the purchases table isn't live yet (migration 019); treat that as no purchases.
+  const purch = useQuery(`rep:pur:${shopId}:${ym}`, () => listPurchases(shopId, { from, to, limit: 2000 }).catch(() => []));
   const bal = useQuery(`rep:bal:${shopId}`, () => listBalances(shopId));
 
   const r = useMemo(() => {

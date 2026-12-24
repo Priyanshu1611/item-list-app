@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Screen, Group, Divider, Txt, Button, Loading, ErrorBox, useToast, useConfirm, useLayout, color as C, space, radius } from '../../ui';
 import { useT } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
@@ -47,12 +47,12 @@ export function BillDetailScreen({ billId, isAdmin, onBack, onOpenParty }: { bil
 
   const actions = (
     <View style={{ gap: space.sm }}>
-      <Button title={t('share_whatsapp')} icon="whatsapp" full onPress={() => sendWhatsApp(invoiceText(inv, lines), inv.buyer_phone)} testID="bill-whatsapp" />
+      <Button title={t('share_whatsapp')} icon="whatsapp" full loading={busy === 'share'} onPress={() => run('share', () => shareBillPdf(inv, lines, 'a4'))} testID="bill-whatsapp" />
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button title={t('print_a4')} icon="printer-outline" variant="secondary" style={{ flex: 1 }} loading={busy === 'a4'} onPress={() => run('a4', () => printBill(inv, lines, 'a4'))} testID="bill-print" />
         <Button title={t('print_receipt')} icon="receipt" variant="secondary" style={{ flex: 1 }} loading={busy === '80'} onPress={() => run('80', () => printBill(inv, lines, '80mm'))} />
       </View>
-      {Platform.OS !== 'web' ? <Button title={t('share_pdf')} icon="file-pdf-box" variant="secondary" full loading={busy === 'pdf'} onPress={() => run('pdf', () => shareBillPdf(inv, lines))} /> : null}
+      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(inv, lines), inv.buyer_phone)} />
       {inv.party_id && onOpenParty ? <Button title={t('open_khata')} icon="book-open-variant" variant="ghost" full onPress={() => onOpenParty(inv.party_id!)} /> : null}
       {isAdmin && !cancelled ? <Button title={t('cancel_bill')} icon="close-circle-outline" variant="danger" full loading={busy === 'cancel'} onPress={doCancel} testID="bill-cancel" /> : null}
     </View>

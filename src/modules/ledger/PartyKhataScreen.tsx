@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Screen, Group, Divider, Txt, Button, IconButton, Field, Chips, Sheet, Loading, ErrorBox, Empty, useToast, useConfirm, useLayout, color as C, space, radius } from '../../ui';
 import { useT } from '../../lib/i18n';
+import { PURCHASES_LIVE } from '../../lib/features';
 import { useQuery, invalidate } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { rupees, shortDate, parseAmount, todayIST } from '../../lib/format';
@@ -75,7 +76,7 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
         {balance > 0 && voiceOk ? <Button title={t('voice_btn')} icon="microphone-outline" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="party-voice" /> : null}
         {p.phone ? <Button title={t('call')} icon="phone-outline" variant="secondary" size="sm" onPress={() => callPhone(p.phone!)} /> : null}
         {onNewBill && p.kind !== 'supplier' ? <Button title={t('new_bill')} icon="receipt-text-plus-outline" variant="secondary" size="sm" onPress={() => onNewBill(p.id)} /> : null}
-        {onNewPurchase && p.kind === 'supplier' ? <Button title={t('new_purchase_btn')} icon="truck-plus-outline" variant="secondary" size="sm" onPress={() => onNewPurchase(p.id)} testID="party-new-purchase" /> : null}
+        {PURCHASES_LIVE && onNewPurchase && p.kind === 'supplier' ? <Button title={t('new_purchase_btn')} icon="truck-plus-outline" variant="secondary" size="sm" onPress={() => onNewPurchase(p.id)} testID="party-new-purchase" /> : null}
       </View>
     </View>
   );
