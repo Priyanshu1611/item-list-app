@@ -15,6 +15,7 @@ import { getEstimate } from '../modules/billing/estimates';
 import { GstSummaryScreen } from '../modules/billing/GstSummaryScreen';
 import { KhataScreen } from '../modules/ledger/KhataScreen';
 import { PartyKhataScreen } from '../modules/ledger/PartyKhataScreen';
+import { NewPurchaseScreen } from '../modules/purchases/NewPurchaseScreen';
 import { ItemsScreen } from '../modules/catalog/ItemsScreen';
 import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
 import { ShopScreen } from '../modules/shop/ShopScreen';
@@ -42,6 +43,7 @@ function Screens({ route }: { route: Route }) {
   const openBill = (id: string) => nav.push({ name: 'bill', params: { id } });
   const openParty = (id: string) => nav.push({ name: 'party', params: { id } });
   const newBill = (partyId?: string) => nav.push({ name: 'newbill', params: { partyId } });
+  const newPurchase = (supplierId?: string) => nav.push({ name: 'newpurchase', params: { supplierId } });
   const gst = () => nav.push({ name: 'gst' });
 
   switch (route.name) {
@@ -61,7 +63,9 @@ function Screens({ route }: { route: Route }) {
       return <KhataScreen shopId={s.shopId} isAdmin={isAdmin} onOpen={openParty} />;
     case 'party':
       return <PartyKhataScreen partyId={p.id} shopId={s.shopId} shopName={s.shop.legal_name || s.shop.name} shopUpi={s.shop.upi_id} userId={s.profile.id} isAdmin={isAdmin} onBack={nav.back}
-        onOpenSource={(_k, id) => openBill(id)} onNewBill={(id) => newBill(id)} />;
+        onOpenSource={(_k, id) => openBill(id)} onNewBill={(id) => newBill(id)} onNewPurchase={(id) => newPurchase(id)} />;
+    case 'newpurchase':
+      return <NewPurchaseRoute supplierId={p.supplierId} />;
     case 'items':
       return <ItemsScreen shopId={s.shopId} role={s.role} onAdd={() => nav.push({ name: 'item' })} onEdit={(item) => nav.push({ name: 'item', params: { item } })} />;
     case 'item':
@@ -73,6 +77,15 @@ function Screens({ route }: { route: Route }) {
     default:
       return null;
   }
+}
+
+function NewPurchaseRoute({ supplierId }: { supplierId?: string }) {
+  const s = useShop();
+  const nav = useNav();
+  const supp = useQuery(supplierId ? `parties:one:${supplierId}` : null, () => getParty(supplierId!));
+  if (supplierId && supp.loading) return null;
+  return <NewPurchaseScreen key={supplierId ?? 'none'} shop={s.shop} initialSupplier={supp.data ?? null}
+    onBack={nav.canGoBack ? nav.back : undefined} onSaved={(id) => nav.replace({ name: 'party', params: { id } })} />;
 }
 
 function NewBillRoute({ partyId, estimateId }: { partyId?: string; estimateId?: string }) {

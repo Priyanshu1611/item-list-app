@@ -5,7 +5,7 @@ export type EntryMode = 'cash' | 'upi' | 'card' | 'bank' | 'cheque' | 'other';
 
 export interface Entry {
   id: string; party_id: string; entry_date: string; direction: Direction; amount: number;
-  mode: EntryMode | null; note: string | null; source_kind: 'manual' | 'invoice' | 'invoice_payment' | 'invoice_cancel';
+  mode: EntryMode | null; note: string | null; source_kind: 'manual' | 'invoice' | 'invoice_payment' | 'invoice_cancel' | 'purchase' | 'purchase_payment' | 'purchase_cancel';
   source_id: string | null; source_ref: string | null; created_at: string; deleted_at: string | null;
 }
 

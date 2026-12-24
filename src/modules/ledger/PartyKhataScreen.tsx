@@ -18,9 +18,9 @@ import { balanceTone } from './KhataScreen';
 /**
  * onOpenSource is passed in by the app shell, so the khata never imports billing.
  */
-export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, isAdmin, onBack, onOpenSource, onNewBill }: {
+export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, isAdmin, onBack, onOpenSource, onNewBill, onNewPurchase }: {
   partyId: string; shopId: string; shopName: string; shopUpi?: string | null; userId: string; isAdmin: boolean; onBack: () => void;
-  onOpenSource?: (kind: Entry['source_kind'], id: string) => void; onNewBill?: (partyId: string) => void;
+  onOpenSource?: (kind: Entry['source_kind'], id: string) => void; onNewBill?: (partyId: string) => void; onNewPurchase?: (partyId: string) => void;
 }) {
   const t = useT();
   const toast = useToast();
@@ -74,7 +74,8 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
         {balance > 0 ? <Button title={t('remind')} icon="whatsapp" variant="secondary" size="sm" onPress={remind} testID="party-remind" /> : null}
         {balance > 0 && voiceOk ? <Button title={t('voice_btn')} icon="microphone-outline" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="party-voice" /> : null}
         {p.phone ? <Button title={t('call')} icon="phone-outline" variant="secondary" size="sm" onPress={() => callPhone(p.phone!)} /> : null}
-        {onNewBill ? <Button title={t('new_bill')} icon="receipt-text-plus-outline" variant="secondary" size="sm" onPress={() => onNewBill(p.id)} /> : null}
+        {onNewBill && p.kind !== 'supplier' ? <Button title={t('new_bill')} icon="receipt-text-plus-outline" variant="secondary" size="sm" onPress={() => onNewBill(p.id)} /> : null}
+        {onNewPurchase && p.kind === 'supplier' ? <Button title={t('new_purchase_btn')} icon="truck-plus-outline" variant="secondary" size="sm" onPress={() => onNewPurchase(p.id)} testID="party-new-purchase" /> : null}
       </View>
     </View>
   );
@@ -84,8 +85,12 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
   ) : (
     <Group title={t('entries')}>
       {entries.data.map((e, i) => {
-        const fromBill = e.source_kind !== 'manual' && e.source_id;
-        const label = e.source_ref ? t(e.source_kind === 'invoice_payment' ? 'paid_on_bill' : e.source_kind === 'invoice_cancel' ? 'bill_cancelled_entry' : 'from_bill', { no: e.source_ref }) : e.note || (e.direction === 'gave' ? t('gave_hint') : t('got_hint'));
+        const isInvoice = e.source_kind.startsWith('invoice');
+        const isPurchase = e.source_kind.startsWith('purchase');
+        const fromBill = isInvoice && e.source_id;
+        const label = isPurchase
+          ? t(e.source_kind === 'purchase_payment' ? 'pur_paid_on' : e.source_kind === 'purchase_cancel' ? 'pur_cancelled_entry' : 'pur_from', { no: e.source_ref ?? '' })
+          : e.source_ref ? t(e.source_kind === 'invoice_payment' ? 'paid_on_bill' : e.source_kind === 'invoice_cancel' ? 'bill_cancelled_entry' : 'from_bill', { no: e.source_ref }) : e.note || (e.direction === 'gave' ? t('gave_hint') : t('got_hint'));
         const body = (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60 }}>
             <View style={{ flex: 1, minWidth: 0 }}>

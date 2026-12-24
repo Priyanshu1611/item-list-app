@@ -9,13 +9,13 @@ import { isValidGstin } from '../../lib/gstin';
 import { StatePicker } from './StatePicker';
 import { Party, PartyKind, createParty, updateParty } from './api';
 
-export function PartyFormSheet({ visible, shopId, party, isAdmin, initialName, onClose, onSaved }: {
-  visible: boolean; shopId: string; party?: Party | null; isAdmin: boolean; initialName?: string;
+export function PartyFormSheet({ visible, shopId, party, isAdmin, initialName, initialKind, onClose, onSaved }: {
+  visible: boolean; shopId: string; party?: Party | null; isAdmin: boolean; initialName?: string; initialKind?: PartyKind;
   onClose: () => void; onSaved: (p: Party) => void;
 }) {
   const t = useT();
   const toast = useToast();
-  const [kind, setKind] = useState<PartyKind>(party?.kind ?? 'customer');
+  const [kind, setKind] = useState<PartyKind>(party?.kind ?? initialKind ?? 'customer');
   const [name, setName] = useState(party?.name ?? initialName ?? '');
   const [phone, setPhone] = useState(party?.phone ?? '');
   const [gstin, setGstin] = useState(party?.gstin ?? '');
@@ -27,11 +27,11 @@ export function PartyFormSheet({ visible, shopId, party, isAdmin, initialName, o
 
   React.useEffect(() => {
     if (visible) {
-      setKind(party?.kind ?? 'customer'); setName(party?.name ?? initialName ?? ''); setPhone(party?.phone ?? '');
+      setKind(party?.kind ?? initialKind ?? 'customer'); setName(party?.name ?? initialName ?? ''); setPhone(party?.phone ?? '');
       setGstin(party?.gstin ?? ''); setState(party?.state_code ?? null); setAddress(party?.address ?? '');
       setOpening(party?.opening_balance ? String(party.opening_balance) : ''); setErrors({});
     }
-  }, [visible, party, initialName]);
+  }, [visible, party, initialName, initialKind]);
 
   const save = async () => {
     const e: Record<string, string> = {};

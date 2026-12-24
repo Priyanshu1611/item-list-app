@@ -180,4 +180,58 @@ reset role;
 set local role anon;
 select test.fails($$select create_estimate('{}'::jsonb)$$, 'permission denied', 'anon cannot make estimates');
 rollback;
+
+-- ---------- purchases + supplier khata ----------
+-- A supplier for shop A (committed, as owner).
+set role authenticated; select set_config('request.jwt.claim.sub', :'A_OWNER', false);
+insert into parties (id, business_id, kind, name, phone, state_code, opening_balance) values
+  ('99999999-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000000', 'supplier', 'Gupta Wholesale', '9833000000', '27', -2000);
+reset role;
+
+begin; set local role authenticated; select set_config('request.jwt.claim.sub', :'A_STAFF', true);
+-- A GST purchase of 11800 (1800 GST), 5000 paid by UPI.
+select set_config('test.pur', (create_purchase(jsonb_build_object(
+  'client_ref', '00000000-0000-0000-0000-0000000000d1', 'kind', 'gst', 'purchase_date', '2026-12-24',
+  'supplier_id', '99999999-0000-0000-0000-000000000003', 'supplier_ref', 'GW-452',
+  'grand_total', 11800, 'tax_total', 1800, 'paid_amount', 5000, 'payment_mode', 'upi')) ->> 'id'), true);
+select test.ok((select number from purchases where id = current_setting('test.pur')::uuid) = 'PUR/26-27/0001', 'first purchase number PUR/26-27/0001');
+select test.ok((select taxable_total || '|' || tax_total || '|' || grand_total from purchases where id = current_setting('test.pur')::uuid) = '10000.00|1800.00|11800.00', 'purchase taxable = grand - tax');
+-- khata: got goods 11800 (owe more), gave 5000 (paid): balance = -2000 - 11800 + 5000 = -8800
+select test.ok((select string_agg(direction || ':' || amount || ':' || source_kind, ',' order by source_kind) from ledger_entries where source_id = current_setting('test.pur')::uuid)
+               = 'got:11800.00:purchase,gave:5000.00:purchase_payment', 'purchase posts to supplier khata: got 11800, gave 5000');
+select test.ok((select balance from party_balances where party_id = '99999999-0000-0000-0000-000000000003') = -8800, 'shop owes supplier 8800 after purchase');
+-- no sale, no invoice, no GST output from a purchase
+select test.ok((select count(*) from invoices where party_id = '99999999-0000-0000-0000-000000000003') = 0, 'a purchase makes no bill');
+-- idempotent on client_ref
+select test.ok((create_purchase(jsonb_build_object('client_ref', '00000000-0000-0000-0000-0000000000d1', 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 1)) ->> 'id') = current_setting('test.pur'), 'retry with same client_ref returns the same purchase');
+select test.ok((select count(*) from purchases) = 1, 'no duplicate purchase created');
+-- validation
+select test.fails($$select create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'supplier_id', '99999999-0000-0000-0000-000000000002', 'grand_total', 100))$$, 'only be from a supplier', 'cannot buy from a customer party');
+select test.fails($$select create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 0))$$, 'Enter the bill amount', 'purchase needs an amount');
+select test.fails($$select create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'kind', 'gst', 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 100, 'tax_total', 200))$$, 'GST amount cannot be more', 'tax cannot exceed the bill');
+select test.fails($$select create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 100, 'paid_amount', 200))$$, 'Paid amount cannot be more', 'paid cannot exceed the bill');
+-- a non-GST purchase forces tax to 0
+select test.ok((create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'kind', 'non_gst', 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 500, 'tax_total', 90)) ->> 'tax_total')::numeric = 0, 'non-GST purchase has no tax');
+-- purchase rows cannot be edited or hand-forged into the khata
+select test.fails($$update purchases set grand_total = 1$$, 'permission denied', 'purchases cannot be edited directly');
+select test.fails($$insert into ledger_entries (business_id, party_id, direction, amount, source_kind) values ('aaaaaaaa-0000-0000-0000-000000000000', '99999999-0000-0000-0000-000000000003', 'got', 1, 'purchase')$$, 'row-level security', 'staff cannot forge purchase khata entries');
+-- staff cannot cancel; owner can, and it reverses the khata
+select test.fails($$select cancel_purchase(current_setting('test.pur')::uuid)$$, 'Only the shop owner', 'staff cannot cancel a purchase');
+rollback;
+
+begin; set local role authenticated; select set_config('request.jwt.claim.sub', :'A_OWNER', true);
+select set_config('test.pur2', (create_purchase(jsonb_build_object('client_ref', gen_random_uuid(), 'supplier_id', '99999999-0000-0000-0000-000000000003', 'grand_total', 3000, 'paid_amount', 0)) ->> 'id'), true);
+select test.ok((select balance from party_balances where party_id = '99999999-0000-0000-0000-000000000003') = -5000, 'unpaid purchase of 3000 makes the shop owe 2000 + 3000 = 5000');
+select test.ok((cancel_purchase(current_setting('test.pur2')::uuid) ->> 'status') = 'cancelled', 'owner can cancel a purchase');
+select test.ok((select balance from party_balances where party_id = '99999999-0000-0000-0000-000000000003') = -2000, 'cancelling the purchase reverses the khata back to -2000');
+select test.ok((select count(*) from ledger_entries where source_id = current_setting('test.pur2')::uuid and source_kind = 'purchase_cancel') = 1, 'a cancel reversal entry is recorded');
+rollback;
+
+begin; set local role authenticated; select set_config('request.jwt.claim.sub', :'B_OWNER', true);
+select test.ok((select count(*) from purchases) = 0, 'shop B sees none of shop A''s purchases');
+rollback;
+begin; set local role anon;
+select test.fails($$select create_purchase('{}'::jsonb)$$, 'permission denied', 'anon cannot make purchases');
+rollback;
+
 \echo ALL DB CHECKS PASSED
