@@ -32,8 +32,10 @@ select test.ok((select count(*) from items) = 0, 'staff cannot read the items ta
 select test.ok((select count(*) from items_staff_view) = 1, 'staff sees own shop items through the view');
 select test.ok(not exists (select 1 from information_schema.columns where table_name = 'items_staff_view' and column_name = 'buying_price'), 'view has no buying_price column');
 select test.fails($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only the shop owner', 'staff cannot promote self');
-update profiles set business_id = 'bbbbbbbb-0000-0000-0000-000000000000', role = 'admin' where id = auth.uid();
-select test.ok((select role from profiles where id = auth.uid()) = 'staff', 'switching shop forces staff role (old join flow still works)');
+select test.fails($$update profiles set business_id = 'bbbbbbbb-0000-0000-0000-000000000000' where id = auth.uid()$$, 'with its code', 'staff cannot switch into another shop by id');
+update profiles set business_id = null where id = auth.uid();
+select test.ok((select count(*) from items_staff_view) = 0, 'leaving a shop removes access');
+select test.fails($$update profiles set business_id = 'aaaaaaaa-0000-0000-0000-000000000000' where id = auth.uid()$$, 'with its code', 'cannot walk back in by id after leaving');
 rollback;
 
 begin; set local role authenticated; select set_config('request.jwt.claim.sub', :'A_OWNER', true);
