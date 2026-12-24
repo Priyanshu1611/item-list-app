@@ -2,19 +2,20 @@ import React from 'react';
 import { View } from 'react-native';
 import { Screen, Group, Divider, Txt, Button, useLayout, color as C, space, radius } from '../../ui';
 import { useT } from '../../lib/i18n';
-import { useQuery } from '../../lib/query';
+import { useQuery, invalidate } from '../../lib/query';
 import { rupees, todayIST } from '../../lib/format';
 import type { Shop } from '../shop/api';
 import { listBills, Invoice } from '../billing/api';
 import { BillRow } from '../billing/BillsScreen';
 import { listBalances, manualReceipts } from '../ledger/api';
+import { PlanMeter } from '../plan/PlanMeter';
 
 /**
  * The one screen that reads both billing and khata. It only calls their public APIs;
  * neither module knows about the other.
  */
-export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, onKhata, onShopDetails }: {
-  shop: Shop; isAdmin: boolean; onNewBill: () => void; onOpenBill: (inv: Invoice) => void; onAllBills: () => void; onKhata: () => void; onShopDetails: () => void;
+export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, onKhata, onShopDetails, onPlans }: {
+  shop: Shop; isAdmin: boolean; onNewBill: () => void; onOpenBill: (inv: Invoice) => void; onAllBills: () => void; onKhata: () => void; onShopDetails: () => void; onPlans: () => void;
 }) {
   const t = useT();
   const { wide } = useLayout();
@@ -28,7 +29,7 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
   const received = issued.reduce((s, b) => s + b.paid_amount, 0) + (got.data ?? 0);
   const owing = (khata.data ?? []).filter((b) => b.balance > 0);
   const toCollect = owing.reduce((s, b) => s + b.balance, 0);
-  const reload = () => { bills.reload(); khata.reload(); got.reload(); };
+  const reload = () => { bills.reload(); khata.reload(); got.reload(); invalidate('plan'); };
   const dateLabel = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date());
 
   const stat = (label: string, value: number, sub?: string, tone: string = C.ink, onPress?: () => void, testID?: string) => (
@@ -55,6 +56,7 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
         {stat(t('home_got_today'), received, undefined, C.mila)}
         {stat(t('home_to_collect'), toCollect, owing.length === 1 ? t('home_from_1') : t('home_from_n', { n: owing.length }), C.lena, onKhata, 'home-collect')}
       </View>
+      <PlanMeter shopId={shop.id} onUpgrade={onPlans} />
       <Group title={t('recent_bills')} right={issued.length ? <Button title={t('see_all')} variant="ghost" size="sm" onPress={onAllBills} /> : undefined}>
         {(bills.data ?? []).length === 0 ? (
           <View style={{ padding: space.lg }}><Txt c={C.muted}>{t('no_bills_today')}</Txt></View>

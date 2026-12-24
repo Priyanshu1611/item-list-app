@@ -17,6 +17,7 @@ import { ItemsScreen } from '../modules/catalog/ItemsScreen';
 import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
 import { ShopScreen } from '../modules/shop/ShopScreen';
 import { getParty } from '../modules/parties/api';
+import { UpgradeScreen } from '../modules/plan/UpgradeScreen';
 
 const TABS: { tab: Tab; label: Key; icon: IconName; on: IconName }[] = [
   { tab: 'home', label: 'tab_home', icon: 'view-dashboard-outline', on: 'view-dashboard' },
@@ -42,7 +43,7 @@ function Screens({ route }: { route: Route }) {
 
   switch (route.name) {
     case 'home':
-      return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} />;
+      return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} onPlans={() => nav.push({ name: 'upgrade' })} />;
     case 'bills':
       return <BillsScreen shopId={s.shopId} onNew={() => newBill()} onOpen={(b) => openBill(b.id)} onGstReport={gst} />;
     case 'newbill':
@@ -60,8 +61,10 @@ function Screens({ route }: { route: Route }) {
       return <ItemsScreen shopId={s.shopId} role={s.role} onAdd={() => nav.push({ name: 'item' })} onEdit={(item) => nav.push({ name: 'item', params: { item } })} />;
     case 'item':
       return <ItemFormScreen shopId={s.shopId} item={p.item} onDone={() => { invalidate('items'); nav.back(); }} />;
+    case 'upgrade':
+      return <UpgradeScreen shopId={s.shopId} onBack={nav.back} />;
     case 'shop':
-      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} />;
+      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} onPlans={() => nav.push({ name: 'upgrade' })} />;
     default:
       return null;
   }
@@ -74,7 +77,7 @@ function NewBillRoute({ partyId }: { partyId?: string }) {
   if (partyId && party.loading) return null;
   return (
     <NewBillScreen key={partyId ?? 'none'} shop={s.shop} role={s.role} initialParty={party.data ?? null} onBack={nav.canGoBack ? nav.back : undefined}
-      onSaved={(inv) => nav.replace({ name: 'bill', params: { id: inv.id } })} onOpenSettings={() => nav.go('shop')} />
+      onSaved={(inv) => nav.replace({ name: 'bill', params: { id: inv.id } })} onOpenSettings={() => nav.go('shop')} onLimit={() => nav.push({ name: 'upgrade' })} />
   );
 }
 

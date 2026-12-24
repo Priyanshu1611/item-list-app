@@ -3,6 +3,15 @@ import { getPref, setPref } from './prefs';
 
 const en = {
   app_name: 'MyDukanBook',
+  plan_title: 'Plans', plan_free: 'Free plan', plan_dukan: 'Dukan plan', plan_dukan_plus: 'Dukan Plus',
+  plan_used: '{n} of {limit} free bills used this month', plan_full: 'Free bills for this month are used up',
+  plan_warn_body: 'You are close to the free limit. Paid plans have unlimited bills.', plan_full_body: 'New bills can be made again from the 1st of next month, or with a paid plan.',
+  plan_see: 'See plans', plan_renews: 'valid till {date}', plan_resets: 'Free bills start again on the 1st of every month.',
+  plan_current: 'Current plan', plan_per_year: '/ year', plan_free_note: 'Up to 50 bills a month', plan_dukan_note: '₹499 for the first year for the first 50 shops',
+  plan_soon: 'Coming soon, for bigger shops', plan_pt_50: '50 bills every month', plan_pt_all: 'Khata, rate list, staff, print and WhatsApp',
+  plan_pt_unlimited: 'Unlimited bills', plan_pt_setup: 'Help setting up your shop',
+  plan_pay_soon: 'Online payment is coming soon', plan_pay_soon_body: 'You can keep using the free plan until then. We will tell you in the app when paid plans open.',
+  limit_reached: 'This month\'s 50 free bills are used up. See plans to keep billing.',
   back: 'Back', close: 'Close', cancel: 'Cancel', save: 'Save', saving: 'Saving…', retry: 'Try again',
   loading: 'Loading…', delete: 'Delete', edit: 'Edit', add: 'Add', search: 'Search', optional: 'optional',
   saved: 'Saved', see_all: 'See all', change: 'Change', copy: 'Copy', copied: 'Copied',
@@ -102,6 +111,15 @@ export type Key = keyof typeof en;
 
 const hi: Record<Key, string> = {
   app_name: 'MyDukanBook',
+  plan_title: 'प्लान', plan_free: 'फ़्री प्लान', plan_dukan: 'दुकान प्लान', plan_dukan_plus: 'दुकान प्लस',
+  plan_used: 'इस महीने {limit} में से {n} फ़्री बिल बने', plan_full: 'इस महीने के फ़्री बिल पूरे हो गए',
+  plan_warn_body: 'फ़्री सीमा पास है। पेड प्लान में बिल असीमित हैं।', plan_full_body: 'अगले महीने की 1 तारीख से फिर बिल बनेंगे, या पेड प्लान लें।',
+  plan_see: 'प्लान देखें', plan_renews: '{date} तक मान्य', plan_resets: 'फ़्री बिल हर महीने की 1 तारीख को फिर शुरू होते हैं।',
+  plan_current: 'अभी का प्लान', plan_per_year: '/ साल', plan_free_note: 'हर महीने 50 बिल तक', plan_dukan_note: 'पहली 50 दुकानों के लिए पहला साल ₹499',
+  plan_soon: 'जल्द आ रहा है, बड़ी दुकानों के लिए', plan_pt_50: 'हर महीने 50 बिल', plan_pt_all: 'खाता, रेट लिस्ट, स्टाफ़, प्रिंट और WhatsApp',
+  plan_pt_unlimited: 'असीमित बिल', plan_pt_setup: 'दुकान सेट करने में मदद',
+  plan_pay_soon: 'ऑनलाइन भुगतान जल्द शुरू होगा', plan_pay_soon_body: 'तब तक फ़्री प्लान चलाते रहें। पेड प्लान शुरू होने पर हम ऐप में बताएँगे।',
+  limit_reached: 'इस महीने के 50 फ़्री बिल पूरे हो गए। बिल जारी रखने के लिए प्लान देखें।',
   back: 'वापस', close: 'बंद करें', cancel: 'रद्द करें', save: 'सेव करें', saving: 'सेव हो रहा है…', retry: 'फिर से कोशिश करें',
   loading: 'लोड हो रहा है…', delete: 'हटाएँ', edit: 'बदलें', add: 'जोड़ें', search: 'खोजें', optional: 'ज़रूरी नहीं',
   saved: 'सेव हो गया', see_all: 'सब देखें', change: 'बदलें', copy: 'कॉपी करें', copied: 'कॉपी हो गया',

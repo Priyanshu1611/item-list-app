@@ -7,6 +7,8 @@ const rules = [
   { dir: 'src/modules/ledger', banned: ['modules/billing', '../billing'] },
   { dir: 'src/modules/parties', banned: ['../billing', '../ledger'] },
   { dir: 'src/modules/catalog', banned: ['../billing', '../ledger'] },
+  { dir: 'src/modules/plan', banned: ['../billing', '../ledger'] },
+  { dir: 'src/modules/billing', banned: ['../plan', 'modules/plan'] },
   { dir: 'src/lib', banned: ['modules/'] },
   { dir: 'src/ui', banned: ['modules/', '../app'] },
 ];

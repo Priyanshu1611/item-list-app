@@ -20,3 +20,8 @@ export function friendlyError(e: unknown): string {
   if (err?.code === '23503') return 'This is still used elsewhere, so it cannot be removed.';
   return msg || 'Something did not work. Try again.';
 }
+
+/** The database refused a bill because the shop's free bills for the month are used up. */
+export function isFreeLimit(e: unknown): boolean {
+  return /FREE_LIMIT/.test((e as { message?: string } | null)?.message ?? '');
+}

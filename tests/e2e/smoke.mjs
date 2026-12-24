@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const OUT = process.argv[2] ?? '/tmp/shots'; mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8787';
@@ -160,6 +161,31 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await page.getByTestId(vp.width >= 900 ? 'rail-new-bill' : 'home-new-bill').click();
   await page.getByTestId('bill-search').fill('o');
   await shot(page, `${name}-02-new-bill`);
+  await ctx.close();
+}
+
+// 5. Free plan: the meter counts bills, and bill 51 of the month sends the owner to the plans screen
+{
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  const { ctx, page } = await open('owner', PHONE);
+  await page.getByTestId('plan-meter').waitFor();
+  const before = Number(sql(`select private.bills_in_month('aaaaaaaa-0000-0000-0000-000000000000', (now() at time zone 'Asia/Kolkata')::date)`));
+  expect((await page.getByTestId('plan-meter').innerText()).includes(`${before} of 50`), `home meter shows ${before} of 50 bills`);
+  sql(`select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-00000000000a","role":"authenticated"}', false);
+    select count(public.create_invoice(jsonb_build_object('client_ref', gen_random_uuid(), 'kind', 'non_gst',
+      'lines', jsonb_build_array(jsonb_build_object('name', 'Filler', 'qty', 1, 'rate', 1))))) from generate_series(1, 50 - ${before})`);
+  await page.reload();
+  await page.getByTestId('plan-upgrade').waitFor();
+  await shot(page, 'phone-09-plan-full');
+  await page.getByTestId('home-new-bill').click();
+  await page.getByTestId('bill-search').fill('salt');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('plan-soon').waitFor();
+  expect(true, 'bill 51 is refused and the plans screen opens');
+  await shot(page, 'phone-10-plans');
+  expect(sql(`select count(*) from invoices where business_id = 'aaaaaaaa-0000-0000-0000-000000000000' and invoice_date >= date_trunc('month', now() at time zone 'Asia/Kolkata')`) === '50', 'no 51st bill was saved');
   await ctx.close();
 }
 

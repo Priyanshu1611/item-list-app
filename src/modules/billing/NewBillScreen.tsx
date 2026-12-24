@@ -3,7 +3,7 @@ import { View, Pressable, Switch, TextInput, Platform } from 'react-native';
 import { Screen, Txt, Button, IconButton, Field, Segmented, Chips, Sheet, Divider, Icon, useToast, useConfirm, useLayout, color as C, space, radius, type } from '../../ui';
 import { useT } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
-import { friendlyError } from '../../lib/errors';
+import { friendlyError, isFreeLimit } from '../../lib/errors';
 import { parseAmount, rupees, todayIST } from '../../lib/format';
 import { uuid } from '../../lib/ids';
 import { stateName } from '../../lib/states';
@@ -21,8 +21,10 @@ type PaidChoice = 'full' | 'udhaar' | 'part';
 
 const n = (s: string) => { const v = parseAmount(s); return v === null || Number.isNaN(v) ? 0 : v; };
 
-export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, initialParty }: {
-  shop: Shop; role: Role; onBack?: () => void; onSaved: (inv: Invoice) => void; onOpenSettings: () => void; initialParty?: Party | null;
+export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onLimit, initialParty }: {
+  shop: Shop; role: Role; onBack?: () => void; onSaved: (inv: Invoice) => void; onOpenSettings: () => void;
+  /** Called when the shop's plan does not allow another bill this month. */
+  onLimit?: () => void; initialParty?: Party | null;
 }) {
   const t = useT();
   const toast = useToast();
@@ -102,12 +104,15 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, ini
         payment_mode: paidAmount > 0 ? mode : undefined, paid_amount: paidAmount, notes: notes.trim() || undefined,
         lines: lines.map((l) => ({ item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: n(l.qty), rate: n(l.rate), discount_percent: n(l.disc), gst_rate: l.gst, price_includes_gst: l.incl })),
       });
-      invalidate('bills', 'home', 'khata', 'gst');
+      invalidate('bills', 'home', 'khata', 'gst', 'plan');
       ref.current = uuid();
       setReview(false);
       toast.ok(t('bill_saved', { no: inv.number }));
       onSaved(inv);
-    } catch (e) { setError(friendlyError(e)); } finally { setSaving(false); }
+    } catch (e) {
+      if (isFreeLimit(e)) { setError(t('limit_reached')); setReview(false); onLimit?.(); }
+      else setError(friendlyError(e));
+    } finally { setSaving(false); }
   };
 
   const clear = async () => {
