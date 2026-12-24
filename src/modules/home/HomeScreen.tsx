@@ -45,10 +45,10 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
   return (
     <Screen title={shop.name} subtitle={dateLabel} onRefresh={reload} refreshing={bills.refreshing}>
       {/* On wide screens the side rail already has New bill. */}
-      {!wide ? <Button title={t('new_bill')} icon="plus" size="lg" variant="haldi" full onPress={onNewBill} testID="home-new-bill" /> : null}
+      {!wide ? <Button title={t('new_bill')} icon="plus" size="lg" variant="brand" full onPress={onNewBill} testID="home-new-bill" /> : null}
       {isAdmin && !shop.gstin && !shop.address ? (
-        <View style={{ backgroundColor: C.haldiWash, borderRadius: radius.lg, padding: space.lg, gap: space.sm }}>
-          <Txt v="small" c={C.haldiDeep}>{t('home_setup_gst')}</Txt>
+        <View style={{ backgroundColor: C.brandWash, borderRadius: radius.lg, padding: space.lg, gap: space.sm }}>
+          <Txt v="small" c={C.brandDeep}>{t('home_setup_gst')}</Txt>
           <Button title={t('home_setup_gst_btn')} size="sm" variant="secondary" onPress={onShopDetails} style={{ alignSelf: 'flex-start' }} />
         </View>
       ) : null}

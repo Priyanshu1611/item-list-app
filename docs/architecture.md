@@ -2,7 +2,7 @@
 
 ```
 src/
-  ui/        design system (Mukta font, ink on paper, haldi yellow only for the bill total and current tab)
+  ui/        design system (Mukta font, dark green ink on paper, logo green #0E7A4F for New bill, mint #8FD6B0 for the bill total and current tab; logo files come from /mnt/project-files/brand-logo)
   lib/       shared helpers: money formatting, GSTIN check, states, i18n (English, Hindi), cache
   app/       session, router, AppShell: the only place billing and khata are wired together
   modules/

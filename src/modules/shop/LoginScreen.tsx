@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Txt, Button, color as C, space, useLayout, Segmented } from '../../ui';
 import { useI18n } from '../../lib/i18n';
@@ -26,7 +26,7 @@ export function LoginScreen() {
           <Segmented label={t('language')} value={lang} onChange={setLang} options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिन्दी' }]} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xl }}>
-          <View style={{ width: 14, height: 30, backgroundColor: C.haldi, borderRadius: 3 }} />
+          <Image source={require('../../../assets/logo-mark.png')} style={{ width: 44, height: 44 }} accessibilityIgnoresInvertColors />
           <Txt v="title">{t('app_name')}</Txt>
         </View>
         <Txt v={wide ? 'display' : 'title'} style={{ marginBottom: space.md }}>{t('login_title')}</Txt>

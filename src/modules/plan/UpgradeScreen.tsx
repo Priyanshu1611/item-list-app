@@ -35,7 +35,7 @@ export function UpgradeScreen({ shopId, onBack }: { shopId: string; onBack: () =
                 {isCurrent ? <Txt v="tiny" c={C.mila}>{t('plan_current')}</Txt> : null}
               </View>
               <Txt v="title" num>{p.price}{p.id !== 'free' ? <Txt c={C.muted}> {t('plan_per_year')}</Txt> : null}</Txt>
-              <Txt v="small" c={p.id === 'dukan' ? C.haldiDeep : C.muted}>{t(p.note)}</Txt>
+              <Txt v="small" c={p.id === 'dukan' ? C.brandDeep : C.muted}>{t(p.note)}</Txt>
               {p.points.map((k) => (
                 <View key={k} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
                   <Icon name="check" size={18} c={C.mila} /><Txt v="small">{t(k)}</Txt>
@@ -45,8 +45,8 @@ export function UpgradeScreen({ shopId, onBack }: { shopId: string; onBack: () =
           );
         })}
       </View>
-      <View style={{ backgroundColor: C.haldiWash, borderRadius: radius.lg, padding: space.lg, gap: space.xs }} testID="plan-soon">
-        <Txt v="bodyStrong" c={C.haldiDeep}>{t('plan_pay_soon')}</Txt>
+      <View style={{ backgroundColor: C.brandWash, borderRadius: radius.lg, padding: space.lg, gap: space.xs }} testID="plan-soon">
+        <Txt v="bodyStrong" c={C.brandDeep}>{t('plan_pay_soon')}</Txt>
         <Txt v="small" c={C.inkSoft}>{t('plan_pay_soon_body')}</Txt>
       </View>
     </Screen>

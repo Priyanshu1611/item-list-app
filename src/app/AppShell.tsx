@@ -98,12 +98,12 @@ export function AppShell() {
             <Txt v="heading" numberOfLines={1}>{s.shop.name}</Txt>
             <Txt v="tiny" c={C.muted}>{s.role === 'admin' ? t('owner') : t('staff')}</Txt>
           </View>
-          <Button title={t('new_bill')} icon="plus" variant="haldi" onPress={() => { if (!inBill) nav.push({ name: 'newbill' }); }} testID="rail-new-bill" style={{ marginBottom: space.md }} />
+          <Button title={t('new_bill')} icon="plus" variant="brand" onPress={() => { if (!inBill) nav.push({ name: 'newbill' }); }} testID="rail-new-bill" style={{ marginBottom: space.md }} />
           {TABS.map((x) => {
             const on = nav.tab === x.tab;
             return (
               <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => nav.go(x.tab)}
-                style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, height: 44, borderRadius: radius.md, backgroundColor: on ? C.haldiWash : hovered ? C.sunk : 'transparent' })}>
+                style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, height: 44, borderRadius: radius.md, backgroundColor: on ? C.brandWash : hovered ? C.sunk : 'transparent' })}>
                 <Icon name={on ? x.on : x.icon} c={on ? C.ink : C.inkSoft} size={20} />
                 <Txt v={on ? 'bodyStrong' : 'body'} c={on ? C.ink : C.inkSoft}>{t(x.label)}</Txt>
               </Pressable>
@@ -125,7 +125,7 @@ export function AppShell() {
             return (
               <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(x.label)} onPress={() => nav.go(x.tab)}
                 style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: space.sm, paddingBottom: space.xs, minHeight: 56, gap: 2 }}>
-                <View style={{ paddingHorizontal: space.lg, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: on ? C.haldi : 'transparent' }}>
+                <View style={{ paddingHorizontal: space.lg, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: on ? C.mint : 'transparent' }}>
                   <Icon name={on ? x.on : x.icon} c={C.ink} size={22} />
                 </View>
                 <Txt v="tiny" c={on ? C.ink : C.muted} style={{ fontFamily: on ? 'Mukta_600SemiBold' : undefined }}>{t(x.label)}</Txt>

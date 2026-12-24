@@ -23,16 +23,16 @@ export function PlanMeter({ shopId, onUpgrade }: { shopId: string; onUpgrade: ()
   const used = Math.min(data.bills_this_month, limit);
   const full = used >= limit;
   const warn = used >= WARN_AT;
-  const tone = full ? C.lena : warn ? C.haldiDeep : C.muted;
+  const tone = full ? C.lena : warn ? C.brandDeep : C.muted;
   return (
-    <View style={{ backgroundColor: full ? C.lenaWash : warn ? C.haldiWash : C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm }} testID="plan-meter">
+    <View style={{ backgroundColor: full ? C.lenaWash : warn ? C.brandWash : C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm }} testID="plan-meter">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm }}>
         <Txt v="smallStrong" c={full ? C.lena : C.ink}>{full ? t('plan_full') : t('plan_used', { n: used, limit })}</Txt>
         <Txt v="tiny" c={tone}>{t('plan_free')}</Txt>
       </View>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: C.sunk, overflow: 'hidden' }} accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: limit, now: used }}>
-        <View style={{ width: `${(used / limit) * 100}%`, height: '100%', backgroundColor: full ? C.lena : warn ? C.haldi : C.ink }} />
+        <View style={{ width: `${(used / limit) * 100}%`, height: '100%', backgroundColor: full ? C.lena : warn ? C.brand : C.ink }} />
       </View>
       {warn ? (
         <View style={{ gap: space.sm }}>

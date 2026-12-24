@@ -127,8 +127,8 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
       <Segmented label={t('bill_type')} value={kind} onChange={(k) => { setKind(k); setError(''); }}
         options={[{ value: 'gst', label: t('gst_bill'), testID: 'kind-gst' }, { value: 'non_gst', label: t('non_gst_bill'), testID: 'kind-nongst' }]} />
       {kind === 'gst' && !shop.gstin ? (
-        <View style={{ backgroundColor: C.haldiWash, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
-          <Txt v="small" c={C.haldiDeep}>{t('need_gstin')}</Txt>
+        <View style={{ backgroundColor: C.brandWash, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
+          <Txt v="small" c={C.brandDeep}>{t('need_gstin')}</Txt>
           <Button title={t('open_settings')} size="sm" variant="secondary" onPress={onOpenSettings} style={{ alignSelf: 'flex-start' }} />
         </View>
       ) : null}
@@ -225,7 +225,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
       {paid === 'part' ? <Field label={t('paid_now')} prefix="₹" value={paidText} onChangeText={setPaidText} keyboardType="decimal-pad" compact testID="paid-amount" /> : null}
       {paidAmount > 0 ? <Chips label={t('mode')} value={mode} onChange={setMode} options={(['cash', 'upi', 'card', 'bank'] as PayMode[]).map((m) => ({ value: m, label: t(`mode_${m}` as any) }))} testPrefix="mode" /> : null}
       {due > 0 ? (
-        <Txt v="smallStrong" c={party ? C.lena : C.haldiDeep}>{party ? t('to_khata', { amount: rupees(due), name: party.name }) : t('need_customer_udhaar')}</Txt>
+        <Txt v="smallStrong" c={party ? C.lena : C.brandDeep}>{party ? t('to_khata', { amount: rupees(due), name: party.name }) : t('need_customer_udhaar')}</Txt>
       ) : null}
     </View>
   );
@@ -246,7 +246,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
           </View>
           <View style={{ flex: 1, gap: space.lg, minWidth: 320 }}>
             {typeAndCustomer}
-            <View style={{ backgroundColor: C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.lg, borderTopWidth: 6, borderTopColor: C.haldi }}>
+            <View style={{ backgroundColor: C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.lg, borderTopWidth: 6, borderTopColor: C.mint }}>
               {totalsBlock}
               <Divider />
               {payment}
@@ -263,7 +263,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   return (
     <Screen title={t('new_bill')} onBack={onBack} backLabel={t('back')} actions={actions}
       footer={
-        <View style={{ backgroundColor: C.haldi, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ backgroundColor: C.mint, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <Txt v="tiny" c={C.ink}>{t('items_n', { n: lines.length })}</Txt>
             <Txt v="title" num testID="bill-total-bar">{rupees(totals.grandTotal)}</Txt>

@@ -4,7 +4,7 @@ import { color as C, radius, space } from './theme';
 import { Txt } from './Txt';
 import { Icon, IconName } from './Icon';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'haldi';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'brand';
 type Size = 'md' | 'lg' | 'sm';
 
 const look: Record<Variant, { bg: string; fg: string; border?: string; pressed: string }> = {
@@ -12,7 +12,7 @@ const look: Record<Variant, { bg: string; fg: string; border?: string; pressed: 
   secondary: { bg: C.surface, fg: C.ink, border: C.line, pressed: C.sunk },
   ghost: { bg: 'transparent', fg: C.ink, pressed: C.sunk },
   danger: { bg: C.surface, fg: C.lena, border: '#E9B8B4', pressed: C.lenaWash },
-  haldi: { bg: C.haldi, fg: C.ink, pressed: '#E0A800' },
+  brand: { bg: C.brand, fg: C.white, pressed: C.brandPressed },
 };
 const pad: Record<Size, { h: number; px: number; text: 'bodyStrong' | 'smallStrong' }> = {
   sm: { h: 36, px: space.md, text: 'smallStrong' },

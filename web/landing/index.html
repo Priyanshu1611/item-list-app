@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyDukanBook: GST billing and khata app for Indian shops</title>
 <meta name="description" content="GST billing and udhaar khata for hardware, electrical, sanitary and paint shops. Works on your phone and shop computer, in Hindi and English. Free during launch, with no bill limit.">
-<meta name="theme-color" content="#16202B">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:title" content="MyDukanBook: bills and khata for your shop">
 <meta property="og:description" content="GST and non-GST bills, udhaar khata and price list on your phone. Hindi and English.">
@@ -29,8 +28,8 @@
 @font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
 @font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
 :root {
-  --paper: #F4F5F2; --surface: #FFFFFF; --sunk: #ECEEEA; --ink: #16202B; --ink-soft: #3A4552; --muted: #5D6773;
-  --line: #DADDD7; --haldi: #F2B705; --haldi-deep: #7A5A00; --haldi-wash: #FFF4CC; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF;
+  --paper: #F4F6F3; --surface: #FFFFFF; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F;
+  --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF;
   --max: 1120px; --pad: 20px;
 }
 * { box-sizing: border-box; }
@@ -49,10 +48,10 @@ p { margin: 0; }
 .soft { color: var(--ink-soft); }
 
 /* header */
-.top { position: sticky; top: 0; z-index: 10; background: rgba(244,245,242,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 10; background: rgba(244,246,243,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 21px; margin-right: auto; }
-.brand i { width: 10px; height: 24px; background: var(--haldi); border-radius: 3px; }
+.brand img { width: 32px; height: 32px; }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
 .lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -61,14 +60,14 @@ p { margin: 0; }
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 10px; font: 600 18px/1 Mukta, sans-serif; text-decoration: none; cursor: pointer; border: 1.5px solid var(--ink); }
 .btn.primary { background: var(--ink); color: #fff; }
-.btn.primary:hover { background: #0B121A; }
+.btn.primary:hover { background: #071E16; }
 .btn.ghost { background: var(--surface); color: var(--ink); }
 .btn.ghost:hover { background: var(--sunk); }
 .btn svg { width: 22px; height: 22px; flex: none; }
 
 /* install */
 .install { margin-top: 18px; }
-.install-btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1.2 Mukta, sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--haldi); text-decoration-thickness: 3px; }
+.install-btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1.2 Mukta, sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brand); text-decoration-thickness: 3px; }
 .install-btn svg { width: 20px; height: 20px; }
 .install-btn[hidden], .install-ios[hidden], .install[hidden] { display: none; }
 .install-ios { font-size: 15px; color: var(--muted); }
@@ -76,14 +75,14 @@ p { margin: 0; }
 /* hero */
 .hero { padding: 48px 0 56px; }
 .hero .wrap { display: grid; gap: 40px; align-items: center; }
-.kicker { display: inline-block; font-weight: 600; font-size: 15px; color: var(--haldi-deep); background: var(--haldi-wash); padding: 4px 10px; border-radius: 6px; margin-bottom: 18px; }
+.kicker { display: inline-block; font-weight: 600; font-size: 15px; color: var(--brand-deep); background: var(--brand-wash); padding: 4px 10px; border-radius: 6px; margin-bottom: 18px; }
 .hero p.lead { font-size: 19px; color: var(--ink-soft); margin: 18px 0 28px; max-width: 34em; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .fine { margin-top: 14px; font-size: 15px; color: var(--muted); }
 .shots { position: relative; justify-self: center; width: min(100%, 420px); padding-bottom: 20px; }
-.phone { width: 74%; border: 9px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 48px -24px rgba(22,32,43,.45); }
+.phone { width: 74%; border: 9px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 48px -24px rgba(11,46,34,.45); }
 .phone img { border-radius: 21px; }
-.receipt { position: absolute; right: 0; bottom: 0; width: 46%; background: #fff; border: 1px solid var(--line); box-shadow: 0 16px 32px -18px rgba(22,32,43,.5); }
+.receipt { position: absolute; right: 0; bottom: 0; width: 46%; background: #fff; border: 1px solid var(--line); box-shadow: 0 16px 32px -18px rgba(11,46,34,.5); }
 .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(-45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x, linear-gradient(45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x; }
 
 /* shop types */
@@ -104,7 +103,7 @@ section.block { padding: 72px 0; }
 .ticks li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 12px; height: 7px; border-left: 2.5px solid var(--mila); border-bottom: 2.5px solid var(--mila); transform: rotate(-45deg); }
 .pic { background: var(--sunk); border-radius: 14px; padding: 22px; display: flex; justify-content: center; }
 .pic img.ph { width: min(100%, 300px); border: 7px solid var(--ink); border-radius: 24px; }
-.pic img.lap { width: 100%; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 16px 32px -22px rgba(22,32,43,.5); }
+.pic img.lap { width: 100%; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 16px 32px -22px rgba(11,46,34,.5); }
 
 /* khata money words */
 .lena { color: var(--lena); font-weight: 600; }
@@ -113,7 +112,7 @@ section.block { padding: 72px 0; }
 /* steps */
 .steps { display: grid; gap: 14px; counter-reset: s; padding: 0; margin: 0; list-style: none; }
 .steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 20px 70px; position: relative; }
-.steps li::before { content: counter(s); position: absolute; left: 20px; top: 18px; width: 34px; height: 34px; border-radius: 50%; background: var(--haldi); color: var(--ink); font-weight: 700; display: grid; place-items: center; }
+.steps li::before { content: counter(s); position: absolute; left: 20px; top: 18px; width: 34px; height: 34px; border-radius: 50%; background: var(--mint); color: var(--ink); font-weight: 700; display: grid; place-items: center; }
 .steps b { display: block; font-size: 18px; }
 
 /* price ledger */
@@ -128,7 +127,7 @@ section.block { padding: 72px 0; }
 
 .plans { display: grid; gap: 16px; align-items: start; }
 .ledger .head .amt small { font-size: 17px; font-weight: 400; color: var(--muted); }
-.ledger .offer { display: inline-block; margin-top: 6px; background: var(--haldi-wash); color: var(--haldi-deep); font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+.ledger .offer { display: inline-block; margin-top: 6px; background: var(--brand-wash); color: var(--brand-deep); font-weight: 600; padding: 3px 9px; border-radius: 6px; }
 .ledger.best { border: 2px solid var(--ink); }
 .ledger.soon { opacity: .75; }
 .ledger .foot { padding: 6px 24px 22px; }
@@ -165,8 +164,8 @@ details p { padding: 0 0 18px; color: var(--ink-soft); max-width: 44em; }
 /* closing band + footer */
 .band { background: var(--ink); color: #fff; padding: 56px 0; }
 .band h2 { color: #fff; }
-.band p { color: #C9CFD6; margin: 12px 0 26px; font-size: 18px; }
-.band .btn.primary { background: var(--haldi); border-color: var(--haldi); color: var(--ink); }
+.band p { color: #C3D9CD; margin: 12px 0 26px; font-size: 18px; }
+.band .btn.primary { background: var(--mint); border-color: var(--mint); color: var(--ink); }
 .band .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
 footer { padding: 28px 0 110px; font-size: 15px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
@@ -197,7 +196,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="MyDukanBook home"><i aria-hidden="true"></i>MyDukanBook</a>
+    <a class="brand" href="/" aria-label="MyDukanBook home"><img src="/icons/logo-mark.svg" alt="" width="32" height="32">MyDukanBook</a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">English</button>
       <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>

@@ -1,27 +1,29 @@
 /**
  * MyDukanBook design tokens. Direction: the shop counter, not a SaaS dashboard.
- * Ink on cool paper, one turmeric (haldi) yellow for the running bill total and
- * the current tab, and the khata's own two colours: red for "you'll get",
+ * Dark green ink on cool paper, the logo's green for the main action, its mint for
+ * the running bill total and the current tab, and the khata's own two colours: red for "you'll get",
  * green for money received. Everything else stays quiet.
  */
 export const color = {
-  paper: '#F4F5F2',      // app background, cool not cream
+  paper: '#F4F6F3',      // app background, cool not cream
   surface: '#FFFFFF',
-  sunk: '#ECEEEA',       // input wells, pressed rows
-  ink: '#16202B',        // text and primary buttons
-  inkSoft: '#3A4552',
-  muted: '#5D6773',      // secondary text, 5.6:1 on paper
-  faint: '#8A929B',      // placeholders, disabled
-  line: '#DADDD7',       // hairlines
-  haldi: '#F2B705',      // the bill total bar, current tab marker
-  haldiDeep: '#7A5A00',  // text on light haldi
-  haldiWash: '#FFF4CC',
+  sunk: '#EAEFEB',       // input wells, pressed rows
+  ink: '#0B2E22',        // text and primary buttons (logo dark)
+  inkSoft: '#2F4840',
+  muted: '#56665F',      // secondary text, 5.6:1 on paper
+  faint: '#87938D',      // placeholders, disabled
+  line: '#D8DFDA',       // hairlines
+  brand: '#0E7A4F',      // logo green: New bill button (white text, 5.4:1)
+  brandPressed: '#0B6340',
+  mint: '#8FD6B0',       // logo mint: bill total bar, current tab (ink text on it, 8.7:1)
+  brandDeep: '#0A5C3B',  // green text on brandWash (7:1)
+  brandWash: '#E3F4EA',  // notes and the selected rail item
   lena: '#B3261E',       // they owe you / "you'll get"
   lenaWash: '#FBEAE8',
   mila: '#1C7445',       // money received / "you'll give"
   milaWash: '#E5F3EA',
   focus: '#1F5EFF',
-  overlay: 'rgba(22,32,43,0.45)',
+  overlay: 'rgba(11,46,34,0.45)',
   white: '#FFFFFF',
 } as const;
 
