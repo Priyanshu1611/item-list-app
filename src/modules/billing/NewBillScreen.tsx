@@ -16,6 +16,8 @@ import { StatePicker } from '../parties/StatePicker';
 import { BillKind, GST_RATES, computeBill, isInterState } from './gst';
 import { createBill, Invoice, PayMode } from './api';
 import { createEstimate, markEstimateBilled, Estimate } from './estimates';
+import { VoiceBillSheet } from './VoiceBillSheet';
+import { VoiceLine } from './voiceBill';
 
 interface Draft { key: string; item_id: string | null; name: string; hsn: string | null; unit: string; qty: string; rate: string; disc: string; gst: number; incl: boolean }
 type PaidChoice = 'full' | 'udhaar' | 'part';
@@ -60,6 +62,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   const ref = useRef(est ? est.id : uuid());
   const estRef = useRef(uuid());
   const [savingEst, setSavingEst] = useState(false);
+  const [voice, setVoice] = useState(false);
   const searchRef = useRef<TextInput>(null);
 
   const buyerGstin = (buyer.gstin.trim().toUpperCase() || party?.gstin || '') || null;
@@ -86,6 +89,21 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
     const name = q.trim(); if (!name) return;
     setLines((ls) => [...ls, { key: uuid(), item_id: null, name, hsn: null, unit: 'pcs', qty: '1', rate: '', disc: '', gst: 0, incl: true }]);
     setQ('');
+  };
+  const addVoiceLines = (vls: VoiceLine[]) => {
+    setLines((ls) => {
+      const out = [...ls];
+      for (const v of vls) {
+        const it = v.itemId ? (items ?? []).find((i) => i.id === v.itemId) : null;
+        const at = it ? out.findIndex((l) => l.item_id === it.id) : -1;
+        if (it && at >= 0) { out[at] = { ...out[at], qty: String(n(out[at].qty) + v.qty) }; continue; }
+        out.push(it
+          ? { key: uuid(), item_id: it.id, name: it.name, hsn: it.hsn, unit: v.unit ?? it.unit, qty: String(v.qty), rate: v.rate != null ? String(v.rate) : String(it.selling_price), disc: it.discount_percent ? String(it.discount_percent) : '', gst: it.gst_rate, incl: it.price_includes_gst }
+          : { key: uuid(), item_id: null, name: v.spoken, hsn: null, unit: v.unit ?? 'pcs', qty: String(v.qty), rate: v.rate != null ? String(v.rate) : '', disc: '', gst: 0, incl: true });
+      }
+      return out;
+    });
+    setVoice(false); setError('');
   };
   const patch = (key: string, p: Partial<Draft>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
   const removeLine = (key: string) => setLines((ls) => ls.filter((l) => l.key !== key));
@@ -192,6 +210,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
 
   const search = (
     <View style={{ zIndex: 2 }}>
+      <Button title={t('vb_open')} icon="microphone" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="bill-voice" style={{ alignSelf: 'flex-start', marginBottom: space.sm }} />
       <Field ref={searchRef} label={t('search_items')} value={q} onChangeText={setQ} compact testID="bill-search"
         returnKeyType="done" blurOnSubmit={false} onSubmitEditing={() => (matches[0] ? addItem(matches[0]) : addCustom())}
         hint={wide && q ? t('add_by_enter') : undefined} />
@@ -275,6 +294,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   ) : null;
   const errorText = error ? <Txt v="smallStrong" c={C.lena} accessibilityLiveRegion="polite" testID="bill-error">{error}</Txt> : null;
 
+  const voiceSheet = <VoiceBillSheet visible={voice} items={items ?? []} onAdd={addVoiceLines} onClose={() => setVoice(false)} />;
   const picker = <PartyPicker visible={picking} shopId={shop.id} isAdmin={role === 'admin'} onClose={() => setPicking(false)} onPick={(p) => { setParty(p); if (!p) setPaid('full'); setError(''); }} />;
   const actions = <IconButton icon="broom" label={t('clear')} onPress={clear} />;
 
@@ -298,7 +318,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
             </View>
           </View>
         </View>
-        {picker}
+        {picker}{voiceSheet}
       </Screen>
     );
   }
@@ -320,7 +340,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
         {search}
         {lineList}
       </View>
-      {picker}
+      {picker}{voiceSheet}
       <Sheet visible={review} title={`${t('total')} ${rupees(totals.grandTotal)}`} onClose={() => setReview(false)} closeLabel={t('edit_items')}
         footer={<View style={{ gap: space.sm }}>{errorText}{saveButton}</View>}>
         <View style={{ gap: space.lg }}>

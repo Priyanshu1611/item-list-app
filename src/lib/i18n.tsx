@@ -48,6 +48,9 @@ const en = {
   walk_in: 'Walk-in customer', gst_report: 'GST summary',
 
   bill_type: 'Bill type', customer: 'Customer', choose_customer: 'Choose customer', add_customer: 'Add customer',
+  vb_open: 'Speak the bill', vb_title: 'Speak the bill', vb_hint: 'Say items like "do bag cement teen sau assi, ek PVC pipe". Check the list, then add.',
+  vb_speak: 'Tap and speak', vb_more: 'Speak more', vb_listening: 'Listening… tap to stop', vb_no_mic: 'Tap the box below and use your keyboard\'s mic (the 🎤 on the keyboard), or type the items.',
+  vb_heard: 'Heard', vb_ph: 'do bag cement teen sau assi, ek PVC pipe', vb_add: 'Add {n} to bill', vb_no_rate: 'rate not heard', vb_new_item: 'new item', vb_mic_denied: 'Allow the microphone to speak the bill.', vb_failed: 'Could not hear that. Try again, or type it.',
   search_items: 'Search item, or type a name to add', add_one_time: 'Add "{name}" for this bill only',
   qty: 'Qty', rate: 'Rate', discount: 'Disc %', gst_pct: 'GST %', amount: 'Amount', remove: 'Remove',
   empty_bill: 'Search an item above to start the bill.', subtotal: 'Subtotal', discount_total: 'Discount',
@@ -172,6 +175,9 @@ const hi: Record<Key, string> = {
   walk_in: 'नकद ग्राहक', gst_report: 'GST सारांश',
 
   bill_type: 'बिल का प्रकार', customer: 'ग्राहक', choose_customer: 'ग्राहक चुनें', add_customer: 'ग्राहक जोड़ें',
+  vb_open: 'बोलकर बिल बनाएँ', vb_title: 'बोलकर बिल बनाएँ', vb_hint: 'ऐसे बोलें: "दो बैग सीमेंट तीन सौ अस्सी, एक पीवीसी पाइप"। सूची जाँचें, फिर जोड़ें।',
+  vb_speak: 'दबाकर बोलें', vb_more: 'और बोलें', vb_listening: 'सुन रहे हैं… रोकने के लिए दबाएँ', vb_no_mic: 'नीचे बॉक्स दबाकर कीबोर्ड का माइक (🎤) इस्तेमाल करें, या सामान लिखें।',
+  vb_heard: 'सुना', vb_ph: 'दो बैग सीमेंट तीन सौ अस्सी, एक पीवीसी पाइप', vb_add: '{n} सामान जोड़ें', vb_no_rate: 'रेट नहीं सुना', vb_new_item: 'नया सामान', vb_mic_denied: 'बोलकर बिल बनाने के लिए माइक की अनुमति दें।', vb_failed: 'सुनाई नहीं दिया। फिर बोलें, या लिखें।',
   search_items: 'सामान खोजें, या नया नाम लिखें', add_one_time: '"{name}" सिर्फ़ इस बिल में जोड़ें',
   qty: 'मात्रा', rate: 'रेट', discount: 'छूट %', gst_pct: 'GST %', amount: 'रकम', remove: 'हटाएँ',
   empty_bill: 'बिल शुरू करने के लिए ऊपर सामान खोजें।', subtotal: 'कुल', discount_total: 'छूट',

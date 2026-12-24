@@ -319,6 +319,24 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   const href = await pp.locator('#go').getAttribute('href');
   expect(href.startsWith('upi://pay?pa=sharmatraders%40upi') && href.includes('&cu=INR') && href.includes('am='), `pay page button opens ${href}`);
   expect(await pp.locator('#qr svg').count() === 1, 'pay page shows a QR code');
+
+  // Voice billing: a fresh owner on a phone speaks the bill (text box = the no-mic fallback path)
+  { const { ctx: vctx, page: vp } = await open('owner', PHONE);
+    await vp.getByTestId('home-new-bill').click();
+    await vp.getByTestId('bill-voice').click();
+    await vp.getByTestId('vb-text').fill('do bag aashirvaad atta 465, ek surf excel aur tin tata salt');
+    await vp.getByTestId('vb-lines').waitFor();
+    const vt = await vp.getByTestId('vb-lines').innerText();
+    expect(vt.includes('Aashirvaad Atta 10kg') && vt.includes('Surf Excel 1kg') && vt.includes('Tata Salt 1kg'), `voice billing matched the three items: ${vt.replace(/\n/g, ' | ')}`);
+    expect(vt.includes('2 bag') && vt.includes('465') && vt.includes('3 pcs'), `voice billing read qty 2, rate 465 and qty 3: ${vt.replace(/\n/g, ' | ')}`);
+    await vp.waitForTimeout(400); await vp.screenshot({ path: `${OUT}/phone-16-voice-bill.png`, fullPage: true });
+    await vp.getByTestId('vb-add').click();
+    await vp.getByTestId('review-bill').waitFor();
+    expect(await vp.getByText('Aashirvaad Atta 10kg').count() > 0, 'voice line is on the bill');
+    const vbar = Number((await text(vp, 'bill-total-bar')).replace(/[^0-9.]/g, ''));
+    expect(vbar > 1100 && vbar < 1200, `voice bill total ≈ 2×465 + 135(−5%) + 3×28, got ${vbar}`);
+    await vctx.close(); }
+
   await shot(pp, 'phone-15-pay-page');
   await pp.goto(BASE + '/pay/?pa=<script>&am=5');
   expect(await pp.locator('#bad').isVisible(), 'pay page refuses a bad UPI ID');
