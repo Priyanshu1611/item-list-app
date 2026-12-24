@@ -16,7 +16,11 @@ const pwaHead = readFileSync('web/landing/pwa-head.html', 'utf8');
 for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html']) {
   const f = join(DIST, page), html = readFileSync(f, 'utf8');
   if (!html.includes('</head>')) throw new Error(`${page} has no </head>`);
-  writeFileSync(f, html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>'));
+  let out = html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>');
+  // The app reads the iPhone notch and home bar through env(safe-area-inset-*), which only works with
+  // viewport-fit=cover. Without it, an installed iPhone app draws the shop name under the status bar.
+  if (page === 'app.html') out = out.replace('shrink-to-fit=no', 'shrink-to-fit=no, viewport-fit=cover');
+  writeFileSync(f, out);
 }
 
 // Cloudflare Pages never uploads folders called node_modules, and Expo puts the app's fonts in
