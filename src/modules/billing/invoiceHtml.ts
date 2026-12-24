@@ -10,6 +10,7 @@ import { plainAmount, qty as fmtQty, shortDate } from '../../lib/format';
 import { stateName } from '../../lib/states';
 import type { Invoice, InvoiceLine } from './api';
 import { isUpiId, payPageUrl, upiQrSvg } from '../../lib/upi';
+import { madeWithHtml, madeWithText } from '../../lib/madeWith';
 
 const upiFor = (inv: Invoice, amount: number) => ({ pa: inv.seller.upi_id ?? '', pn: inv.seller.trade_name || inv.seller.name, am: amount, tn: inv.number });
 
@@ -64,6 +65,7 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
     .box{display:flex;gap:16px;${narrow ? 'flex-direction:column;gap:4px' : ''}} .box>div{flex:1}
     .stamp{color:#B3261E;border:2px solid #B3261E;font-weight:700;font-size:18px;padding:4px 12px;display:inline-block;transform:rotate(-4deg)}
     .upi{display:flex;align-items:center;gap:10px;margin-top:8px;${narrow ? 'justify-content:center;' : ''}} .upi svg{display:block}
+    .made{margin-top:10px;text-align:center;color:#87938D;font-size:${narrow ? 9 : 10}px} .made a{color:inherit}
     .sign{margin-top:28px;text-align:right} hr{border:0;border-top:1px dashed #8A929B;margin:6px 0}
     @page{size:${narrow ? '80mm auto' : 'A4'};margin:${narrow ? '3mm' : '10mm'}} @media print{.page{padding:0}}
   `;
@@ -122,6 +124,7 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
   ${cancelled && inv.cancel_reason ? `<div style="margin-top:6px;color:#B3261E">Cancelled: ${esc(inv.cancel_reason)}</div>` : ''}
   ${gst && !narrow && !est ? `<div class="sign">For ${esc(s.name)}<br><br><br>Authorised signatory</div>` : ''}
   ${narrow && !est ? '<hr><div class="c muted">Thank you, visit again</div>' : ''}
+  ${madeWithHtml(est ? 'estimate' : 'bill')}
   </div></body></html>`;
 }
 
@@ -141,5 +144,5 @@ export function invoiceText(inv: Invoice, lines: InvoiceLine[]): string {
     est ? '_This is an estimate, not a tax invoice. Prices may change._' : null,
     isUpiId(inv.seller.upi_id) && due > 0 ? `\nPay ₹${money(due)} by UPI (GPay, PhonePe, Paytm):\n${payPageUrl(upiFor(inv, due))}` : null,
     isUpiId(inv.seller.upi_id) && due > 0 ? `UPI ID: ${inv.seller.upi_id}` : null,
-  ].filter((x) => x !== null).join('\n');
+  ].filter((x) => x !== null).join('\n') + madeWithText(est ? 'estimate' : 'bill');
 }

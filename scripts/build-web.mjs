@@ -2,6 +2,7 @@
 // app at /app. Run after `expo export --platform web --output-dir dist`.
 import { cpSync, renameSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildEngine } from './gst-engine.mjs';
 
 const DIST = process.argv[2] ?? 'dist';
 if (!existsSync(join(DIST, 'index.html'))) throw new Error(`${DIST}/index.html missing: run expo export first`);
@@ -13,7 +14,7 @@ cpSync('web/landing', DIST, { recursive: true, filter: (src) => !src.endsWith('p
 
 // Install-as-app support (manifest, icons, service worker) on the home page and in the app.
 const pwaHead = readFileSync('web/landing/pwa-head.html', 'utf8');
-for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html', 'hardware-shop-billing-app/index.html']) {
+for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html', 'hardware-shop-billing-app/index.html', 'gst-bill-maker/index.html']) {
   const f = join(DIST, page), html = readFileSync(f, 'utf8');
   if (!html.includes('</head>')) throw new Error(`${page} has no </head>`);
   let out = html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>');
@@ -43,6 +44,8 @@ for (const w of ['400Regular', '600SemiBold', '700Bold']) {
 
 // QR codes on the UPI pay page (/pay), from the same library the app uses for printed bills.
 cpSync('node_modules/qrcode-generator/qrcode.js', join(DIST, 'pay', 'qrcode.js'));
+// The free GST bill maker (/gst-bill-maker) runs the app's own bill code in the browser.
+buildEngine(join(DIST, 'gst-bill-maker', 'engine.js'));
 
 // Cloudflare Pages already serves app.html at /app (it drops .html), so only deeper paths
 // need a rule; pointing /app at /app.html would loop. Vercel reads vercel.json instead.

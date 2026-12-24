@@ -1,0 +1,56 @@
+// Free GST bill maker (/gst-bill-maker): same maths as the app, print, WhatsApp, and nothing sent anywhere.
+// Run: node tests/e2e/billmaker.mjs <baseUrl> <outDir>
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const BASE = process.argv[2] ?? 'http://localhost:8787', OUT = process.argv[3] ?? '/tmp/shots';
+const problems = [];
+const expect = (c, m) => { if (!c) { problems.push(m); console.log('FAIL', m); } else console.log('ok  ', m); };
+const browser = await chromium.launch();
+for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366, height: 768 }, 'laptop']]) {
+  const ctx = await browser.newContext({ viewport: vp });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[${tag}] pageerror ${e.message}`));
+  await page.goto(BASE + '/gst-bill-maker/');
+  await page.fill('[name=s_name]', 'Sharma Traders');
+  await page.fill('[name=s_gstin]', '27AAPFS1234K1ZW');
+  await page.selectOption('[name=s_state]', '27');
+  await page.fill('[name=s_upi]', 'sharmatraders@upi');
+  const row1 = page.locator('#items .item').nth(0);
+  await row1.locator('[data-k=name]').fill('Basmati Rice 5kg');
+  await row1.locator('[data-k=rate]').fill('350');
+  await row1.locator('[data-k=gst]').selectOption('5');
+  await page.click('#add');
+  const row2 = page.locator('#items .item').nth(1);
+  await row2.locator('[data-k=name]').fill('Surf Excel 1kg');
+  await row2.locator('[data-k=qty]').fill('2');
+  await row2.locator('[data-k=rate]').fill('135');
+  await row2.locator('[data-k=disc]').fill('5');
+  // Same two lines as the app's own test: 350 + 2 x 135 less 5% = 606.50, rounds to 607.
+  expect((await page.textContent('#grand')) === '₹607', `${tag}: total ₹607 like the app`);
+  expect((await page.textContent('#rows')).includes('CGST'), `${tag}: same state gives CGST and SGST`);
+  await page.selectOption('[name=b_state]', '29');
+  expect((await page.textContent('#rows')).includes('IGST') && (await page.textContent('#grand')) === '₹607', `${tag}: other state gives IGST, same total`);
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${tag}: no sideways scroll`);
+  await page.screenshot({ path: `${OUT}/${tag}-20-bill-maker.png`, fullPage: true });
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.check('[name=paid][value=no]');
+  await page.click('#wa');
+  const text = decodeURIComponent((await page.evaluate(() => window.__wa)).split('text=')[1]);
+  expect(text.includes('Tax Invoice INV/') && text.includes('*Total: ₹607.00*') && text.includes('/pay/?pa=sharmatraders%40upi') && text.includes('utm_campaign=madewith'), `${tag}: WhatsApp text has total, pay link and the MyDukanBook line`);
+  await page.evaluate(() => { HTMLIFrameElement.prototype.__p = 1; });
+  await page.click('#print');
+  await page.waitForTimeout(500);
+  const printed = await page.evaluate(() => { const f = document.querySelector('iframe'); const d = f && f.contentDocument; return d ? { title: d.querySelector('.title')?.textContent, qr: !!d.querySelector('.upi svg'), made: !!d.querySelector('.made a[href*="utm_campaign=madewith"]'), igst: d.body.innerHTML.includes('IGST') } : null; });
+  expect(printed && printed.title === 'Tax Invoice' && printed.qr && printed.made && printed.igst, `${tag}: printed tax invoice with IGST, UPI QR and the MyDukanBook line`);
+  await page.check('[name=kind][value=non_gst]');
+  expect(!(await page.textContent('#rows')).includes('GST') && (await page.locator('[name=b_gstin]').isHidden()), `${tag}: plain bill hides GST`);
+  await page.reload();
+  expect((await page.inputValue('[name=s_name]')) === 'Sharma Traders', `${tag}: shop details remembered in this browser`);
+  expect(sent.length === 0, `${tag}: nothing sent to any server (${sent.join(', ')})`);
+  await ctx.close();
+}
+await browser.close();
+console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
+process.exit(problems.length ? 1 : 0);

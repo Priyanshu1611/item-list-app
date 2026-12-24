@@ -6,6 +6,7 @@ import { useQuery, invalidate } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { rupees, shortDate, parseAmount, todayIST } from '../../lib/format';
 import { isUpiId, payPageUrl } from '../../lib/upi';
+import { madeWithText } from '../../lib/madeWith';
 import { sendWhatsApp, callPhone } from '../../lib/share';
 import { getParty } from '../parties/api';
 import { PartyFormSheet } from '../parties/PartyForm';
@@ -46,7 +47,8 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
 
   const remind = () => sendWhatsApp(
     t('reminder_text', { name: p.name, shop: shopName, amount: rupees(balance) })
-      + (isUpiId(shopUpi) ? '\n\n' + t('reminder_upi', { amount: rupees(balance), link: payPageUrl({ pa: shopUpi, pn: shopName, am: balance, tn: `Khata ${p.name}`.slice(0, 40) }) }) : ''),
+      + (isUpiId(shopUpi) ? '\n\n' + t('reminder_upi', { amount: rupees(balance), link: payPageUrl({ pa: shopUpi, pn: shopName, am: balance, tn: `Khata ${p.name}`.slice(0, 40) }) }) : '')
+      + madeWithText('reminder'),
     p.phone);
   const remove = async (e: Entry) => {
     const a = await confirm({ title: t('delete_entry'), body: t('delete_entry_body'), confirm: t('delete'), cancel: t('cancel'), danger: true });

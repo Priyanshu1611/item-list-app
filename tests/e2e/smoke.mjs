@@ -273,6 +273,7 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await page.getByTestId('bill-print').click();
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => f.contentDocument?.querySelector('.upi svg rect, .upi svg path'))), 'printed bill has a UPI QR code');
+  expect(await page.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => f.contentDocument?.querySelector('.made a[href*="utm_source=bill"]'))), 'printed bill has the Made free with MyDukanBook line');
   // Khata reminder carries the link too
   await page.getByText('Open khata').click();
   await page.getByTestId('party-remind').waitFor();
@@ -280,6 +281,7 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await page.getByTestId('party-remind').click();
   const rt = await wa(page);
   expect(/\/pay\/\?pa=sharmatraders%40upi.*am=\d+\.\d\d/.test(rt), 'udhaar reminder has the UPI pay link');
+  expect(rt.includes('utm_source=reminder') && rt.includes('utm_campaign=madewith') && et.includes('utm_source=estimate') && bt.includes('utm_source=bill&'), 'bill, estimate and reminder carry the Made free with MyDukanBook line');
   // The estimate list shows it as billed
   await page.getByTestId('tab-bills').click();
   await page.getByTestId('view-estimates').click();
