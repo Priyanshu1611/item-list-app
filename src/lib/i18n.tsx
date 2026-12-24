@@ -83,6 +83,10 @@ const en = {
 
   month: 'Month', taxable_value: 'Taxable value', total_tax: 'Total tax', no_sales_month: 'No bills in this month.',
   gst_report_note: 'Totals from bills made in MyDukanBook, excluding cancelled bills. Check with your accountant before filing.',
+  rep_sales: 'Sales', rep_received: 'Received', rep_on_credit: 'On credit', rep_received_by: 'Received by',
+  rep_mode_none: 'Not recorded', rep_purchases: 'Purchases', rep_pur_due: 'Yet to pay suppliers', rep_outstanding: 'Outstanding right now',
+  rep_to_collect: 'To collect', rep_to_pay: 'To pay', rep_from_parties_n: 'from {n} parties', rep_to_parties_n: 'to {n} parties',
+  rep_no_data: 'No sales or purchases this month', rep_net: 'Net (sales − purchases)',
   non_gst_sales: 'Non-GST sales', download_csv: 'Download CSV',
 
   khata_title: 'Khata', you_get: 'You\'ll get', you_give: 'You\'ll give', settled: 'Settled',
@@ -217,6 +221,10 @@ const hi: Record<Key, string> = {
 
   month: 'महीना', taxable_value: 'कर योग्य मूल्य', total_tax: 'कुल टैक्स', no_sales_month: 'इस महीने कोई बिल नहीं।',
   gst_report_note: 'MyDukanBook में बने बिलों का जोड़, रद्द बिल छोड़कर। रिटर्न भरने से पहले अपने CA से मिलान करें।',
+  rep_sales: 'बिक्री', rep_received: 'मिला', rep_on_credit: 'उधार', rep_received_by: 'कैसे मिला',
+  rep_mode_none: 'दर्ज नहीं', rep_purchases: 'खरीद', rep_pur_due: 'सप्लायर को देना बाकी', rep_outstanding: 'अभी का बकाया',
+  rep_to_collect: 'वसूलना', rep_to_pay: 'देना', rep_from_parties_n: '{n} पक्षों से', rep_to_parties_n: '{n} पक्षों को',
+  rep_no_data: 'इस महीने कोई बिक्री या खरीद नहीं', rep_net: 'शुद्ध (बिक्री − खरीद)',
   non_gst_sales: 'बिना GST की बिक्री', download_csv: 'CSV डाउनलोड करें',
 
   khata_title: 'खाता', you_get: 'आपको मिलेंगे', you_give: 'आपको देने हैं', settled: 'हिसाब बराबर',

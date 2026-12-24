@@ -9,8 +9,8 @@ import { shareText } from '../../lib/share';
 import { StatePicker } from '../parties/StatePicker';
 import { Shop, Role, listMembers, removeMember, newJoinCode, prettyCode, updateShop } from './api';
 
-export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstReport, onPlans }: {
-  shop: Shop; role: Role; email: string; onChanged: () => Promise<void>; onSignOut: () => void; onGstReport: () => void; onPlans: () => void;
+export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstReport, onReports, onPlans }: {
+  shop: Shop; role: Role; email: string; onChanged: () => Promise<void>; onSignOut: () => void; onGstReport: () => void; onReports: () => void; onPlans: () => void;
 }) {
   const { t, lang, setLang } = useI18n();
   const toast = useToast();
@@ -107,6 +107,7 @@ export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstRepor
         </Group>
       ) : null}
       <Group title={t('reports')}>
+        <Row title={t('reports')} icon="chart-box-outline" onPress={onReports} chevron testID="open-reports" />
         <Row title={t('gst_report')} icon="file-chart-outline" onPress={onGstReport} chevron testID="open-gst-report" />
         <Row title={t('plan_title')} icon="crown-outline" onPress={onPlans} chevron testID="open-plans" />
       </Group>

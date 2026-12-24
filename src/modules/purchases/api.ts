@@ -34,9 +34,13 @@ export async function cancelPurchase(id: string): Promise<Purchase> {
   return norm(data);
 }
 
-export async function listPurchases(businessId: string, supplierId?: string): Promise<Purchase[]> {
-  let q = supabase.from('purchases').select('*').eq('business_id', businessId).order('purchase_date', { ascending: false }).order('created_at', { ascending: false }).limit(500);
-  if (supplierId) q = q.eq('supplier_id', supplierId);
+export interface PurchaseFilter { supplierId?: string; from?: string; to?: string; limit?: number }
+
+export async function listPurchases(businessId: string, f: PurchaseFilter = {}): Promise<Purchase[]> {
+  let q = supabase.from('purchases').select('*').eq('business_id', businessId).order('purchase_date', { ascending: false }).order('created_at', { ascending: false }).limit(f.limit ?? 500);
+  if (f.supplierId) q = q.eq('supplier_id', f.supplierId);
+  if (f.from) q = q.gte('purchase_date', f.from);
+  if (f.to) q = q.lte('purchase_date', f.to);
   const { data, error } = await q;
   if (error) throw error;
   return (data ?? []).map(norm);

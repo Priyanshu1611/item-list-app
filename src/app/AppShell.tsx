@@ -16,6 +16,7 @@ import { GstSummaryScreen } from '../modules/billing/GstSummaryScreen';
 import { KhataScreen } from '../modules/ledger/KhataScreen';
 import { PartyKhataScreen } from '../modules/ledger/PartyKhataScreen';
 import { NewPurchaseScreen } from '../modules/purchases/NewPurchaseScreen';
+import { ReportsScreen } from '../modules/billing/ReportsScreen';
 import { ItemsScreen } from '../modules/catalog/ItemsScreen';
 import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
 import { ShopScreen } from '../modules/shop/ShopScreen';
@@ -45,6 +46,7 @@ function Screens({ route }: { route: Route }) {
   const newBill = (partyId?: string) => nav.push({ name: 'newbill', params: { partyId } });
   const newPurchase = (supplierId?: string) => nav.push({ name: 'newpurchase', params: { supplierId } });
   const gst = () => nav.push({ name: 'gst' });
+  const reports = () => nav.push({ name: 'reports' });
 
   switch (route.name) {
     case 'home':
@@ -59,6 +61,8 @@ function Screens({ route }: { route: Route }) {
       return <BillDetailScreen billId={p.id} isAdmin={isAdmin} onBack={nav.back} onOpenParty={openParty} />;
     case 'gst':
       return <GstSummaryScreen shopId={s.shopId} onBack={nav.back} />;
+    case 'reports':
+      return <ReportsScreen shopId={s.shopId} onBack={nav.back} />;
     case 'khata':
       return <KhataScreen shopId={s.shopId} isAdmin={isAdmin} onOpen={openParty} />;
     case 'party':
@@ -73,7 +77,7 @@ function Screens({ route }: { route: Route }) {
     case 'upgrade':
       return <UpgradeScreen shopId={s.shopId} onBack={nav.back} />;
     case 'shop':
-      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} onPlans={() => nav.push({ name: 'upgrade' })} />;
+      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} onReports={reports} onPlans={() => nav.push({ name: 'upgrade' })} />;
     default:
       return null;
   }
