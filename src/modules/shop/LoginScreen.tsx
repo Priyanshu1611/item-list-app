@@ -5,6 +5,7 @@ import { Txt, Button, color as C, space, useLayout, Segmented } from '../../ui';
 import { useI18n } from '../../lib/i18n';
 import { friendlyError } from '../../lib/errors';
 import { signInWithGoogle } from './auth';
+import { InstallButton } from '../install/InstallButton';
 
 /** The first screen. Shows what the app does in the shopkeeper's words, then one way in. */
 export function LoginScreen() {
@@ -34,6 +35,7 @@ export function LoginScreen() {
         <Button title={busy ? t('login_wait') : t('login_google')} icon="google" size="lg" full loading={busy} onPress={go} testID="google-sign-in" />
         {error ? <Txt c={C.lena} style={{ marginTop: space.md }} accessibilityLiveRegion="polite">{error}</Txt> : null}
         <Txt v="small" c={C.muted} style={{ marginTop: space.lg }}>{t('login_terms')}</Txt>
+        <View style={{ marginTop: space.xxl, alignItems: 'flex-start' }}><InstallButton /></View>
       </View>
     </ScrollView>
   );
