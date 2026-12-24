@@ -14,10 +14,10 @@ const USERS = { owner: ['a0000000-0000-0000-0000-00000000000a', 'owner@a.in'], s
 const session = (who) => { const [id, email] = USERS[who]; const at = jwt({ sub: id, email, role: 'authenticated', aud: 'authenticated' });
   return JSON.stringify({ access_token: at, refresh_token: 'x', token_type: 'bearer', expires_in: 3600 * 24 * 365 * 50, expires_at: 4102444000, user: { id, email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } }); };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const problems = [];
 async function open(who, viewport, path = '/app') {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, permissions: ['microphone'] });
   await ctx.addInitScript(([s]) => { if (!localStorage.getItem('sb-localhost-auth-token')) localStorage.setItem('sb-localhost-auth-token', s); }, [session(who)]);
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`[${who} ${viewport.width}] console: ${m.text()}`); });
@@ -282,6 +282,27 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   const rt = await wa(page);
   expect(/\/pay\/\?pa=sharmatraders%40upi.*am=\d+\.\d\d/.test(rt), 'udhaar reminder has the UPI pay link');
   expect(rt.includes('utm_source=reminder') && rt.includes('utm_campaign=madewith') && et.includes('utm_source=estimate') && bt.includes('utm_source=bill&'), 'bill, estimate and reminder carry the Made free with MyDukanBook line');
+  // Voice reminder: record in the shop's own voice, then send the pay-link text
+  await page.getByTestId('party-voice').click();
+  expect((await page.getByTestId('voice-script').innerText()).includes('ji,') && (await page.getByTestId('voice-script').innerText()).includes('UPI link'), 'voice reminder shows a Hindi script with the UPI line');
+  await page.getByTestId('voice-record').click();
+  await page.getByTestId('voice-stop').waitFor();
+  await page.waitForTimeout(2200);
+  await page.getByTestId('voice-stop').click();
+  await page.locator('[data-testid="voice-preview"]').waitFor();
+  const wav = await page.evaluate(async () => { const a = document.querySelector('[data-testid="voice-preview"]'); const b = await (await fetch(a.src)).arrayBuffer(); const v = new DataView(b); return { size: b.byteLength, riff: String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)), rate: v.getUint32(24, true) }; });
+  expect(wav.riff === 'RIFF' && wav.rate === 16000 && wav.size > 16000 * 2 * 1.5, `voice note is a 16 kHz WAV of about 2 seconds (${JSON.stringify(wav)})`);
+  await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async (d) => { window.__shared = d.files.map((f) => [f.name, f.type, f.size]); }; });
+  await page.getByTestId('voice-send').click();
+  await page.waitForTimeout(300);
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared?.[0]?.[1] === 'audio/wav' && shared[0][0].endsWith('.wav'), `voice note goes to the share sheet as a WAV file ${JSON.stringify(shared)}`);
+  await shot(page, 'phone-15-voice-reminder');
+  await page.evaluate(() => { window.__wa = null; });
+  await page.getByTestId('voice-send-text').click();
+  expect((await wa(page)).includes('/pay/?pa=sharmatraders%40upi'), 'after the voice note, the pay-link text opens in WhatsApp');
+  await page.keyboard.press('Escape');
+  await page.getByText('Cancel').last().click().catch(() => {});
   // The estimate list shows it as billed
   await page.getByTestId('tab-bills').click();
   await page.getByTestId('view-estimates').click();

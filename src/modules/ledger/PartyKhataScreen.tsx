@@ -8,6 +8,8 @@ import { rupees, shortDate, parseAmount, todayIST } from '../../lib/format';
 import { isUpiId, payPageUrl } from '../../lib/upi';
 import { madeWithText } from '../../lib/madeWith';
 import { sendWhatsApp, callPhone } from '../../lib/share';
+import { canRecordVoice } from '../../lib/voiceNote';
+import { VoiceReminderSheet } from './VoiceReminderSheet';
 import { getParty } from '../parties/api';
 import { PartyFormSheet } from '../parties/PartyForm';
 import { Direction, Entry, EntryMode, addEntry, deleteEntry, getBalance, listEntries } from './api';
@@ -29,6 +31,8 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
   const entries = useQuery(`khata:entries:${partyId}`, () => listEntries(partyId));
   const [entry, setEntry] = useState<Direction | null>(null);
   const [editing, setEditing] = useState(false);
+  const [voice, setVoice] = useState(false);
+  const voiceOk = useMemo(() => canRecordVoice(), []);
 
   const p = party.data;
   const balance = bal.data?.balance ?? 0;
@@ -68,6 +72,7 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         {balance > 0 ? <Button title={t('remind')} icon="whatsapp" variant="secondary" size="sm" onPress={remind} testID="party-remind" /> : null}
+        {balance > 0 && voiceOk ? <Button title={t('voice_btn')} icon="microphone-outline" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="party-voice" /> : null}
         {p.phone ? <Button title={t('call')} icon="phone-outline" variant="secondary" size="sm" onPress={() => callPhone(p.phone!)} /> : null}
         {onNewBill ? <Button title={t('new_bill')} icon="receipt-text-plus-outline" variant="secondary" size="sm" onPress={() => onNewBill(p.id)} /> : null}
       </View>
@@ -121,6 +126,8 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
         setEntry(null);
         toast.ok(t('entry_saved'));
       }} />
+      <VoiceReminderSheet visible={voice} name={p.name} shop={shopName} amount={rupees(Math.round(balance))} hasUpi={isUpiId(shopUpi)}
+        onSendText={remind} onClose={() => setVoice(false)} />
       <PartyFormSheet visible={editing} shopId={shopId} party={p} isAdmin={isAdmin} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); invalidate('khata'); }} />
     </Screen>
   );
