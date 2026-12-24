@@ -17,13 +17,15 @@ export function UpgradeScreen({ shopId, onBack }: { shopId: string; onBack: () =
   const { wide } = useLayout();
   const { data } = useQuery(`plan:${shopId}`, getPlanStatus);
   const current: PlanName = data?.paid ? data.plan : 'free';
+  const limit = data?.free_limit ?? null;
+  const plans = limit === null ? PLANS.map((p) => (p.id === 'free' ? { ...p, note: 'plan_free_open' as Key, points: ['plan_pt_open', 'plan_pt_all'] as Key[] } : p)) : PLANS;
   return (
     <Screen title={t('plan_title')} onBack={onBack} backLabel={t('back')}>
-      {data && !data.paid ? (
-        <Txt c={C.inkSoft} testID="plan-usage">{t('plan_used', { n: Math.min(data.bills_this_month, data.free_limit), limit: data.free_limit })}. {t('plan_resets')}</Txt>
+      {data && !data.paid && limit !== null ? (
+        <Txt c={C.inkSoft} testID="plan-usage">{t('plan_used', { n: Math.min(data.bills_this_month, limit), limit })}. {t('plan_resets')}</Txt>
       ) : null}
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: space.md, alignItems: wide ? 'flex-start' : 'stretch' }}>
-        {PLANS.map((p) => {
+        {plans.map((p) => {
           const isCurrent = p.id === current;
           return (
             <View key={p.id} style={{ flex: wide ? 1 : undefined, backgroundColor: C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm,

@@ -167,6 +167,14 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
 // 5. Free plan: the meter counts bills, and bill 51 of the month sends the owner to the plans screen
 {
   const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  const lim = (v) => sql(`create or replace function private.free_bill_limit() returns integer language sql immutable as $$ select ${v}::integer $$`);
+  // Launch period (migration 016): no limit, so no meter and an open free plan.
+  const launch = await open('owner', PHONE);
+  await launch.page.getByTestId('home-new-bill').waitFor();
+  await launch.page.waitForTimeout(1500);
+  expect(await launch.page.getByTestId('plan-meter').count() === 0, 'launch period: no bill meter on Today');
+  await launch.ctx.close();
+  lim(50);
   const { ctx, page } = await open('owner', PHONE);
   await page.getByTestId('plan-meter').waitFor();
   const before = Number(sql(`select private.bills_in_month('aaaaaaaa-0000-0000-0000-000000000000', (now() at time zone 'Asia/Kolkata')::date)`));
@@ -187,6 +195,7 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await shot(page, 'phone-10-plans');
   expect(sql(`select count(*) from invoices where business_id = 'aaaaaaaa-0000-0000-0000-000000000000' and invoice_date >= date_trunc('month', now() at time zone 'Asia/Kolkata')`) === '50', 'no 51st bill was saved');
   await ctx.close();
+  lim('null');
 }
 
 await browser.close();

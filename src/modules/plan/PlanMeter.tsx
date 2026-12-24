@@ -18,19 +18,21 @@ export function PlanMeter({ shopId, onUpgrade }: { shopId: string; onUpgrade: ()
       </Txt>
     );
   }
-  const used = Math.min(data.bills_this_month, data.free_limit);
-  const full = used >= data.free_limit;
+  const limit = data.free_limit;
+  if (limit === null) return null; // no monthly limit right now, so nothing to count down
+  const used = Math.min(data.bills_this_month, limit);
+  const full = used >= limit;
   const warn = used >= WARN_AT;
   const tone = full ? C.lena : warn ? C.haldiDeep : C.muted;
   return (
     <View style={{ backgroundColor: full ? C.lenaWash : warn ? C.haldiWash : C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm }} testID="plan-meter">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm }}>
-        <Txt v="smallStrong" c={full ? C.lena : C.ink}>{full ? t('plan_full') : t('plan_used', { n: used, limit: data.free_limit })}</Txt>
+        <Txt v="smallStrong" c={full ? C.lena : C.ink}>{full ? t('plan_full') : t('plan_used', { n: used, limit })}</Txt>
         <Txt v="tiny" c={tone}>{t('plan_free')}</Txt>
       </View>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: C.sunk, overflow: 'hidden' }} accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: data.free_limit, now: used }}>
-        <View style={{ width: `${(used / data.free_limit) * 100}%`, height: '100%', backgroundColor: full ? C.lena : warn ? C.haldi : C.ink }} />
+        accessibilityValue={{ min: 0, max: limit, now: used }}>
+        <View style={{ width: `${(used / limit) * 100}%`, height: '100%', backgroundColor: full ? C.lena : warn ? C.haldi : C.ink }} />
       </View>
       {warn ? (
         <View style={{ gap: space.sm }}>
