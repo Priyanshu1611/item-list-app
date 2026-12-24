@@ -5,7 +5,7 @@ import { useT } from '../../lib/i18n';
 import { useQuery } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { rupees } from '../../lib/format';
-import { sendWhatsApp } from '../../lib/share';
+import { shareItemPrice } from './share';
 import type { Role } from '../shop/api';
 import { Item, listItems, priceAfterDiscount } from './api';
 
@@ -56,8 +56,7 @@ export function ItemsScreen({ shopId, role, onAdd, onEdit }: { shopId: string; r
             <Txt c={C.muted}>{[detail.category, detail.unit].join('  ·  ')}</Txt>
             <Txt v="title" num>{rupees(priceAfterDiscount(detail))}</Txt>
             {detail.discount_percent ? <Txt c={C.muted}>{rupees(detail.selling_price)}  −{detail.discount_percent}%</Txt> : null}
-            {/* Shares the selling price, not the discounted one, as the owner asked. */}
-            <Button title={t('share_item')} icon="whatsapp" onPress={() => sendWhatsApp(t('price_share', { name: detail.name, price: rupees(detail.selling_price) }) + (detail.image_path ? `\n${detail.image_path}` : ''))} />
+            <Button title={t('share_item')} icon="whatsapp" onPress={() => shareItemPrice(t, detail)} testID="share-item" />
           </View>
         ) : null}
       </Sheet>

@@ -7,6 +7,7 @@ import { invalidate, useQuery } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { parseAmount, rupees } from '../../lib/format';
 import { GST_RATES } from '../../lib/gstin';
+import { shareItemPrice } from './share';
 import { Item, UNITS, createItem, updateItem, deleteItem, uploadItemImage, listItems } from './api';
 
 /** Owner-only form. Only the price is required; GST details sit in one section below. */
@@ -77,7 +78,13 @@ export function ItemFormScreen({ shopId, item, onDone }: { shopId: string; item?
   const twoCol = wide ? { flexDirection: 'row' as const, gap: space.lg } : undefined;
   return (
     <Screen title={item ? t('edit_item') : t('add_item')} onBack={onDone} backLabel={t('back')} maxWidth={760}
-      actions={item ? <IconButton icon="trash-can-outline" label={t('delete')} c={C.lena} onPress={remove} testID="delete-item" /> : null}
+      actions={item ? (
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          {/* Owners share the saved selling price, the same message staff send. */}
+          <IconButton icon="whatsapp" label={t('share_item')} onPress={() => shareItemPrice(t, item)} testID="share-item" />
+          <IconButton icon="trash-can-outline" label={t('delete')} c={C.lena} onPress={remove} testID="delete-item" />
+        </View>
+      ) : null}
       footer={<View style={{ padding: space.lg, backgroundColor: C.paper, borderTopWidth: 1, borderColor: C.line }}><Button title={t('save')} size="lg" full loading={busy} onPress={save} testID="save-item" style={{ maxWidth: 760, width: '100%', alignSelf: 'center' }} /></View>}>
       <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'flex-start', marginBottom: space.lg }}>
         <Pressable onPress={pick} accessibilityRole="button" accessibilityLabel={t('add_photo')}

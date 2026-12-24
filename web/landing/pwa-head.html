@@ -1,0 +1,13 @@
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyDukanBook">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // Keep Chrome's install offer so the page can show its own "Add to home screen" button.
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__mdbInstall = e; window.dispatchEvent(new Event('mdb-installable')); });
+  window.addEventListener('appinstalled', function () { window.__mdbInstall = null; window.dispatchEvent(new Event('mdb-installed')); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
+</script>

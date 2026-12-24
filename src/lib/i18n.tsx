@@ -11,6 +11,8 @@ const en = {
   plan_soon: 'Coming soon, for bigger shops', plan_pt_50: '50 bills every month', plan_pt_all: 'Khata, rate list, staff, print and WhatsApp',
   plan_pt_unlimited: 'Unlimited bills', plan_pt_setup: 'Help setting up your shop',
   plan_pay_soon: 'Online payment is coming soon', plan_pay_soon_body: 'You can keep using the free plan until then. We will tell you in the app when paid plans open.',
+  install_body: 'Add MyDukanBook to your home screen. It opens like an app, with no download from the Play Store.', install_btn: 'Add to home screen',
+  install_ios: 'To add MyDukanBook to your home screen, tap the Share button in Safari, then "Add to Home Screen".',
   limit_reached: 'This month\'s 50 free bills are used up. See plans to keep billing.',
   back: 'Back', close: 'Close', cancel: 'Cancel', save: 'Save', saving: 'Saving…', retry: 'Try again',
   loading: 'Loading…', delete: 'Delete', edit: 'Edit', add: 'Add', search: 'Search', optional: 'optional',
@@ -119,6 +121,8 @@ const hi: Record<Key, string> = {
   plan_soon: 'जल्द आ रहा है, बड़ी दुकानों के लिए', plan_pt_50: 'हर महीने 50 बिल', plan_pt_all: 'खाता, रेट लिस्ट, स्टाफ़, प्रिंट और WhatsApp',
   plan_pt_unlimited: 'असीमित बिल', plan_pt_setup: 'दुकान सेट करने में मदद',
   plan_pay_soon: 'ऑनलाइन भुगतान जल्द शुरू होगा', plan_pay_soon_body: 'तब तक फ़्री प्लान चलाते रहें। पेड प्लान शुरू होने पर हम ऐप में बताएँगे।',
+  install_body: 'MyDukanBook को होम स्क्रीन पर जोड़ें। ऐप की तरह खुलेगा, Play Store से डाउनलोड नहीं करना।', install_btn: 'होम स्क्रीन पर जोड़ें',
+  install_ios: 'होम स्क्रीन पर जोड़ने के लिए Safari में शेयर बटन दबाएँ, फिर "Add to Home Screen" चुनें।',
   limit_reached: 'इस महीने के 50 फ़्री बिल पूरे हो गए। बिल जारी रखने के लिए प्लान देखें।',
   back: 'वापस', close: 'बंद करें', cancel: 'रद्द करें', save: 'सेव करें', saving: 'सेव हो रहा है…', retry: 'फिर से कोशिश करें',
   loading: 'लोड हो रहा है…', delete: 'हटाएँ', edit: 'बदलें', add: 'जोड़ें', search: 'खोजें', optional: 'ज़रूरी नहीं',
@@ -224,7 +228,7 @@ export function translate(lang: Lang, key: Key, vars?: Record<string, string | n
   return s;
 }
 
-type T = (key: Key, vars?: Record<string, string | number>) => string;
+export type T = (key: Key, vars?: Record<string, string | number>) => string;
 const Ctx = createContext<{ lang: Lang; t: T; setLang: (l: Lang) => void }>({ lang: 'en', t: (k, v) => translate('en', k, v), setLang: () => {} });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {

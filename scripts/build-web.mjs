@@ -9,7 +9,15 @@ if (existsSync(join(DIST, 'app.html'))) throw new Error(`${DIST} was already bui
 
 // The Expo app shell moves to app.html; /app and anything under it are rewritten to it.
 renameSync(join(DIST, 'index.html'), join(DIST, 'app.html'));
-cpSync('web/landing', DIST, { recursive: true });
+cpSync('web/landing', DIST, { recursive: true, filter: (src) => !src.endsWith('pwa-head.html') });
+
+// Install-as-app support (manifest, icons, service worker) on the home page and in the app.
+const pwaHead = readFileSync('web/landing/pwa-head.html', 'utf8');
+for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html']) {
+  const f = join(DIST, page), html = readFileSync(f, 'utf8');
+  if (!html.includes('</head>')) throw new Error(`${page} has no </head>`);
+  writeFileSync(f, html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>'));
+}
 
 // Cloudflare Pages never uploads folders called node_modules, and Expo puts the app's fonts in
 // assets/node_modules. Without them the app stays on its loading screen, so rename the folder.

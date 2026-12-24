@@ -66,6 +66,13 @@ p { margin: 0; }
 .btn.ghost:hover { background: var(--sunk); }
 .btn svg { width: 22px; height: 22px; flex: none; }
 
+/* install */
+.install { margin-top: 18px; }
+.install-btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1.2 Mukta, sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--haldi); text-decoration-thickness: 3px; }
+.install-btn svg { width: 20px; height: 20px; }
+.install-btn[hidden], .install-ios[hidden], .install[hidden] { display: none; }
+.install-ios { font-size: 15px; color: var(--muted); }
+
 /* hero */
 .hero { padding: 48px 0 56px; }
 .hero .wrap { display: grid; gap: 40px; align-items: center; }
@@ -211,6 +218,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
           <a class="btn ghost" href="#demo" data-t="book">Book a free demo</a>
         </div>
         <p class="fine" data-t="fine">Sign in with Google. No download, no card.</p>
+        <div class="install" hidden>
+          <button type="button" class="install-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg><span data-t="install">Add MyDukanBook to your home screen</span></button>
+          <p class="install-ios" hidden data-t="install_ios">On iPhone: tap the Share button in Safari, then "Add to Home Screen".</p>
+        </div>
       </div>
       <div class="shots">
         <div class="phone"><img src="/img/en-phone-home.jpg" data-src-hi="/img/hi-phone-home.jpg" width="375" height="740" alt="MyDukanBook home screen on a phone showing today's sales and money to collect"></div>
@@ -418,7 +429,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
     d_opt: 'हाँ, MyDukanBook से टिप्स, अपडेट और ऑफ़र ईमेल पर भेजें। मैं कभी भी अनसब्सक्राइब कर सकता हूँ।', d_send: 'डेमो माँगें',
     e_name: 'अपना नाम लिखें।', e_phone: '10 अंकों का मोबाइल नंबर लिखें।', e_email: 'सही ईमेल लिखें।', e_fail: 'भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।', ok: 'धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।', sending: 'भेज रहे हैं…',
-    privacy: 'प्राइवेसी', terms: 'शर्तें',
+    privacy: 'प्राइवेसी', terms: 'शर्तें', install: 'MyDukanBook को होम स्क्रीन पर जोड़ें', install_ios: 'iPhone पर: Safari में शेयर बटन दबाएँ, फिर "Add to Home Screen" चुनें।',
     c_h: 'आज के बिल MyDukanBook पर बनाइए', c_p: 'हर महीने 50 बिल तक मुफ़्त। अगले ग्राहक से शुरू कीजिए।'
   };
   var nodes = document.querySelectorAll('[data-t]'), en = {
@@ -488,6 +499,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
       .catch(function () { say('e_fail', 'err'); })
       .then(function () { sendBtn.disabled = false; });
   });
+
+  // Add to home screen: Chrome and Edge give an install offer; iPhone needs the Share menu.
+  var box = document.querySelector('.install'), ibtn = box.querySelector('.install-btn'), ios = box.querySelector('.install-ios');
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  function showInstall() { if (standalone) return; box.hidden = false; ibtn.hidden = !window.__mdbInstall; ios.hidden = !!window.__mdbInstall || !/iphone|ipad|ipod/i.test(navigator.userAgent); if (ibtn.hidden && ios.hidden) box.hidden = true; }
+  window.addEventListener('mdb-installable', showInstall); window.addEventListener('mdb-installed', function () { box.hidden = true; });
+  showInstall();
+  ibtn.addEventListener('click', function () { var p = window.__mdbInstall; if (!p) return; p.prompt(); p.userChoice.then(function (c) { if (c.outcome === 'accepted') { box.hidden = true; track('install'); } }); window.__mdbInstall = null; });
 
   // Visit and sign-up counts. No cookie, IP or account id is stored.
   document.querySelectorAll('a[href="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
