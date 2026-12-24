@@ -265,7 +265,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
           <p data-t="b_p">Pick items, change quantity, give discount, done. The app works out CGST and SGST, or IGST for other states, from the shelf price.</p>
           <ul class="ticks">
             <li data-t="b_1">Proper bill numbers like INV/26-27/0001, a new series every financial year</li>
-            <li data-t="b_2">Print on A4 or an 80 mm thermal printer, or send the PDF on WhatsApp</li>
+            <li data-t="b_2">Print on A4 or an 80 mm thermal printer, or send the bill details on WhatsApp</li>
             <li data-t="b_3">Bill a walk-in customer, or a contractor with their GSTIN for input credit</li>
           </ul>
         </div>
@@ -361,7 +361,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
       <details><summary data-t="q2">Does it work on my phone?</summary><p data-t="a2">Yes. It opens in Chrome on any Android phone and on any laptop or computer. Tap Download app to keep it on your home screen like any other app.</p></details>
       <details><summary data-t="q3">Do I need internet?</summary><p data-t="a3">Yes, a mobile data connection is enough. Your bills are saved online, so they are there on every device you sign in on.</p></details>
       <details><summary data-t="q4">Can my staff use it on their own phone?</summary><p data-t="a4">Yes. Share your shop code from the Shop tab. Staff can make bills but cannot see buying price or cancel bills.</p></details>
-      <details><summary data-t="q5">Can I print bills?</summary><p data-t="a5">Yes, on normal A4 paper or on an 80 mm thermal printer. You can also send the bill as a PDF on WhatsApp.</p></details>
+      <details><summary data-t="q5">Can I print bills?</summary><p data-t="a5">Yes, on normal A4 paper or on an 80 mm thermal printer. You can also send the bill details as a WhatsApp message.</p></details>
     </div>
   </section>
 
@@ -436,7 +436,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     'for': 'हर कारोबार के लिए', t1: 'हार्डवेयर', t2: 'इलेक्ट्रिकल', t3: 'सैनिटरी और प्लंबिंग', t4: 'पेंट', t5: 'बिल्डिंग मटीरियल', t6: 'किराना और जनरल स्टोर',
     f_h: 'काउंटर पर जो चाहिए, बस वही', f_p: 'बिल बुक, उधार की डायरी और रेट लिस्ट, एक ही ऐप में। वैसे ही चलता है जैसे दुकान चलती है।',
     b_h: 'GST और बिना GST के बिल', b_p: 'सामान चुनिए, मात्रा बदलिए, छूट दीजिए, हो गया। शेल्फ़ के दाम से CGST और SGST, या दूसरे राज्य के लिए IGST, ऐप ख़ुद निकालता है।',
-    b_1: 'सही बिल नंबर जैसे INV/26-27/0001, हर वित्त वर्ष नई सीरीज़', b_2: 'A4 या 80 mm थर्मल प्रिंटर पर प्रिंट करें, या PDF WhatsApp पर भेजें', b_3: 'आम ग्राहक का बिल, या ठेकेदार का उसके GSTIN के साथ ताकि उसे इनपुट क्रेडिट मिले',
+    b_1: 'सही बिल नंबर जैसे INV/26-27/0001, हर वित्त वर्ष नई सीरीज़', b_2: 'A4 या 80 mm थर्मल प्रिंटर पर प्रिंट करें, या बिल का ब्योरा WhatsApp पर भेजें', b_3: 'आम ग्राहक का बिल, या ठेकेदार का उसके GSTIN के साथ ताकि उसे इनपुट क्रेडिट मिले',
     k_h: 'उधार खाता जो अपने आप भरता है', k_p: 'ग्राहक या ठेकेदार अभी थोड़ा और बाद में बाकी दे, तो बाकी रकम अपने आप उसके खाते में चढ़ जाती है। जब पैसा आए, जमा लिख दीजिए।',
     k_1: 'एक नज़र में देखें कितना लेना है और कितना देना है', k_2: 'एक टैप में WhatsApp पर विनम्र याद दिलाएँ', k_3: 'हर ग्राहक और सप्लायर का चालू बैलेंस',
     s_h: 'स्टाफ़ बिल बनाए, पर आपका मुनाफ़ा न देखे', s_p: 'अपने हेल्पर को दुकान के कोड से जोड़िए। वे बिल बनाएँ और रेट देखें। ख़रीद का दाम और बिल रद्द करना सिर्फ़ आपके पास।',
@@ -451,7 +451,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     q2: 'क्या मेरे फ़ोन पर चलेगा?', a2: 'हाँ। किसी भी Android फ़ोन के Chrome में और किसी भी लैपटॉप या कंप्यूटर पर खुलता है। डाउनलोड ऐप दबाकर इसे बाकी ऐप की तरह होम स्क्रीन पर रखें।',
     q3: 'क्या इंटरनेट चाहिए?', a3: 'हाँ, मोबाइल डेटा काफ़ी है। बिल ऑनलाइन सेव होते हैं, इसलिए जिस भी डिवाइस पर साइन इन करें, वहाँ मिलते हैं।',
     q4: 'क्या स्टाफ़ अपने फ़ोन पर चला सकता है?', a4: 'हाँ। दुकान टैब से अपना कोड भेजिए। स्टाफ़ बिल बना सकता है पर ख़रीद का दाम नहीं देख सकता और बिल रद्द नहीं कर सकता।',
-    q5: 'क्या बिल प्रिंट हो सकते हैं?', a5: 'हाँ, सादे A4 काग़ज़ पर या 80 mm थर्मल प्रिंटर पर। बिल PDF बनाकर WhatsApp पर भी भेज सकते हैं।',
+    q5: 'क्या बिल प्रिंट हो सकते हैं?', a5: 'हाँ, सादे A4 काग़ज़ पर या 80 mm थर्मल प्रिंटर पर। बिल का ब्योरा WhatsApp संदेश में भी भेज सकते हैं।',
     book: 'मुफ़्त डेमो बुक करें', book_s: 'मुफ़्त डेमो',
     d_h: 'मुफ़्त डेमो लें', d_p: 'अपनी दुकान के बारे में बताइए। हम संपर्क करेंगे, आपके साथ दुकान सेट करेंगे और पहला बिल साथ में बनाएँगे। पूरे भारत में।',
     d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
