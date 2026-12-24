@@ -204,6 +204,28 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   lim('null');
 }
 
+// 6. Download app: fires the browser's install offer at once, or shows the steps when there is none
+{
+  const fake = () => { window.__mdbInstall = { prompt() { window.__prompted = true; }, userChoice: Promise.resolve({ outcome: 'accepted' }) }; };
+  const { ctx, page } = await open('owner', PHONE);
+  await page.evaluate(fake);
+  await page.getByTestId('download-app').click();
+  expect(await page.evaluate(() => window.__prompted === true), 'app: Download app opens the install offer straight away');
+  await page.waitForTimeout(300);
+  expect(await page.getByTestId('download-app').count() === 0, 'app: the button goes away once installed');
+  await ctx.close();
+  const two = await open('owner', PHONE);
+  await two.page.getByTestId('download-app').click();
+  await two.page.getByTestId('download-steps').waitFor({ timeout: 4000 });
+  expect(true, 'app: with no install offer, Download app shows the steps');
+  await shot(two.page, 'phone-11-download-steps');
+  await two.ctx.close();
+  const wide = await open('owner', LAPTOP);
+  expect(await wide.page.getByTestId('download-app').isVisible(), 'app: laptop rail has Download app');
+  await shot(wide.page, 'laptop-11-rail-download');
+  await wide.ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
 process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);

@@ -18,6 +18,7 @@ import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
 import { ShopScreen } from '../modules/shop/ShopScreen';
 import { getParty } from '../modules/parties/api';
 import { UpgradeScreen } from '../modules/plan/UpgradeScreen';
+import { InstallButton } from '../modules/install/InstallButton';
 
 const TABS: { tab: Tab; label: Key; icon: IconName; on: IconName }[] = [
   { tab: 'home', label: 'tab_home', icon: 'view-dashboard-outline', on: 'view-dashboard' },
@@ -99,6 +100,7 @@ export function AppShell() {
             <Txt v="tiny" c={C.muted}>{s.role === 'admin' ? t('owner') : t('staff')}</Txt>
           </View>
           <Button title={t('new_bill')} icon="plus" variant="brand" onPress={() => { if (!inBill) nav.push({ name: 'newbill' }); }} testID="rail-new-bill" style={{ marginBottom: space.md }} />
+          <View style={{ position: 'absolute', left: space.md, right: space.md, bottom: space.lg }}><InstallButton /></View>
           {TABS.map((x) => {
             const on = nav.tab === x.tab;
             return (

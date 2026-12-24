@@ -24,3 +24,4 @@ node tests/e2e/server.mjs "$WORK/dist" 8787 > "$WORK/server.log" 2>&1 & WEB_PID=
 trap 'kill $PG_PID $WEB_PID 2>/dev/null' EXIT
 sleep 2
 node tests/e2e/smoke.mjs "$OUT"
+node tests/e2e/download.mjs http://localhost:8787 "$OUT"

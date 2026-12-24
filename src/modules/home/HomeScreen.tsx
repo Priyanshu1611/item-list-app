@@ -9,7 +9,7 @@ import { listBills, Invoice } from '../billing/api';
 import { BillRow } from '../billing/BillsScreen';
 import { listBalances, manualReceipts } from '../ledger/api';
 import { PlanMeter } from '../plan/PlanMeter';
-import { InstallBanner } from '../install/InstallBanner';
+import { InstallButton } from '../install/InstallButton';
 
 /**
  * The one screen that reads both billing and khata. It only calls their public APIs;
@@ -43,7 +43,7 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
   );
 
   return (
-    <Screen title={shop.name} subtitle={dateLabel} onRefresh={reload} refreshing={bills.refreshing}>
+    <Screen title={shop.name} subtitle={dateLabel} onRefresh={reload} refreshing={bills.refreshing} actions={!wide ? <InstallButton compact /> : undefined}>
       {/* On wide screens the side rail already has New bill. */}
       {!wide ? <Button title={t('new_bill')} icon="plus" size="lg" variant="brand" full onPress={onNewBill} testID="home-new-bill" /> : null}
       {isAdmin && !shop.gstin && !shop.address ? (
@@ -58,7 +58,6 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
         {stat(t('home_to_collect'), toCollect, owing.length === 1 ? t('home_from_1') : t('home_from_n', { n: owing.length }), C.lena, onKhata, 'home-collect')}
       </View>
       <PlanMeter shopId={shop.id} onUpgrade={onPlans} />
-      <InstallBanner />
       <Group title={t('recent_bills')} right={issued.length ? <Button title={t('see_all')} variant="ghost" size="sm" onPress={onAllBills} /> : undefined}>
         {(bills.data ?? []).length === 0 ? (
           <View style={{ padding: space.lg }}><Txt c={C.muted}>{t('no_bills_today')}</Txt></View>

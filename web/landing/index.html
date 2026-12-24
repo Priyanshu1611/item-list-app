@@ -65,12 +65,34 @@ p { margin: 0; }
 .btn.ghost:hover { background: var(--sunk); }
 .btn svg { width: 22px; height: 22px; flex: none; }
 
-/* install */
-.install { margin-top: 18px; }
-.install-btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1.2 Mukta, sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brand); text-decoration-thickness: 3px; }
-.install-btn svg { width: 20px; height: 20px; }
-.install-btn[hidden], .install-ios[hidden], .install[hidden] { display: none; }
-.install-ios { font-size: 15px; color: var(--muted); }
+/* download app */
+.dl { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--brand); color: #fff; border: 0; border-radius: 10px; font: 600 18px/1 Mukta, sans-serif; cursor: pointer; text-decoration: none; }
+.dl:hover { background: #0B6340; }
+.dl svg { width: 22px; height: 22px; flex: none; }
+.dl[hidden] { display: none; }
+.dl-top { min-height: 40px; padding: 0 14px; font-size: 16px; gap: 6px; }
+.dl-top svg { width: 20px; height: 20px; }
+.dl-hero { margin-top: 20px; min-height: 60px; padding: 0 28px; font-size: 20px; }
+.dl-hero small { display: block; font-size: 14px; font-weight: 400; opacity: .9; margin-top: 4px; }
+.dl-hero span { text-align: left; }
+@media (max-width: 759px) { .dl-hero { width: 100%; } }
+/* Small phones: the header keeps the logo, language and a download icon; Login moves to the hero and dock (Start free). */
+@media (max-width: 430px) { .dl-top .long, .dl-top .short, .top .login { display: none; } .dl-top { width: 44px; height: 44px; padding: 0; } .top .wrap { gap: 8px; } .brand { font-size: 18px; gap: 6px; } .brand img { width: 28px; height: 28px; } .lang button { padding: 7px 8px; } }
+@media (min-width: 431px) { .dl-top .short { display: none; } }
+#dl-steps { border: 0; border-radius: 16px; padding: 24px; max-width: min(440px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(11,46,34,.5); }
+#dl-steps::backdrop { background: rgba(11,46,34,.55); }
+#dl-steps h2 { font-size: 24px; margin-bottom: 14px; }
+#dl-steps ol { margin: 0 0 20px; padding-left: 24px; font-size: 18px; }
+#dl-steps li { margin: 8px 0; }
+#dl-steps li b { white-space: nowrap; }
+#dl-steps .ico { display: inline-block; vertical-align: -5px; width: 24px; height: 24px; }
+#dl-steps .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.dl-arrow { position: fixed; z-index: 2; width: 64px; height: 64px; color: var(--mint); animation: nudge 1s ease-in-out infinite alternate; pointer-events: none; }
+.dl-arrow.down { bottom: 8px; left: calc(50% - 32px); }
+.dl-arrow.up { top: 6px; right: 6px; transform: rotate(180deg); }
+@keyframes nudge { from { translate: 0 0; } to { translate: 0 10px; } }
+.dl-arrow.up { animation-name: nudge-up; } @keyframes nudge-up { from { translate: 0 0; } to { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .dl-arrow { animation: none; } }
 
 /* hero */
 .hero { padding: 48px 0 56px; }
@@ -202,6 +224,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
       <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
     </div>
     <a class="login" href="/app" data-t="login">Login</a>
+    <button type="button" class="dl dl-top" data-dl hidden aria-label="Download app" data-t-label="dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg><span class="long" data-t="dl">Download app</span><span class="short" data-t="dl_s">App</span></button>
   </div>
 </header>
 
@@ -216,11 +239,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
           <a class="btn primary" href="/app" data-t="start">Start free</a>
           <a class="btn ghost" href="#demo" data-t="book">Book a free demo</a>
         </div>
-        <p class="fine" data-t="fine">Sign in with Google. No download, no card.</p>
-        <div class="install" hidden>
-          <button type="button" class="install-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg><span data-t="install">Add MyDukanBook to your home screen</span></button>
-          <p class="install-ios" hidden data-t="install_ios">On iPhone: tap the Share button in Safari, then "Add to Home Screen".</p>
-        </div>
+        <p class="fine" data-t="fine">Sign in with Google. No card needed.</p>
+        <button type="button" class="dl dl-hero" data-dl hidden><svg style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg><span><span data-t="dl">Download app</span><small data-t="dl_sub">Free. Opens like an app from your home screen.</small></span></button>
       </div>
       <div class="shots">
         <div class="phone"><img src="/img/en-phone-home.jpg" data-src-hi="/img/hi-phone-home.jpg" width="375" height="740" alt="MyDukanBook home screen on a phone showing today's sales and money to collect"></div>
@@ -339,7 +359,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     <div class="wrap" style="max-width:820px;margin-left:max(0px,calc((100% - var(--max))/2))">
       <div class="sec-head"><h2 data-t="q_h">Questions shopkeepers ask</h2></div>
       <details><summary data-t="q1">Do I need GST registration?</summary><p data-t="a1">No. Without a GSTIN you make simple bills. Add your GSTIN later and GST bills start working.</p></details>
-      <details><summary data-t="q2">Does it work on my phone?</summary><p data-t="a2">Yes. It opens in Chrome on any Android phone and on any laptop or computer. Nothing to install.</p></details>
+      <details><summary data-t="q2">Does it work on my phone?</summary><p data-t="a2">Yes. It opens in Chrome on any Android phone and on any laptop or computer. Tap Download app to keep it on your home screen like any other app.</p></details>
       <details><summary data-t="q3">Do I need internet?</summary><p data-t="a3">Yes, a mobile data connection is enough. Your bills are saved online, so they are there on every device you sign in on.</p></details>
       <details><summary data-t="q4">Can my staff use it on their own phone?</summary><p data-t="a4">Yes. Share your shop code from the Shop tab. Staff can make bills but cannot see buying price or cancel bills.</p></details>
       <details><summary data-t="q5">Can I print bills?</summary><p data-t="a5">Yes, on normal A4 paper or on an 80 mm thermal printer. You can also send the bill as a PDF on WhatsApp.</p></details>
@@ -396,6 +416,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   <a class="btn ghost" href="#demo" data-t="book_s">Free demo</a>
 </nav>
 
+<dialog id="dl-steps" aria-labelledby="dl-h">
+  <h2 id="dl-h" data-t="st_h">Add MyDukanBook to your phone</h2>
+  <ol class="ios" hidden><li data-t="st_ios1" data-html>Tap the <b>Share</b> button at the bottom</li><li data-t="st_ios2" data-html>Choose <b>Add to Home Screen</b></li><li data-t="st_ios3" data-html>Tap <b>Add</b> at the top</li></ol>
+  <ol class="and" hidden><li data-t="st_and1" data-html>Tap the <b>⋮</b> menu at the top right</li><li data-t="st_and2" data-html>Choose <b>Install app</b> or <b>Add to Home screen</b></li><li data-t="st_and3" data-html>Tap <b>Install</b></li></ol>
+  <ol class="pc" hidden><li data-t="st_pc1" data-html>In Chrome or Edge, click the <b>install</b> icon at the right of the address bar</li><li data-t="st_pc2" data-html>Or open the menu and choose <b>Install MyDukanBook</b></li></ol>
+  <div class="row"><button type="button" class="btn primary" data-close data-t="st_ok">OK</button><a class="btn ghost" href="/app" data-t="st_open">Open on the web now</a></div>
+  <svg class="dl-arrow" hidden viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v12l4.5-4.5 1.4 1.4L12 19.8l-6.9-6.9 1.4-1.4L11 16z"/></svg>
+</dialog>
+
 <script>
 (function () {
   var hi = {
@@ -403,7 +432,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     login: 'लॉगिन', kicker: 'लॉन्च के दौरान मुफ़्त। बिल की कोई सीमा नहीं।',
     h1: 'दुकान के GST बिल और खाता, आपके फ़ोन पर।',
     lead: 'सेकंडों में GST या सादा बिल बनाइए और WhatsApp पर भेजिए। हर उधार अपने आप ग्राहक या ठेकेदार के खाते में चढ़ जाता है, तो हमेशा पता रहता है किससे कितना लेना है।',
-    start: 'मुफ़्त शुरू करें', fine: 'Google से साइन इन करें। न डाउनलोड, न कार्ड।',
+    start: 'मुफ़्त शुरू करें', fine: 'Google से साइन इन करें। कार्ड नहीं चाहिए।',
     'for': 'इनके लिए', t1: 'हार्डवेयर', t2: 'इलेक्ट्रिकल', t3: 'सैनिटरी और प्लंबिंग', t4: 'पेंट', t5: 'बिल्डिंग मटीरियल', t6: 'किराना और जनरल स्टोर',
     f_h: 'काउंटर पर जो चाहिए, बस वही', f_p: 'बिल बुक, उधार की डायरी और रेट लिस्ट, एक ही ऐप में। वैसे ही चलता है जैसे दुकान चलती है।',
     b_h: 'GST और बिना GST के बिल', b_p: 'सामान चुनिए, मात्रा बदलिए, छूट दीजिए, हो गया। शेल्फ़ के दाम से CGST और SGST, या दूसरे राज्य के लिए IGST, ऐप ख़ुद निकालता है।',
@@ -419,7 +448,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     pp_k: 'दुकान प्लस', pp_sub: 'जल्द आ रहा है, बड़ी दुकानों के लिए।',
     tr_h: 'दुकान का डेटा आपका ही रहता है', tr_1: 'सिर्फ़ आपकी दुकान देखे', tr_1p: 'हर दुकान के बिल और खाते सिर्फ़ उसी दुकान के लिए खुलते हैं।', tr_2: 'स्टाफ़ उतना ही देखे जितना आप चाहें', tr_2p: 'ख़रीद का दाम स्टाफ़ से सिस्टम ही छिपाता है, सिर्फ़ स्क्रीन नहीं।', tr_3: 'हिन्दी और English', tr_3p: 'कभी भी बदलें। बिल उसी साफ़ ढंग से छपते हैं।',
     q_h: 'दुकानदार जो पूछते हैं', q1: 'क्या GST रजिस्ट्रेशन ज़रूरी है?', a1: 'नहीं। GSTIN के बिना सादे बिल बनते हैं। बाद में GSTIN डालें तो GST बिल शुरू हो जाते हैं।',
-    q2: 'क्या मेरे फ़ोन पर चलेगा?', a2: 'हाँ। किसी भी Android फ़ोन के Chrome में और किसी भी लैपटॉप या कंप्यूटर पर खुलता है। कुछ इंस्टॉल नहीं करना।',
+    q2: 'क्या मेरे फ़ोन पर चलेगा?', a2: 'हाँ। किसी भी Android फ़ोन के Chrome में और किसी भी लैपटॉप या कंप्यूटर पर खुलता है। डाउनलोड ऐप दबाकर इसे बाकी ऐप की तरह होम स्क्रीन पर रखें।',
     q3: 'क्या इंटरनेट चाहिए?', a3: 'हाँ, मोबाइल डेटा काफ़ी है। बिल ऑनलाइन सेव होते हैं, इसलिए जिस भी डिवाइस पर साइन इन करें, वहाँ मिलते हैं।',
     q4: 'क्या स्टाफ़ अपने फ़ोन पर चला सकता है?', a4: 'हाँ। दुकान टैब से अपना कोड भेजिए। स्टाफ़ बिल बना सकता है पर ख़रीद का दाम नहीं देख सकता और बिल रद्द नहीं कर सकता।',
     q5: 'क्या बिल प्रिंट हो सकते हैं?', a5: 'हाँ, सादे A4 काग़ज़ पर या 80 mm थर्मल प्रिंटर पर। बिल PDF बनाकर WhatsApp पर भी भेज सकते हैं।',
@@ -428,20 +457,21 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
     d_opt: 'हाँ, MyDukanBook से टिप्स, अपडेट और ऑफ़र ईमेल पर भेजें। मैं कभी भी अनसब्सक्राइब कर सकता हूँ।', d_send: 'डेमो माँगें',
     e_name: 'अपना नाम लिखें।', e_phone: '10 अंकों का मोबाइल नंबर लिखें।', e_email: 'सही ईमेल लिखें।', e_fail: 'भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।', ok: 'धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।', sending: 'भेज रहे हैं…',
-    privacy: 'प्राइवेसी', terms: 'शर्तें', install: 'MyDukanBook को होम स्क्रीन पर जोड़ें', install_ios: 'iPhone पर: Safari में शेयर बटन दबाएँ, फिर "Add to Home Screen" चुनें।',
+    privacy: 'प्राइवेसी', terms: 'शर्तें', dl: 'ऐप डाउनलोड करें', dl_s: 'ऐप', dl_sub: 'मुफ़्त। होम स्क्रीन से ऐप की तरह खुलेगा।', dl_open: 'ऐप खोलें', st_h: 'MyDukanBook को फ़ोन में जोड़ें', st_ios1: 'नीचे <b>शेयर</b> बटन दबाएँ', st_ios2: '<b>Add to Home Screen</b> चुनें', st_ios3: 'ऊपर <b>Add</b> दबाएँ', st_and1: 'ऊपर दाईं ओर <b>⋮</b> मेन्यू दबाएँ', st_and2: '<b>Install app</b> या <b>Add to Home screen</b> चुनें', st_and3: '<b>Install</b> दबाएँ', st_pc1: 'Chrome या Edge में पता बार के दाईं ओर <b>इंस्टॉल</b> आइकन दबाएँ', st_pc2: 'या मेन्यू में <b>Install MyDukanBook</b> चुनें', st_ok: 'ठीक है', st_open: 'अभी वेब पर खोलें',
     c_h: 'आज के बिल MyDukanBook पर बनाइए', c_p: 'लॉन्च के दौरान मुफ़्त, बिल की कोई सीमा नहीं। अगले ग्राहक से शुरू कीजिए।'
   };
   var nodes = document.querySelectorAll('[data-t]'), en = {
-    e_name: 'Please write your name.', e_phone: 'Please write a 10 digit mobile number.', e_email: 'Please write a valid email.', e_fail: 'Could not send. Check your internet and try again.', ok: 'Thank you! We will get in touch soon.', sending: 'Sending…'
+    e_name: 'Please write your name.', e_phone: 'Please write a 10 digit mobile number.', e_email: 'Please write a valid email.', e_fail: 'Could not send. Check your internet and try again.', ok: 'Thank you! We will get in touch soon.', sending: 'Sending…', dl_open: 'Open app'
   };
-  nodes.forEach(function (n) { en[n.getAttribute('data-t')] = n.textContent; });
+  nodes.forEach(function (n) { en[n.getAttribute('data-t')] = n.hasAttribute('data-html') ? n.innerHTML : n.textContent; });
   en.title = document.title;
   var imgs = document.querySelectorAll('img[data-src-hi]');
   imgs.forEach(function (i) { i.setAttribute('data-src-en', i.getAttribute('src')); });
 
   function apply(lang) {
     var d = lang === 'hi' ? hi : en;
-    nodes.forEach(function (n) { var k = n.getAttribute('data-t'); if (d[k]) n.textContent = d[k]; });
+    nodes.forEach(function (n) { var k = n.getAttribute('data-t'); if (d[k]) { if (n.hasAttribute('data-html')) n.innerHTML = d[k]; else n.textContent = d[k]; } });
+    document.querySelectorAll('[data-t-label]').forEach(function (n) { n.setAttribute('aria-label', d[n.getAttribute('data-t-label')]); });
     document.title = d.title;
     document.documentElement.lang = lang;
     imgs.forEach(function (i) { i.src = i.getAttribute('data-src-' + lang); });
@@ -499,13 +529,32 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
       .then(function () { sendBtn.disabled = false; });
   });
 
-  // Add to home screen: Chrome and Edge give an install offer; iPhone needs the Share menu.
-  var box = document.querySelector('.install'), ibtn = box.querySelector('.install-btn'), ios = box.querySelector('.install-ios');
-  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  function showInstall() { if (standalone) return; box.hidden = false; ibtn.hidden = !window.__mdbInstall; ios.hidden = !!window.__mdbInstall || !/iphone|ipad|ipod/i.test(navigator.userAgent); if (ibtn.hidden && ios.hidden) box.hidden = true; }
-  window.addEventListener('mdb-installable', showInstall); window.addEventListener('mdb-installed', function () { box.hidden = true; });
-  showInstall();
-  ibtn.addEventListener('click', function () { var p = window.__mdbInstall; if (!p) return; p.prompt(); p.userChoice.then(function (c) { if (c.outcome === 'accepted') { box.hidden = true; track('install'); } }); window.__mdbInstall = null; });
+  // Download app. Chrome and Edge give an install offer (caught early in the head as window.__mdbInstall),
+  // and the button fires it straight away. Where there is none (iPhone, or Chrome hasn't offered yet),
+  // it shows the steps with an arrow pointing at the browser's own button.
+  var dlBtns = document.querySelectorAll('[data-dl]'), dlg = document.getElementById('dl-steps'), arrow = dlg.querySelector('.dl-arrow');
+  var ua = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /android/i.test(ua), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  function setInstalled() { dlBtns.forEach(function (b) { var l = b.querySelector('[data-t="dl"]'); if (l) { l.dataset.t = 'dl_open'; l.textContent = tr('dl_open'); } b.dataset.open = '1'; }); }
+  dlBtns.forEach(function (b) { b.hidden = !!standalone; });
+  function steps() {
+    var kind = isIOS ? 'ios' : isAndroid ? 'and' : 'pc';
+    dlg.querySelectorAll('ol').forEach(function (o) { o.hidden = !o.classList.contains(kind); });
+    arrow.hidden = kind === 'pc'; arrow.classList.toggle('down', kind === 'ios' && !/CriOS|FxiOS/.test(ua)); arrow.classList.toggle('up', kind === 'and' || /CriOS|FxiOS/.test(ua));
+    dlg.showModal();
+  }
+  function prompt(p) { window.__mdbInstall = null; p.prompt(); p.userChoice.then(function (c) { if (c.outcome === 'accepted') { track('install'); setInstalled(); } }); }
+  dlBtns.forEach(function (b) { b.addEventListener('click', function () {
+    if (b.dataset.open) { location.href = '/app'; return; }
+    if (window.__mdbInstall) return prompt(window.__mdbInstall);
+    if (isIOS) return steps();
+    // Chrome sometimes offers a moment after load: wait briefly, then fall back to the steps.
+    var done = false, t = setTimeout(function () { done = true; steps(); }, 1200);
+    window.addEventListener('mdb-installable', function on() { window.removeEventListener('mdb-installable', on); if (done) return; clearTimeout(t); prompt(window.__mdbInstall); });
+  }); });
+  window.addEventListener('mdb-installed', setInstalled);
+  dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   // Visit and sign-up counts. No cookie, IP or account id is stored.
   document.querySelectorAll('a[href="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
