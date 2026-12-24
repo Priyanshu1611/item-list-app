@@ -173,6 +173,12 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await launch.page.getByTestId('home-new-bill').waitFor();
   await launch.page.waitForTimeout(1500);
   expect(await launch.page.getByTestId('plan-meter').count() === 0, 'launch period: no bill meter on Today');
+  await launch.page.getByTestId('tab-shop').click();
+  await launch.page.getByTestId('open-plans').click();
+  const freeCard = await launch.page.getByTestId('plan-free').innerText();
+  expect(freeCard.includes('Unlimited bills for now') && !freeCard.includes('50'), 'launch period: Plans screen shows the free plan as unlimited');
+  expect(await launch.page.getByTestId('plan-usage').count() === 0, 'launch period: Plans screen shows no bill count');
+  await shot(launch.page, 'phone-08-plans-launch');
   await launch.ctx.close();
   lim(50);
   const { ctx, page } = await open('owner', PHONE);
