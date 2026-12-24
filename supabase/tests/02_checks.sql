@@ -145,4 +145,39 @@ select test.fails($$select create_invoice(jsonb_build_object('client_ref', gen_r
 select test.ok((create_invoice(jsonb_build_object('client_ref', gen_random_uuid(), 'lines', '[{"name":"x","qty":1,"rate":1}]'::jsonb)) ->> 'number') = 'B/26-27/0001', 'each shop has its own numbering');
 rollback;
 select test.ok(public.billing_fy('2027-03-31') = '26-27' and public.billing_fy('2027-04-01') = '27-28', 'financial year boundary');
+
+-- ---------- estimates (018) ----------
+begin; set local role authenticated; select set_config('request.jwt.claim.sub', :'A_STAFF', true);
+select set_config('test.est', (create_estimate(jsonb_build_object(
+  'client_ref', '00000000-0000-0000-0000-0000000000e1', 'kind', 'gst', 'estimate_date', '2026-12-24',
+  'party_id', '99999999-0000-0000-0000-000000000002', 'notes', 'Valid 7 days',
+  'lines', '[{"item_id":"33333333-0000-0000-0000-000000000003","qty":3,"discount_percent":10},{"item_id":"44444444-0000-0000-0000-000000000004","qty":2}]'::jsonb)) ->> 'id'), true);
+select test.ok((select number from estimates where id = current_setting('test.est')::uuid) = 'EST/26-27/0001', 'estimate has its own EST/ series');
+select test.ok((create_estimate(jsonb_build_object('client_ref', '00000000-0000-0000-0000-0000000000e1', 'lines', '[{"name":"x","qty":1,"rate":1}]'::jsonb)) ->> 'id') = current_setting('test.est'), 'estimate retry returns the same estimate');
+select test.ok((select count(*) from invoices) = 0, 'an estimate is not a bill');
+select test.ok((select count(*) from ledger_entries where party_id = '99999999-0000-0000-0000-000000000002') = 0, 'an estimate never touches the khata');
+select test.ok(coalesce((select sum(total) from sales_summary('2026-12-01', '2026-12-31')), 0) = 0, 'an estimate is not counted in sales');
+select test.ok((select jsonb_array_length(lines) from estimates where id = current_setting('test.est')::uuid) = 2
+  and not exists (select 1 from estimates e, jsonb_array_elements(e.lines) l where l ? 'buying_price'), 'estimate lines carry no buying price');
+select test.fails($$select mark_estimate_billed(current_setting('test.est')::uuid)$$, 'No bill made', 'cannot mark billed before a bill exists');
+select test.fails($$update estimates set grand_total = 1$$, 'permission denied', 'estimates cannot be edited directly');
+-- Make the bill from it, the way the app does: same lines, client_ref = estimate id.
+select create_invoice(jsonb_build_object('client_ref', e.id, 'kind', e.kind, 'invoice_date', '2026-12-24', 'party_id', e.party_id, 'paid_amount', 0,
+  'lines', (select jsonb_agg(l - 'id' - 'gross' - 'discount' - 'taxable_value' - 'cgst' - 'sgst' - 'igst' - 'line_total' - 'line_no' order by (l ->> 'line_no')::int) from jsonb_array_elements(e.lines) l)))
+  from estimates e where e.id = current_setting('test.est')::uuid;
+select test.ok((select i.grand_total = e.grand_total and i.taxable_total = e.taxable_total and i.cgst_total = e.cgst_total and i.discount_total = e.discount_total and i.round_off = e.round_off
+  from invoices i join estimates e on i.client_ref = e.id where e.id = current_setting('test.est')::uuid), 'bill from estimate has exactly the estimate''s totals');
+select test.ok((mark_estimate_billed(current_setting('test.est')::uuid) ->> 'status') = 'billed', 'estimate marked billed');
+select test.ok((select invoice_number from estimates where id = current_setting('test.est')::uuid) = (select number from invoices where client_ref = current_setting('test.est')::uuid), 'estimate points to its bill');
+select test.ok((select count(*) from invoices where client_ref = current_setting('test.est')::uuid) = 1
+  and (create_invoice(jsonb_build_object('client_ref', current_setting('test.est'), 'lines', '[{"name":"x","qty":1,"rate":1}]'::jsonb)) ->> 'client_ref') = current_setting('test.est'), 'an estimate becomes at most one bill');
+select test.ok((create_estimate(jsonb_build_object('client_ref', gen_random_uuid(), 'lines', '[{"name":"x","qty":1,"rate":5}]'::jsonb)) ->> 'number') = 'EST/26-27/0002', 'estimate numbers go up');
+reset role;
+set local role authenticated; select set_config('request.jwt.claim.sub', :'B_OWNER', true);
+select test.ok((select count(*) from estimates) = 0, 'shop B sees none of shop A''s estimates');
+select test.fails($$select mark_estimate_billed(current_setting('test.est')::uuid)$$, 'not found', 'shop B cannot touch shop A''s estimate');
+reset role;
+set local role anon;
+select test.fails($$select create_estimate('{}'::jsonb)$$, 'permission denied', 'anon cannot make estimates');
+rollback;
 \echo ALL DB CHECKS PASSED

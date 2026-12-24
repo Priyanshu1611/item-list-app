@@ -226,6 +226,95 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await wide.ctx.close();
 }
 
+// 7. Estimate: save, send, turn into a bill once. UPI pay link in bill and reminder messages, QR on the printed bill.
+{
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  const wa = async (page) => decodeURIComponent((await page.evaluate(() => window.__wa)).split('text=')[1] ?? '');
+  const { ctx, page } = await open('owner', PHONE);
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  const bills0 = sql(`select count(*) from invoices`), led0 = sql(`select count(*) from ledger_entries`);
+  await page.getByTestId('home-new-bill').click();
+  await page.getByTestId('bill-search').fill('basm');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('pick-customer').click();
+  await page.getByText('Ramesh Patil').first().click();
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('save-estimate').click();
+  await page.getByTestId('est-number').waitFor();
+  const eno = await text(page, 'est-number');
+  expect(/^EST\/\d\d-\d\d\/0001$/.test(eno), `estimate numbered ${eno}`);
+  expect((await text(page, 'est-status')) === 'Open', 'new estimate is open');
+  expect(sql(`select count(*) from invoices`) === bills0 && sql(`select count(*) from ledger_entries`) === led0, 'estimate made no bill and no khata entry');
+  await shot(page, 'phone-12-estimate');
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.getByTestId('est-whatsapp').click();
+  const et = await wa(page);
+  expect(et.includes(`Estimate ${eno}`) && et.includes('not a tax invoice') && !et.includes('/pay/'), 'estimate WhatsApp text says estimate, not a tax invoice, no pay link');
+  const estTotal = await text(page, 'est-total');
+  await page.getByTestId('est-make-bill').click();
+  await page.getByTestId('from-estimate').waitFor();
+  expect((await text(page, 'bill-total-bar')) === estTotal, `bill from estimate starts with the same total ${estTotal}`);
+  await shot(page, 'phone-13-bill-from-estimate');
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('paid-udhaar').click();
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('bill-number').waitFor();
+  const bno = await text(page, 'bill-number');
+  expect(sql(`select status || ' ' || invoice_number from estimates where number = '${eno}'`) === `billed ${bno}`, `estimate marked billed as ${bno}`);
+  expect(sql(`select count(*) from invoices i join estimates e on i.client_ref = e.id where e.number = '${eno}'`) === '1', 'one bill from the estimate');
+  // UPI pay link in the bill message (balance due)
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.getByTestId('bill-whatsapp').click();
+  const bt = await wa(page);
+  const link = (bt.match(/https:\/\/mydukanbook\.pages\.dev\/pay\/\?\S+/) ?? [''])[0];
+  expect(link.includes('pa=sharmatraders%40upi') && link.includes('am=' + estTotal.replace(/[₹,]/g, '') + '.00') && link.includes('tn=' + encodeURIComponent(bno)), `bill message has the UPI pay link ${link}`);
+  // QR on the printed bill
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.getByTestId('bill-print').click();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => f.contentDocument?.querySelector('.upi svg rect, .upi svg path'))), 'printed bill has a UPI QR code');
+  // Khata reminder carries the link too
+  await page.getByText('Open khata').click();
+  await page.getByTestId('party-remind').waitFor();
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.getByTestId('party-remind').click();
+  const rt = await wa(page);
+  expect(/\/pay\/\?pa=sharmatraders%40upi.*am=\d+\.\d\d/.test(rt), 'udhaar reminder has the UPI pay link');
+  // The estimate list shows it as billed
+  await page.getByTestId('tab-bills').click();
+  await page.getByTestId('view-estimates').click();
+  await page.getByTestId(`est-${eno}`).waitFor().catch(async (e) => { await shot(page, 'debug-est'); console.log(problems.join('\n')); throw e; });
+  expect((await page.getByTestId(`est-${eno}`).innerText()).includes(`Billed ${bno}`), 'estimate list shows Billed');
+  await shot(page, 'phone-14-estimates');
+  await ctx.close();
+  // The pay page opens the UPI app with the amount filled in
+  const pctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', (e) => problems.push(`[pay] pageerror: ${e.message}`));
+  await pp.goto(link.replace('https://mydukanbook.pages.dev', BASE));
+  await pp.locator('#go').waitFor();
+  const href = await pp.locator('#go').getAttribute('href');
+  expect(href.startsWith('upi://pay?pa=sharmatraders%40upi') && href.includes('&cu=INR') && href.includes('am='), `pay page button opens ${href}`);
+  expect(await pp.locator('#qr svg').count() === 1, 'pay page shows a QR code');
+  await shot(pp, 'phone-15-pay-page');
+  await pp.goto(BASE + '/pay/?pa=<script>&am=5');
+  expect(await pp.locator('#bad').isVisible(), 'pay page refuses a bad UPI ID');
+  await pctx.close();
+  // Laptop: estimate screens
+  const w = await open('owner', LAPTOP);
+  await w.page.getByTestId('tab-bills').click().catch(() => {});
+  await w.page.goto(BASE + '/app');
+  await w.page.getByTestId('rail-new-bill').waitFor();
+  await w.page.getByTestId('rail-new-bill').click();
+  await w.page.getByTestId('bill-search').fill('surf');
+  await w.page.getByTestId('bill-search').press('Enter');
+  await w.page.getByTestId('save-estimate').click();
+  await w.page.getByTestId('est-number').waitFor();
+  expect((await text(w.page, 'est-number')).endsWith('/0002'), 'laptop: second estimate numbered 0002');
+  await shot(w.page, 'laptop-12-estimate');
+  await w.ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
 process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);

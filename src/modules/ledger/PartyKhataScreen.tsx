@@ -5,6 +5,7 @@ import { useT } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { rupees, shortDate, parseAmount, todayIST } from '../../lib/format';
+import { isUpiId, payPageUrl } from '../../lib/upi';
 import { sendWhatsApp, callPhone } from '../../lib/share';
 import { getParty } from '../parties/api';
 import { PartyFormSheet } from '../parties/PartyForm';
@@ -14,8 +15,8 @@ import { balanceTone } from './KhataScreen';
 /**
  * onOpenSource is passed in by the app shell, so the khata never imports billing.
  */
-export function PartyKhataScreen({ partyId, shopId, shopName, userId, isAdmin, onBack, onOpenSource, onNewBill }: {
-  partyId: string; shopId: string; shopName: string; userId: string; isAdmin: boolean; onBack: () => void;
+export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, isAdmin, onBack, onOpenSource, onNewBill }: {
+  partyId: string; shopId: string; shopName: string; shopUpi?: string | null; userId: string; isAdmin: boolean; onBack: () => void;
   onOpenSource?: (kind: Entry['source_kind'], id: string) => void; onNewBill?: (partyId: string) => void;
 }) {
   const t = useT();
@@ -43,7 +44,10 @@ export function PartyKhataScreen({ partyId, shopId, shopName, userId, isAdmin, o
   if (party.loading && !p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><Loading label={t('loading')} /></Screen>;
   if (!p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><ErrorBox message={party.error ? friendlyError(party.error) : t('khata_empty')} onRetry={party.reload} retryLabel={t('retry')} /></Screen>;
 
-  const remind = () => sendWhatsApp(t('reminder_text', { name: p.name, shop: shopName, amount: rupees(balance) }), p.phone);
+  const remind = () => sendWhatsApp(
+    t('reminder_text', { name: p.name, shop: shopName, amount: rupees(balance) })
+      + (isUpiId(shopUpi) ? '\n\n' + t('reminder_upi', { amount: rupees(balance), link: payPageUrl({ pa: shopUpi, pn: shopName, am: balance, tn: `Khata ${p.name}`.slice(0, 40) }) }) : ''),
+    p.phone);
   const remove = async (e: Entry) => {
     const a = await confirm({ title: t('delete_entry'), body: t('delete_entry_body'), confirm: t('delete'), cancel: t('cancel'), danger: true });
     if (!a.ok) return;

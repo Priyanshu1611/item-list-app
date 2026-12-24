@@ -9,6 +9,9 @@ import { amountInWords } from './amountInWords';
 import { plainAmount, qty as fmtQty, shortDate } from '../../lib/format';
 import { stateName } from '../../lib/states';
 import type { Invoice, InvoiceLine } from './api';
+import { isUpiId, payPageUrl, upiQrSvg } from '../../lib/upi';
+
+const upiFor = (inv: Invoice, amount: number) => ({ pa: inv.seller.upi_id ?? '', pn: inv.seller.trade_name || inv.seller.name, am: amount, tn: inv.number });
 
 export type PaperSize = 'a4' | '80mm';
 
@@ -29,14 +32,16 @@ function taxRows(lines: InvoiceLine[]) {
   return [...m.entries()].sort((a, b) => a[0] - b[0]);
 }
 
-export function invoiceTitle(inv: Pick<Invoice, 'kind'>) {
+export function invoiceTitle(inv: Pick<Invoice, 'kind' | 'doc'>) {
+  if (inv.doc === 'estimate') return 'Estimate';
   return inv.kind === 'gst' ? 'Tax Invoice' : 'Bill';
 }
 
 export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize = 'a4'): string {
   const s = inv.seller;
   const gst = inv.kind === 'gst';
-  const due = Math.round((inv.grand_total - inv.paid_amount) * 100) / 100;
+  const est = inv.doc === 'estimate';
+  const due = est ? 0 : Math.round((inv.grand_total - inv.paid_amount) * 100) / 100;
   const cancelled = inv.status === 'cancelled';
   const narrow = size === '80mm';
   const buyerLines = [
@@ -58,6 +63,7 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
     .tot td{padding:2px 6px} .grand td{font-size:${narrow ? 14 : 16}px;font-weight:700;border-top:2px solid #16202B;padding-top:6px}
     .box{display:flex;gap:16px;${narrow ? 'flex-direction:column;gap:4px' : ''}} .box>div{flex:1}
     .stamp{color:#B3261E;border:2px solid #B3261E;font-weight:700;font-size:18px;padding:4px 12px;display:inline-block;transform:rotate(-4deg)}
+    .upi{display:flex;align-items:center;gap:10px;margin-top:8px;${narrow ? 'justify-content:center;' : ''}} .upi svg{display:block}
     .sign{margin-top:28px;text-align:right} hr{border:0;border-top:1px dashed #8A929B;margin:6px 0}
     @page{size:${narrow ? '80mm auto' : 'A4'};margin:${narrow ? '3mm' : '10mm'}} @media print{.page{padding:0}}
   `;
@@ -97,8 +103,8 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
   </div>
   <div class="box" style="margin:6px 0 8px">
     <div><b>Bill to</b><br>${buyerLines.map(esc).join('<br>')}</div>
-    <div class="${narrow ? '' : 'r'}"><b>${gst ? 'Invoice no.' : 'Bill no.'}</b> ${esc(inv.number)}<br><b>Date</b> ${esc(shortDate(inv.invoice_date))}
-      ${gst ? `<br><b>Place of supply</b> ${esc(stateName(inv.place_of_supply) || '-')}${inv.place_of_supply ? ' (' + esc(inv.place_of_supply) + ')' : ''}<br><b>Reverse charge</b> No` : ''}</div>
+    <div class="${narrow ? '' : 'r'}"><b>${est ? 'Estimate no.' : gst ? 'Invoice no.' : 'Bill no.'}</b> ${esc(inv.number)}<br><b>Date</b> ${esc(shortDate(inv.invoice_date))}
+      ${gst && !est ? `<br><b>Place of supply</b> ${esc(stateName(inv.place_of_supply) || '-')}${inv.place_of_supply ? ' (' + esc(inv.place_of_supply) + ')' : ''}<br><b>Reverse charge</b> No` : ''}</div>
   </div>
   ${narrow ? '<hr>' : ''}
   <table class="items">${head}${itemRows}</table>
@@ -110,17 +116,19 @@ export function invoiceHtml(inv: Invoice, lines: InvoiceLine[], size: PaperSize 
   <div style="margin-top:6px"><span class="muted">Amount in words:</span> ${esc(amountInWords(inv.grand_total))}</div>
   ${taxTable}
   ${inv.notes ? `<div style="margin-top:6px"><span class="muted">Note:</span> ${esc(inv.notes)}</div>` : ''}
-  ${s.upi_id && due > 0 ? `<div style="margin-top:6px">Pay by UPI: <b>${esc(s.upi_id)}</b></div>` : s.upi_id ? `<div style="margin-top:6px" class="muted">UPI: ${esc(s.upi_id)}</div>` : ''}
+  ${est ? '<div style="margin-top:8px"><b>This is an estimate, not a tax invoice.</b> Prices may change.</div>' : ''}
+  ${est ? '' : isUpiId(s.upi_id) && due > 0 ? `<div class="upi"><div>${upiQrSvg(upiFor(inv, due), narrow ? 110 : 120)}</div><div>Scan to pay <b>₹${money(due)}</b><br>with any UPI app<br><span class="muted">UPI: ${esc(s.upi_id)}</span></div></div>` : s.upi_id ? `<div style="margin-top:6px" class="muted">UPI: ${esc(s.upi_id)}</div>` : ''}
   ${s.footer ? `<div style="margin-top:8px" class="${narrow ? 'c' : ''}">${esc(s.footer)}</div>` : ''}
   ${cancelled && inv.cancel_reason ? `<div style="margin-top:6px;color:#B3261E">Cancelled: ${esc(inv.cancel_reason)}</div>` : ''}
-  ${gst && !narrow ? `<div class="sign">For ${esc(s.name)}<br><br><br>Authorised signatory</div>` : ''}
-  ${narrow ? '<hr><div class="c muted">Thank you, visit again</div>' : ''}
+  ${gst && !narrow && !est ? `<div class="sign">For ${esc(s.name)}<br><br><br>Authorised signatory</div>` : ''}
+  ${narrow && !est ? '<hr><div class="c muted">Thank you, visit again</div>' : ''}
   </div></body></html>`;
 }
 
 /** Plain text for WhatsApp, kept short so it reads well on a phone. */
 export function invoiceText(inv: Invoice, lines: InvoiceLine[]): string {
-  const due = Math.round((inv.grand_total - inv.paid_amount) * 100) / 100;
+  const est = inv.doc === 'estimate';
+  const due = est ? 0 : Math.round((inv.grand_total - inv.paid_amount) * 100) / 100;
   return [
     `*${inv.seller.name}*`,
     `${invoiceTitle(inv)} ${inv.number} · ${shortDate(inv.invoice_date)}`,
@@ -130,6 +138,8 @@ export function invoiceText(inv: Invoice, lines: InvoiceLine[]): string {
     `*Total: ₹${money(inv.grand_total)}*`,
     inv.paid_amount > 0 && due > 0 ? `Paid: ₹${money(inv.paid_amount)}` : null,
     due > 0 ? `*Balance due: ₹${money(due)}*` : null,
-    inv.seller.upi_id && due > 0 ? `Pay by UPI: ${inv.seller.upi_id}` : null,
+    est ? '_This is an estimate, not a tax invoice. Prices may change._' : null,
+    isUpiId(inv.seller.upi_id) && due > 0 ? `\nPay ₹${money(due)} by UPI (GPay, PhonePe, Paytm):\n${payPageUrl(upiFor(inv, due))}` : null,
+    isUpiId(inv.seller.upi_id) && due > 0 ? `UPI ID: ${inv.seller.upi_id}` : null,
   ].filter((x) => x !== null).join('\n');
 }

@@ -41,6 +41,9 @@ for (const w of ['400Regular', '600SemiBold', '700Bold']) {
   cpSync(`node_modules/@expo-google-fonts/mukta/${w}/Mukta_${w}.ttf`, join(DIST, 'fonts', `Mukta_${w}.ttf`));
 }
 
+// QR codes on the UPI pay page (/pay), from the same library the app uses for printed bills.
+cpSync('node_modules/qrcode-generator/qrcode.js', join(DIST, 'pay', 'qrcode.js'));
+
 // Cloudflare Pages already serves app.html at /app (it drops .html), so only deeper paths
 // need a rule; pointing /app at /app.html would loop. Vercel reads vercel.json instead.
 writeFileSync(join(DIST, '_redirects'), '/app/* /app 200\n');

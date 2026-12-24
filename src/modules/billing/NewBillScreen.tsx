@@ -15,16 +15,19 @@ import type { Shop, Role } from '../shop/api';
 import { StatePicker } from '../parties/StatePicker';
 import { BillKind, GST_RATES, computeBill, isInterState } from './gst';
 import { createBill, Invoice, PayMode } from './api';
+import { createEstimate, markEstimateBilled, Estimate } from './estimates';
 
 interface Draft { key: string; item_id: string | null; name: string; hsn: string | null; unit: string; qty: string; rate: string; disc: string; gst: number; incl: boolean }
 type PaidChoice = 'full' | 'udhaar' | 'part';
 
 const n = (s: string) => { const v = parseAmount(s); return v === null || Number.isNaN(v) ? 0 : v; };
 
-export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onLimit, initialParty }: {
+export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onLimit, initialParty, fromEstimate, onEstimateSaved }: {
   shop: Shop; role: Role; onBack?: () => void; onSaved: (inv: Invoice) => void; onOpenSettings: () => void;
   /** Called when the shop's plan does not allow another bill this month. */
   onLimit?: () => void; initialParty?: Party | null;
+  /** Start from a saved estimate: same customer, items and rates. The bill is made once per estimate. */
+  fromEstimate?: Estimate | null; onEstimateSaved?: (e: Estimate) => void;
 }) {
   const t = useT();
   const toast = useToast();
@@ -32,22 +35,31 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   const { wide } = useLayout();
   const { data: items } = useQuery(`items:${shop.id}:${role}`, () => listItems(shop.id, role));
 
-  const [kind, setKind] = useState<BillKind>(shop.gstin ? 'gst' : 'non_gst');
+  const est = fromEstimate ?? null;
+  const [kind, setKind] = useState<BillKind>(est ? est.kind : shop.gstin ? 'gst' : 'non_gst');
   const [party, setParty] = useState<Party | null>(initialParty ?? null);
   const [picking, setPicking] = useState(false);
-  const [buyer, setBuyer] = useState({ name: '', phone: '', gstin: '', address: '', state_code: null as string | null });
+  const [buyer, setBuyer] = useState(est && !est.party_id
+    ? { name: est.buyer_name ?? '', phone: est.buyer_phone ?? '', gstin: est.buyer_gstin ?? '', address: est.buyer_address ?? '', state_code: est.buyer_state_code }
+    : { name: '', phone: '', gstin: '', address: '', state_code: null as string | null });
   const [showBuyer, setShowBuyer] = useState(false);
-  const [lines, setLines] = useState<Draft[]>([]);
+  const [lines, setLines] = useState<Draft[]>(() => (est ? est.lines.map((l) => ({
+    key: uuid(), item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: String(l.qty), rate: String(l.rate),
+    disc: l.discount_percent ? String(l.discount_percent) : '', gst: l.gst_rate, incl: l.price_includes_gst,
+  })) : []));
   const [q, setQ] = useState('');
   const [paid, setPaid] = useState<PaidChoice>('full');
   const [paidText, setPaidText] = useState('');
   const [mode, setMode] = useState<PayMode>('cash');
   const [date] = useState(todayIST());
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(est?.notes ?? '');
   const [review, setReview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const ref = useRef(uuid());
+  // A bill from an estimate uses the estimate's id, so it can only ever be made once.
+  const ref = useRef(est ? est.id : uuid());
+  const estRef = useRef(uuid());
+  const [savingEst, setSavingEst] = useState(false);
   const searchRef = useRef<TextInput>(null);
 
   const buyerGstin = (buyer.gstin.trim().toUpperCase() || party?.gstin || '') || null;
@@ -104,7 +116,8 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
         payment_mode: paidAmount > 0 ? mode : undefined, paid_amount: paidAmount, notes: notes.trim() || undefined,
         lines: lines.map((l) => ({ item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: n(l.qty), rate: n(l.rate), discount_percent: n(l.disc), gst_rate: l.gst, price_includes_gst: l.incl })),
       });
-      invalidate('bills', 'home', 'khata', 'gst', 'plan');
+      if (est) { try { await markEstimateBilled(est.id); } catch { /* the bill is saved; the estimate link can be redone */ } }
+      invalidate('bills', 'home', 'khata', 'gst', 'plan', 'estimates');
       ref.current = uuid();
       setReview(false);
       toast.ok(t('bill_saved', { no: inv.number }));
@@ -113,6 +126,25 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
       if (isFreeLimit(e)) { setError(t('limit_reached')); setReview(false); onLimit?.(); }
       else setError(friendlyError(e));
     } finally { setSaving(false); }
+  };
+
+  const saveEstimate = async () => {
+    const p = !lines.length ? t('empty_bill') : lines.some((l) => !(n(l.qty) > 0)) ? t('qty') + ' > 0' : buyer.gstin.trim() && !isValidGstin(buyer.gstin) ? t('gstin_bad') : null;
+    if (p) { setError(p); return; }
+    setSavingEst(true); setError('');
+    try {
+      const e = await createEstimate({
+        client_ref: estRef.current, kind: kind === 'gst' && !shop.gstin ? 'non_gst' : kind, estimate_date: date, party_id: party?.id ?? null,
+        buyer: { name: buyer.name.trim() || undefined, phone: buyer.phone.trim() || undefined, gstin: buyer.gstin.trim().toUpperCase() || undefined, address: buyer.address.trim() || undefined, state_code: buyer.state_code ?? undefined },
+        notes: notes.trim() || undefined,
+        lines: lines.map((l) => ({ item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: n(l.qty), rate: n(l.rate), discount_percent: n(l.disc), gst_rate: l.gst, price_includes_gst: l.incl })),
+      });
+      invalidate('estimates');
+      estRef.current = uuid();
+      setReview(false);
+      toast.ok(t('est_saved', { no: e.number }));
+      onEstimateSaved?.(e);
+    } catch (e) { setError(friendlyError(e)); } finally { setSavingEst(false); }
   };
 
   const clear = async () => {
@@ -230,7 +262,17 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
     </View>
   );
 
-  const saveButton = <Button title={t('save_bill')} variant="primary" size="lg" full loading={saving} onPress={save} testID="save-bill" disabled={!lines.length} />;
+  const saveButton = (
+    <View style={{ gap: space.sm }}>
+      <Button title={t('save_bill')} variant="primary" size="lg" full loading={saving} onPress={save} testID="save-bill" disabled={!lines.length || savingEst} />
+      {!est && onEstimateSaved ? <Button title={t('est_save')} icon="file-document-outline" variant="secondary" full loading={savingEst} onPress={saveEstimate} testID="save-estimate" disabled={!lines.length || saving} /> : null}
+    </View>
+  );
+  const estBanner = est ? (
+    <View style={{ backgroundColor: C.brandWash, borderRadius: radius.md, padding: space.md }} testID="from-estimate">
+      <Txt v="smallStrong" c={C.brandDeep}>{t('est_from', { no: est.number })}</Txt>
+    </View>
+  ) : null;
   const errorText = error ? <Txt v="smallStrong" c={C.lena} accessibilityLiveRegion="polite" testID="bill-error">{error}</Txt> : null;
 
   const picker = <PartyPicker visible={picking} shopId={shop.id} isAdmin={role === 'admin'} onClose={() => setPicking(false)} onPick={(p) => { setParty(p); if (!p) setPaid('full'); setError(''); }} />;
@@ -241,6 +283,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
       <Screen title={t('new_bill')} subtitle={stateLine(shop)} onBack={onBack} backLabel={t('back')} actions={actions}>
         <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
           <View style={{ flex: 1.35, gap: space.md, minWidth: 0 }}>
+            {estBanner}
             {search}
             {lineList}
           </View>
@@ -272,6 +315,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
         </View>
       }>
       <View style={{ gap: space.md }}>
+        {estBanner}
         {typeAndCustomer}
         {search}
         {lineList}
