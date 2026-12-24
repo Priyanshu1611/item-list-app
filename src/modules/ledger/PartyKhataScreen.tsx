@@ -1,0 +1,148 @@
+import React, { useMemo, useState } from 'react';
+import { View, Pressable } from 'react-native';
+import { Screen, Group, Divider, Txt, Button, IconButton, Field, Chips, Sheet, Loading, ErrorBox, Empty, useToast, useConfirm, useLayout, color as C, space, radius } from '../../ui';
+import { useT } from '../../lib/i18n';
+import { useQuery, invalidate } from '../../lib/query';
+import { friendlyError } from '../../lib/errors';
+import { rupees, shortDate, parseAmount, todayIST } from '../../lib/format';
+import { sendWhatsApp, callPhone } from '../../lib/share';
+import { getParty } from '../parties/api';
+import { PartyFormSheet } from '../parties/PartyForm';
+import { Direction, Entry, EntryMode, addEntry, deleteEntry, getBalance, listEntries } from './api';
+import { balanceTone } from './KhataScreen';
+
+/**
+ * onOpenSource is passed in by the app shell, so the khata never imports billing.
+ */
+export function PartyKhataScreen({ partyId, shopId, shopName, userId, isAdmin, onBack, onOpenSource, onNewBill }: {
+  partyId: string; shopId: string; shopName: string; userId: string; isAdmin: boolean; onBack: () => void;
+  onOpenSource?: (kind: Entry['source_kind'], id: string) => void; onNewBill?: (partyId: string) => void;
+}) {
+  const t = useT();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const { wide } = useLayout();
+  const party = useQuery(`khata:party:${partyId}`, () => getParty(partyId));
+  const bal = useQuery(`khata:bal:${partyId}`, () => getBalance(partyId));
+  const entries = useQuery(`khata:entries:${partyId}`, () => listEntries(partyId));
+  const [entry, setEntry] = useState<Direction | null>(null);
+  const [editing, setEditing] = useState(false);
+
+  const p = party.data;
+  const balance = bal.data?.balance ?? 0;
+
+  // Running balance after each entry, newest first.
+  const running = useMemo(() => {
+    const list = entries.data ?? [];
+    const out = new Map<string, number>();
+    let b = balance;
+    for (const e of list) { out.set(e.id, b); b -= e.direction === 'gave' ? e.amount : -e.amount; }
+    return out;
+  }, [entries.data, balance]);
+
+  if (party.loading && !p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><Loading label={t('loading')} /></Screen>;
+  if (!p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><ErrorBox message={party.error ? friendlyError(party.error) : t('khata_empty')} onRetry={party.reload} retryLabel={t('retry')} /></Screen>;
+
+  const remind = () => sendWhatsApp(t('reminder_text', { name: p.name, shop: shopName, amount: rupees(balance) }), p.phone);
+  const remove = async (e: Entry) => {
+    const a = await confirm({ title: t('delete_entry'), body: t('delete_entry_body'), confirm: t('delete'), cancel: t('cancel'), danger: true });
+    if (!a.ok) return;
+    try { await deleteEntry(e.id); invalidate('khata', 'home'); } catch (err) { toast.error(friendlyError(err)); }
+  };
+
+  const head = (
+    <View style={{ backgroundColor: C.surface, borderRadius: radius.lg, padding: space.lg, gap: space.lg }}>
+      <View style={{ gap: 2 }}>
+        <Txt v="small" c={balanceTone(balance)}>{balance > 0 ? t('you_get') : balance < 0 ? t('you_give') : t('settled')}</Txt>
+        <Txt v="display" c={balanceTone(balance)} num testID="party-balance">{rupees(Math.abs(balance))}</Txt>
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Button title={t('gave')} variant="danger" style={{ flex: 1 }} size="lg" onPress={() => setEntry('gave')} testID="entry-gave" />
+        <Button title={t('got')} style={{ flex: 1, backgroundColor: C.mila }} size="lg" onPress={() => setEntry('got')} testID="entry-got" />
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        {balance > 0 ? <Button title={t('remind')} icon="whatsapp" variant="secondary" size="sm" onPress={remind} testID="party-remind" /> : null}
+        {p.phone ? <Button title={t('call')} icon="phone-outline" variant="secondary" size="sm" onPress={() => callPhone(p.phone!)} /> : null}
+        {onNewBill ? <Button title={t('new_bill')} icon="receipt-text-plus-outline" variant="secondary" size="sm" onPress={() => onNewBill(p.id)} /> : null}
+      </View>
+    </View>
+  );
+
+  const list = entries.loading && !entries.data ? <Loading label={t('loading')} /> : !entries.data?.length ? (
+    <Empty icon="notebook-outline" title={t('no_entries')} body={t('no_entries_body')} />
+  ) : (
+    <Group title={t('entries')}>
+      {entries.data.map((e, i) => {
+        const fromBill = e.source_kind !== 'manual' && e.source_id;
+        const label = e.source_ref ? t(e.source_kind === 'invoice_payment' ? 'paid_on_bill' : e.source_kind === 'invoice_cancel' ? 'bill_cancelled_entry' : 'from_bill', { no: e.source_ref }) : e.note || (e.direction === 'gave' ? t('gave_hint') : t('got_hint'));
+        const body = (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Txt numberOfLines={2}>{label}</Txt>
+              <Txt v="tiny" c={C.muted}>{[shortDate(e.entry_date), e.mode ? t(`mode_${e.mode}` as any) : null, `${t('balance')} ${rupees(Math.abs(running.get(e.id) ?? 0))}`].filter(Boolean).join('  ·  ')}</Txt>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Txt v="bodyStrong" num c={e.direction === 'gave' ? C.lena : C.mila}>{(e.direction === 'gave' ? '' : '+') + rupees(e.amount)}</Txt>
+              <Txt v="tiny" c={C.muted}>{e.direction === 'gave' ? t('gave') : t('got')}</Txt>
+            </View>
+            {isAdmin && e.source_kind === 'manual' ? <IconButton icon="trash-can-outline" label={`${t('delete')} ${label}`} onPress={() => remove(e)} size={18} c={C.muted} /> : null}
+          </View>
+        );
+        return (
+          <View key={e.id}>
+            {i > 0 ? <Divider inset={space.lg} /> : null}
+            {fromBill && onOpenSource ? (
+              <Pressable onPress={() => onOpenSource(e.source_kind, e.source_id!)} accessibilityRole="button" style={({ hovered, pressed }: any) => ({ backgroundColor: pressed ? C.sunk : hovered ? '#F7F8F5' : 'transparent' })}>{body}</Pressable>
+            ) : body}
+          </View>
+        );
+      })}
+    </Group>
+  );
+
+  return (
+    <Screen title={p.name} subtitle={[p.phone, p.gstin].filter(Boolean).join('  ·  ') || undefined} onBack={onBack} backLabel={t('back')}
+      onRefresh={() => { bal.reload(); entries.reload(); }} actions={<IconButton icon="pencil-outline" label={t('edit_party')} onPress={() => setEditing(true)} />}>
+      {wide ? (
+        <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, minWidth: 300 }}>{head}</View>
+          <View style={{ flex: 1.5 }}>{list}</View>
+        </View>
+      ) : <View style={{ gap: space.lg }}>{head}{list}</View>}
+      <EntrySheet direction={entry} onClose={() => setEntry(null)} onSave={async (v) => {
+        await addEntry(shopId, userId, { party_id: p.id, direction: entry!, ...v });
+        invalidate('khata', 'home');
+        setEntry(null);
+        toast.ok(t('entry_saved'));
+      }} />
+      <PartyFormSheet visible={editing} shopId={shopId} party={p} isAdmin={isAdmin} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); invalidate('khata'); }} />
+    </Screen>
+  );
+}
+
+function EntrySheet({ direction, onClose, onSave }: { direction: Direction | null; onClose: () => void; onSave: (v: { amount: number; mode: EntryMode | null; note: string | null; entry_date: string }) => Promise<void> }) {
+  const t = useT();
+  const [amount, setAmount] = useState('');
+  const [mode, setMode] = useState<EntryMode>('cash');
+  const [note, setNote] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  React.useEffect(() => { if (direction) { setAmount(''); setNote(''); setErr(''); setMode('cash'); } }, [direction]);
+  const gave = direction === 'gave';
+  const save = async () => {
+    const a = parseAmount(amount);
+    if (!a || a <= 0) { setErr(t('amount_needed')); return; }
+    setBusy(true);
+    try { await onSave({ amount: a, mode: gave ? null : mode, note: note.trim() || null, entry_date: todayIST() }); }
+    catch (e) { setErr(friendlyError(e)); } finally { setBusy(false); }
+  };
+  return (
+    <Sheet visible={!!direction} title={gave ? t('gave') : t('got')} onClose={onClose} closeLabel={t('cancel')}
+      footer={<Button title={t('save')} full size="lg" loading={busy} onPress={save} variant={gave ? 'danger' : 'primary'} testID="entry-save" />}>
+      <Txt v="small" c={C.muted}>{gave ? t('gave_hint') : t('got_hint')}</Txt>
+      <Field label={t('amount')} prefix="₹" value={amount} onChangeText={(v) => { setAmount(v); setErr(''); }} keyboardType="decimal-pad" autoFocus error={err || undefined} testID="entry-amount" onSubmitEditing={save} />
+      {!gave ? <Chips label={t('mode')} value={mode} onChange={setMode} options={(['cash', 'upi', 'bank', 'cheque'] as EntryMode[]).map((m) => ({ value: m, label: t(`mode_${m}` as any) }))} /> : null}
+      <Field label={t('note')} value={note} onChangeText={setNote} placeholder={t('note_ph')} compact />
+    </Sheet>
+  );
+}

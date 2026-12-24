@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "price-list-app",
+    "name": "PriceList",
     "slug": "price-list-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F4F5F2"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,19 +20,28 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F4F5F2"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.pricelist.app"
+      "package": "com.pricelist.app",
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "name": "PriceList",
       "shortName": "PriceList",
-      "description": "Manage your shop inventory",
-      "themeColor": "#2563EB",
-      "backgroundColor": "#ffffff",
+      "description": "GST and non-GST bills, khata and price list for your shop",
+      "themeColor": "#16202B",
+      "backgroundColor": "#F4F5F2",
       "output": "single-page"
     },
     "plugins": [
@@ -45,7 +54,13 @@
           "savePhotosPermission": "Allow PriceList to save item images.",
           "isAccessMediaLocationEnabled": true
         }
-      ]
-    ]
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cd71d539-2ddc-45b7-a8a7-5f8ae8fffc31"
+      }
+    }
   }
 }

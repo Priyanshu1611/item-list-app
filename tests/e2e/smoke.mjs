@@ -1,0 +1,168 @@
+// Browser smoke test against the local stand-in. Run: node tests/e2e/smoke.mjs <outDir>
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { createHmac } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+
+const OUT = process.argv[2] ?? '/tmp/shots'; mkdirSync(OUT, { recursive: true });
+const BASE = 'http://localhost:8787';
+const SECRET = 'local-e2e-secret-local-e2e-secret-0123456789';
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt = (c) => { const h = b64({ alg: 'HS256', typ: 'JWT' }), p = b64({ iss: 'local', exp: 4102444800, ...c }); return `${h}.${p}.${createHmac('sha256', SECRET).update(`${h}.${p}`).digest('base64url')}`; };
+const USERS = { owner: ['a0000000-0000-0000-0000-00000000000a', 'owner@a.in'], staff: ['a0000000-0000-0000-0000-00000000000b', 'staff@a.in'] };
+const session = (who) => { const [id, email] = USERS[who]; const at = jwt({ sub: id, email, role: 'authenticated', aud: 'authenticated' });
+  return JSON.stringify({ access_token: at, refresh_token: 'x', token_type: 'bearer', expires_in: 3600 * 24 * 365 * 50, expires_at: 4102444000, user: { id, email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } }); };
+
+const browser = await chromium.launch();
+const problems = [];
+async function open(who, viewport, path = '/') {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  await ctx.addInitScript(([s]) => { if (!localStorage.getItem('sb-localhost-auth-token')) localStorage.setItem('sb-localhost-auth-token', s); }, [session(who)]);
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`[${who} ${viewport.width}] console: ${m.text()}`); });
+  page.on('pageerror', (e) => problems.push(`[${who} ${viewport.width}] pageerror: ${e.message}`));
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/rest/')) problems.push(`[${who}] HTTP ${r.status()} ${r.url()}`); });
+  await page.goto(BASE + path);
+  await page.getByTestId(viewport.width >= 900 ? 'rail-new-bill' : 'home-new-bill').waitFor({ timeout: 20000 });
+  return { ctx, page };
+}
+const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
+const text = async (page, id) => (await page.getByTestId(id).first().innerText()).trim();
+const expect = (cond, msg) => { if (!cond) { problems.push('FAIL ' + msg); console.log('FAIL', msg); } else console.log('ok  ', msg); };
+
+const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }, TABLET = { width: 768, height: 1024 }, DESK = { width: 1920, height: 1080 };
+
+// 1. Owner on phone: GST bill with udhaar to Ramesh
+{
+  const { ctx, page } = await open('owner', PHONE);
+  await shot(page, 'phone-01-home');
+  await page.getByTestId('home-new-bill').click();
+  await page.getByTestId('bill-search').fill('basm');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('bill-search').fill('surf');
+  await page.getByTestId('add-Surf Excel 1kg').click();
+  await page.getByTestId('qty-Surf Excel 1kg').fill('2');
+  await page.getByTestId('pick-customer').click();
+  await page.getByText('Ramesh Patil').first().click();
+  await shot(page, 'phone-02-new-bill');
+  const barTotal = await text(page, 'bill-total-bar');
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('paid-part').click();
+  await page.getByTestId('paid-amount').fill('500');
+  await shot(page, 'phone-03-review');
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('bill-number').waitFor();
+  const no = await text(page, 'bill-number');
+  expect(/^INV\/\d\d-\d\d\/0001$/.test(no), `GST bill numbered ${no}`);
+  const total = await text(page, 'detail-total');
+  // Rice 350 (5% incl) + 2 x Surf 135 less 5% (18% incl) = 350 + 256.50 = 606.50, rounds to 607.
+  // Shelf prices include GST, so each line totals exactly its shelf price.
+  expect(total === '₹607' && barTotal === '₹607', `bill total ${total}, bar ${barTotal}, expected ₹607`);
+  await shot(page, 'phone-04-bill-detail');
+  await page.getByText('Open khata').click();
+  await page.getByTestId('party-balance').waitFor();
+  const bal = await text(page, 'party-balance');
+  expect(bal === '₹1,307', `Ramesh khata 1200 + 607 - 500 = ${bal}`);
+  await shot(page, 'phone-05-party-khata');
+  await page.getByTestId('entry-got').click();
+  await page.getByTestId('entry-amount').fill('300');
+  await page.getByTestId('entry-save').click();
+  await page.waitForTimeout(800);
+  expect((await text(page, 'party-balance')) === '₹1,007', 'payment of 300 lowers balance to ₹1,007');
+  await page.getByTestId('tab-khata').click();
+  await page.getByTestId('khata-total-get').waitFor();
+  await shot(page, 'phone-06-khata');
+  await page.getByTestId('tab-home').click();
+  await page.waitForTimeout(600);
+  await shot(page, 'phone-07-home-after');
+  await ctx.close();
+}
+
+// 2. Owner on laptop: non-GST walk-in bill, inter-state GST bill, cancel, GST summary
+{
+  const { ctx, page } = await open('owner', LAPTOP);
+  await shot(page, 'laptop-01-home');
+  await page.getByTestId('rail-new-bill').click();
+  await page.getByTestId('kind-nongst').click();
+  await page.getByTestId('bill-search').fill('salt');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('bill-search').fill('Loose sugar');
+  await page.getByTestId('add-custom').click();
+  await page.getByTestId('rate-Loose sugar').fill('45');
+  await page.getByTestId('qty-Loose sugar').fill('2');
+  await shot(page, 'laptop-02-new-nongst');
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('bill-number').waitFor();
+  expect((await text(page, 'bill-number')).startsWith('B/'), 'non-GST bill uses B/ prefix');
+  expect((await text(page, 'detail-total')) === '₹118', 'non-GST total 28 + 90 = ₹118');
+  await shot(page, 'laptop-03-bill-detail');
+
+  await page.getByTestId('rail-new-bill').click();
+  await page.getByTestId('pick-customer').click();
+  await page.getByText('Kaveri Caterers').first().click();
+  await page.getByTestId('bill-search').fill('atta');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('qty-Aashirvaad Atta 10kg').fill('3');
+  await page.waitForTimeout(200);
+  const body = await page.locator('body').innerText();
+  expect(body.includes('IGST') && !body.includes('CGST'), 'Karnataka customer gets IGST, not CGST/SGST');
+  await shot(page, 'laptop-04-igst-bill');
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('bill-number').waitFor();
+  await page.getByTestId('bill-cancel').click();
+  await page.getByRole('button', { name: 'Cancel bill' }).last().click();
+  await page.waitForTimeout(300);
+  await shot(page, 'laptop-05-cancel-needs-reason');
+  const reason = page.locator('input, textarea').last();
+  await reason.fill('Wrong quantity');
+  await page.getByRole('button', { name: 'Cancel bill' }).last().click();
+  await page.getByText('Cancelled').first().waitFor();
+  await shot(page, 'laptop-06-cancelled');
+
+  await page.getByTestId('tab-bills').click();
+  await page.waitForTimeout(600);
+  await shot(page, 'laptop-07-bills');
+  await page.getByTestId('tab-shop').click();
+  await page.getByTestId('open-gst-report').waitFor();
+  await shot(page, 'laptop-08-shop');
+  await page.getByTestId('open-gst-report').click();
+  await page.waitForTimeout(800);
+  await shot(page, 'laptop-09-gst-summary');
+  await page.getByTestId('tab-items').click();
+  await page.waitForTimeout(600);
+  await shot(page, 'laptop-10-items');
+  await ctx.close();
+}
+
+// 3. Staff: no buying price anywhere, cannot cancel bills
+{
+  const { ctx, page } = await open('staff', PHONE);
+  const seen = [];
+  page.on('response', async (r) => { if (r.url().includes('/rest/v1/items')) seen.push(await r.text()); });
+  await page.getByTestId('tab-items').click();
+  await page.getByTestId('items-search').waitFor();
+  await page.waitForTimeout(800);
+  const t = await page.locator('body').innerText();
+  expect(!t.includes('Cost'), 'staff items list shows no cost');
+  expect(seen.every((s) => !s.includes('buying_price')), 'staff never receives buying_price from the server');
+  await shot(page, 'phone-08-staff-items');
+  await page.getByTestId('tab-bills').click();
+  await page.locator('[data-testid^="bill-INV"]').first().click();
+  await page.getByTestId('bill-number').waitFor();
+  expect(await page.getByTestId('bill-cancel').count() === 0, 'staff has no cancel button');
+  await ctx.close();
+}
+
+// 4. Layout screenshots at other sizes
+for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
+  const { ctx, page } = await open('owner', vp);
+  await shot(page, `${name}-01-home`);
+  await page.getByTestId(vp.width >= 900 ? 'rail-new-bill' : 'home-new-bill').click();
+  await page.getByTestId('bill-search').fill('o');
+  await shot(page, `${name}-02-new-bill`);
+  await ctx.close();
+}
+
+await browser.close();
+console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
+process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);

@@ -1,0 +1,136 @@
+import React from 'react';
+import { View, Pressable, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Txt, Icon, IconName, Button, useLayout, color as C, space, radius } from '../ui';
+import { useT, Key } from '../lib/i18n';
+import { useQuery, invalidate } from '../lib/query';
+import { useShop } from './session';
+import { useNav, Tab, Route } from './router';
+import { HomeScreen } from '../modules/home/HomeScreen';
+import { BillsScreen } from '../modules/billing/BillsScreen';
+import { NewBillScreen } from '../modules/billing/NewBillScreen';
+import { BillDetailScreen } from '../modules/billing/BillDetailScreen';
+import { GstSummaryScreen } from '../modules/billing/GstSummaryScreen';
+import { KhataScreen } from '../modules/ledger/KhataScreen';
+import { PartyKhataScreen } from '../modules/ledger/PartyKhataScreen';
+import { ItemsScreen } from '../modules/catalog/ItemsScreen';
+import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
+import { ShopScreen } from '../modules/shop/ShopScreen';
+import { getParty } from '../modules/parties/api';
+
+const TABS: { tab: Tab; label: Key; icon: IconName; on: IconName }[] = [
+  { tab: 'home', label: 'tab_home', icon: 'view-dashboard-outline', on: 'view-dashboard' },
+  { tab: 'bills', label: 'tab_bills', icon: 'receipt-text-outline', on: 'receipt-text' },
+  { tab: 'khata', label: 'tab_khata', icon: 'book-open-outline', on: 'book-open-variant' },
+  { tab: 'items', label: 'tab_items', icon: 'package-variant', on: 'package-variant-closed' },
+  { tab: 'shop', label: 'tab_shop', icon: 'storefront-outline', on: 'storefront' },
+];
+
+/**
+ * The only place billing and khata meet: each gets callbacks
+ * (open a party, open a bill) instead of importing the other.
+ */
+function Screens({ route }: { route: Route }) {
+  const s = useShop();
+  const nav = useNav();
+  const isAdmin = s.role === 'admin';
+  const p = route.params ?? {};
+  const openBill = (id: string) => nav.push({ name: 'bill', params: { id } });
+  const openParty = (id: string) => nav.push({ name: 'party', params: { id } });
+  const newBill = (partyId?: string) => nav.push({ name: 'newbill', params: { partyId } });
+  const gst = () => nav.push({ name: 'gst' });
+
+  switch (route.name) {
+    case 'home':
+      return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} />;
+    case 'bills':
+      return <BillsScreen shopId={s.shopId} onNew={() => newBill()} onOpen={(b) => openBill(b.id)} onGstReport={gst} />;
+    case 'newbill':
+      return <NewBillRoute partyId={p.partyId} />;
+    case 'bill':
+      return <BillDetailScreen billId={p.id} isAdmin={isAdmin} onBack={nav.back} onOpenParty={openParty} />;
+    case 'gst':
+      return <GstSummaryScreen shopId={s.shopId} onBack={nav.back} />;
+    case 'khata':
+      return <KhataScreen shopId={s.shopId} isAdmin={isAdmin} onOpen={openParty} />;
+    case 'party':
+      return <PartyKhataScreen partyId={p.id} shopId={s.shopId} shopName={s.shop.legal_name || s.shop.name} userId={s.profile.id} isAdmin={isAdmin} onBack={nav.back}
+        onOpenSource={(_k, id) => openBill(id)} onNewBill={(id) => newBill(id)} />;
+    case 'items':
+      return <ItemsScreen shopId={s.shopId} role={s.role} onAdd={() => nav.push({ name: 'item' })} onEdit={(item) => nav.push({ name: 'item', params: { item } })} />;
+    case 'item':
+      return <ItemFormScreen shopId={s.shopId} item={p.item} onDone={() => { invalidate('items'); nav.back(); }} />;
+    case 'shop':
+      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} />;
+    default:
+      return null;
+  }
+}
+
+function NewBillRoute({ partyId }: { partyId?: string }) {
+  const s = useShop();
+  const nav = useNav();
+  const party = useQuery(partyId ? `parties:one:${partyId}` : null, () => getParty(partyId!));
+  if (partyId && party.loading) return null;
+  return (
+    <NewBillScreen key={partyId ?? 'none'} shop={s.shop} role={s.role} initialParty={party.data ?? null} onBack={nav.canGoBack ? nav.back : undefined}
+      onSaved={(inv) => nav.replace({ name: 'bill', params: { id: inv.id } })} onOpenSettings={() => nav.go('shop')} />
+  );
+}
+
+export function AppShell() {
+  const nav = useNav();
+  const t = useT();
+  const s = useShop();
+  const { wide } = useLayout();
+  const insets = useSafeAreaInsets();
+  const screen = <View style={{ flex: 1 }} key={`${nav.tab}:${nav.stack.length}`}><Screens route={nav.route} /></View>;
+  const inBill = nav.route.name === 'newbill';
+
+  if (wide) {
+    return (
+      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.paper }}>
+        <View accessibilityRole="tablist" style={{ width: 232, backgroundColor: C.surface, borderRightWidth: 1, borderRightColor: C.line, paddingVertical: space.lg, paddingHorizontal: space.md, gap: space.xs }}>
+          <View style={{ paddingHorizontal: space.md, paddingBottom: space.lg, gap: 2 }}>
+            <Txt v="heading" numberOfLines={1}>{s.shop.name}</Txt>
+            <Txt v="tiny" c={C.muted}>{s.role === 'admin' ? t('owner') : t('staff')}</Txt>
+          </View>
+          <Button title={t('new_bill')} icon="plus" variant="haldi" onPress={() => { if (!inBill) nav.push({ name: 'newbill' }); }} testID="rail-new-bill" style={{ marginBottom: space.md }} />
+          {TABS.map((x) => {
+            const on = nav.tab === x.tab;
+            return (
+              <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => nav.go(x.tab)}
+                style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, height: 44, borderRadius: radius.md, backgroundColor: on ? C.haldiWash : hovered ? C.sunk : 'transparent' })}>
+                <Icon name={on ? x.on : x.icon} c={on ? C.ink : C.inkSoft} size={20} />
+                <Txt v={on ? 'bodyStrong' : 'body'} c={on ? C.ink : C.inkSoft}>{t(x.label)}</Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+        {screen}
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.paper }}>
+      {screen}
+      {!inBill ? (
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: Math.max(insets.bottom, Platform.OS === 'web' ? 0 : space.xs) }}>
+          {TABS.map((x) => {
+            const on = nav.tab === x.tab;
+            return (
+              <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(x.label)} onPress={() => nav.go(x.tab)}
+                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: space.sm, paddingBottom: space.xs, minHeight: 56, gap: 2 }}>
+                <View style={{ paddingHorizontal: space.lg, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: on ? C.haldi : 'transparent' }}>
+                  <Icon name={on ? x.on : x.icon} c={C.ink} size={22} />
+                </View>
+                <Txt v="tiny" c={on ? C.ink : C.muted} style={{ fontFamily: on ? 'Mukta_600SemiBold' : undefined }}>{t(x.label)}</Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+}
