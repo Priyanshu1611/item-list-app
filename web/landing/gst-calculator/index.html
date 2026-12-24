@@ -137,6 +137,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
     <p>किसी भी दाम में GST जोड़िए, या GST वाले दाम से GST निकालिए। अपने राज्य में CGST और SGST, दूसरे राज्य के लिए IGST, पैसे तक सही। उदाहरण: ₹1,000 पर 18% GST से कुल ₹1,180 (₹90 CGST + ₹90 SGST)। फिर <a href="/gst-bill-maker/">मुफ़्त GST बिल बनाइए</a>।</p>
   </section>
 <section class="faq"><h2>Questions</h2><details><summary>How do I add GST to a price?</summary><p>Choose Add GST, type the price before tax and pick the rate. For example, ₹1,000 at 18% becomes ₹1,180: ₹90 CGST and ₹90 SGST, or ₹180 IGST for another state.</p></details><details><summary>How do I remove GST from a price that already includes it?</summary><p>Choose Remove GST. For example, ₹1,180 at 18% is ₹1,000 before tax plus ₹180 GST.</p></details><details><summary>When is it CGST and SGST, and when IGST?</summary><p>Within your own state, the tax is split equally into CGST and SGST. When you sell to a customer in another state, it is IGST.</p></details><details><summary>Which GST rate applies to my item?</summary><p>It depends on the item&#x27;s HSN code. Find the code with our HSN finder, then check the current rate on the official CBIC rate finder. Rates changed from 22 September 2025.</p></details></section>
+  <section class="embed panel" style="margin-top:22px">
+    <h2>Add this free GST calculator to your website</h2>
+    <p class="intro">Paste this on your blog, CA site or shop page. It stays free, and it loads only the calculator.</p>
+    <label class="full"><span>Embed code</span>
+      <textarea id="embed-code" readonly rows="3" style="font:400 13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--sunk);border:1.5px solid transparent;border-radius:8px;padding:10px;width:100%;resize:vertical" onclick="this.select()">&lt;iframe src="https://mydukanbook.pages.dev/embed/gst-calculator/" title="GST calculator" width="100%" height="520" loading="lazy" style="border:1px solid #D8DFDA;border-radius:12px;max-width:440px"&gt;&lt;/iframe&gt;</textarea>
+    </label>
+    <button type="button" class="btn small" id="embed-copy">Copy code</button>
+    <a class="btn small" href="/embed/gst-calculator/" target="_blank" rel="noopener">Preview</a>
+  </section>
   <p class="small">The rate for your item depends on its HSN code. Check it on the <a href="https://cbic-gst.gov.in/gst-goods-services-rates.html" rel="noopener">CBIC GST rate finder</a> or with your CA. Find a code with the <a href="/hsn-code-finder/">HSN code finder</a>.</p>
   <p class="made">Made free with <a href="/?utm_source=gst-calculator&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-bill-maker/">Free GST bill maker</a> · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a></p>
 </main>
@@ -184,6 +193,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
     track('visit');
   }
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('embed-copy');if(!b)return;b.addEventListener('click',function(){var t=document.getElementById('embed-code');t.select();try{navigator.clipboard.writeText(t.value);b.textContent='Copied';setTimeout(function(){b.textContent='Copy code';},1500);}catch(e){document.execCommand('copy');}});})();
 </script>
 </body>
 </html>

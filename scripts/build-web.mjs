@@ -14,10 +14,31 @@ cpSync('web/landing', DIST, { recursive: true, filter: (src) => !src.endsWith('p
 
 // Install-as-app support (manifest, icons, service worker) on the home page and in the app.
 const pwaHead = readFileSync('web/landing/pwa-head.html', 'utf8');
+const SITE = 'https://mydukanbook.pages.dev';
+// The public pages serve both English and Hindi at one URL, so canonical and both
+// hreflang tags point to that same URL. Keeps search engines from treating the
+// language toggle as duplicate pages.
+const PAGE_URL = {
+  'index.html': '/', 'privacy/index.html': '/privacy/', 'terms/index.html': '/terms/',
+  'hardware-shop-billing-app/index.html': '/hardware-shop-billing-app/', 'gst-bill-maker/index.html': '/gst-bill-maker/',
+  'gst-calculator/index.html': '/gst-calculator/', 'hsn-code-finder/index.html': '/hsn-code-finder/',
+  'embed/gst-calculator/index.html': '/embed/gst-calculator/',
+};
 for (const page of ['index.html', 'app.html', 'privacy/index.html', 'terms/index.html', 'hardware-shop-billing-app/index.html', 'gst-bill-maker/index.html', 'gst-calculator/index.html', 'hsn-code-finder/index.html']) {
   const f = join(DIST, page), html = readFileSync(f, 'utf8');
   if (!html.includes('</head>')) throw new Error(`${page} has no </head>`);
-  let out = html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', pwaHead + '</head>');
+  let head = pwaHead;
+  // Per-page SEO: canonical + hreflang (en, hi, x-default), all self-referential. Added only
+  // when the page doesn't already carry its own, so hand-written tags win.
+  const url = PAGE_URL[page];
+  if (url) {
+    const abs = SITE + url;
+    if (!html.includes('rel="canonical"')) head += `<link rel="canonical" href="${abs}">`;
+    if (!html.includes('hreflang')) head += `<link rel="alternate" hreflang="en-IN" href="${abs}"><link rel="alternate" hreflang="hi-IN" href="${abs}"><link rel="alternate" hreflang="x-default" href="${abs}">`;
+    if (!html.includes('og:image')) head += `<meta property="og:image" content="${SITE}/img/og.jpg">`;
+    if (!html.includes('name="description"')) head += `<meta name="description" content="MyDukanBook: free GST billing and udhaar khata for Indian shops, in Hindi and English.">`;
+  }
+  let out = html.replace(/<link rel="icon" href="\/favicon.ico" ?\/?>/, '').replace('</head>', head + '</head>');
   // The app reads the iPhone notch and home bar through env(safe-area-inset-*), which only works with
   // viewport-fit=cover. Without it, an installed iPhone app draws the shop name under the status bar.
   if (page === 'app.html') out = out.replace('shrink-to-fit=no', 'shrink-to-fit=no, viewport-fit=cover');
