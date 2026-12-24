@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Billing app for hardware, sanitary and paint shops · MyDukanBook</title>
+<meta name="description" content="GST and non-GST bills, contractor and plumber udhaar khata, rate list, estimates and UPI pay links for hardware, sanitary and paint shops in Noida, Ghaziabad, Greater Noida and across India. Free during launch.">
+<link rel="canonical" href="https://mydukanbook.pages.dev/hardware-shop-billing-app/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Billing app for hardware, sanitary and paint shops">
+<meta property="og:description" content="Bills, contractor udhaar khata, rate list and estimates on your phone. Hindi and English. Free during launch.">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/hardware-shop-billing-app/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 Mukta, system-ui, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 10px; font: 600 18px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.ghost { background: var(--surface); }
+.top .btn { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.hero { padding: 48px 0 32px; }
+.hero .wrap { display: grid; gap: 36px; align-items: center; }
+.kicker { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-weight: 600; font-size: 15px; padding: 4px 12px; border-radius: 999px; margin: 0 0 12px; }
+h1 { font-size: clamp(32px, 6vw, 50px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; }
+.lead { font-size: 19px; color: var(--ink-soft); margin: 0 0 22px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.fine { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+.shot { border-radius: 18px; box-shadow: 0 10px 30px rgba(11,46,34,.12); max-width: 300px; margin: 0 auto; }
+section { padding: 36px 0; }
+h2 { font-size: clamp(25px, 4vw, 34px); line-height: 1.2; margin: 0 0 10px; }
+.sub { color: var(--ink-soft); margin: 0 0 22px; max-width: 40em; }
+.grid { display: grid; gap: 16px; }
+.card { background: var(--surface); border-radius: 14px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+.card p { margin: 0; color: var(--ink-soft); }
+.card .eg { margin-top: 10px; background: var(--sunk); border-radius: 10px; padding: 10px 12px; font-size: 15px; color: var(--ink-soft); }
+.wide { display: grid; gap: 28px; align-items: center; }
+.wide img { border-radius: 12px; box-shadow: 0 8px 24px rgba(11,46,34,.1); }
+ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+ul.ticks li { padding-left: 30px; position: relative; color: var(--ink-soft); }
+ul.ticks li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 14px; height: 8px; border-left: 3px solid var(--brand); border-bottom: 3px solid var(--brand); transform: rotate(-45deg); }
+.hi { background: var(--surface); border-top: 6px solid var(--mint); border-radius: 14px; padding: 22px; }
+.hi h2 { font-size: 26px; }
+details { background: var(--surface); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+summary { font-weight: 600; cursor: pointer; font-size: 18px; }
+details p { margin: 8px 0 0; color: var(--ink-soft); }
+.end { text-align: center; padding: 44px 0 56px; }
+.end .cta { justify-content: center; }
+footer { border-top: 1px solid var(--line); padding: 22px 0; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+@media (min-width: 820px) {
+  .hero .wrap { grid-template-columns: 1.3fr 1fr; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .wide { grid-template-columns: 1fr 1.2fr; }
+}
+@media (max-width: 430px) { .top .login { display: none; } }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Can I keep a separate udhaar khata for each contractor and plumber?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add each contractor, plumber or painter as a customer. When a bill is not paid in full, the balance goes into their khata by itself. When they pay, you add the amount, and you can send a polite reminder on WhatsApp."}},
+{"@type":"Question","name":"Do I need GST registration to use it?","acceptedAnswer":{"@type":"Answer","text":"No. Without a GSTIN you make plain bills. Add your GSTIN later in Shop settings and GST bills start working."}},
+{"@type":"Question","name":"Can my staff see my buying price?","acceptedAnswer":{"@type":"Answer","text":"No. Staff can make bills and see selling rates. Buying price and cancelling bills stay with the shop owner, and the server never sends the buying price to a staff login."}},
+{"@type":"Question","name":"Does it work for shops in Noida, Ghaziabad and Greater Noida?","acceptedAnswer":{"@type":"Answer","text":"Yes. MyDukanBook runs on the internet, so it works the same for any shop in India, on an Android phone, iPhone or computer."}},
+{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"It is free during the launch period, with no bill limit. If paid plans start later, we will tell you in the app at least 30 days before."}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <a class="btn ghost login" href="/app">Login</a>
+  <a class="btn primary" href="/app">Start free</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <p class="kicker">Free during launch. No bill limit.</p>
+    <h1>Billing app for hardware, sanitary and paint shops</h1>
+    <p class="lead">Make GST or plain bills in seconds, keep every contractor's and plumber's udhaar in one khata, and share your rate list on WhatsApp. For shops in Noida, Ghaziabad, Greater Noida and anywhere in India.</p>
+    <div class="cta"><a class="btn primary" href="/app">Start free</a><a class="btn ghost" href="/#demo">Book a free demo</a></div>
+    <p class="fine">Sign in with Google. No card needed. Works on Android, iPhone and computer, in Hindi and English.</p>
+  </div>
+  <img class="shot" src="/img/en-phone-khata.jpg" alt="MyDukanBook khata screen showing a customer's balance and entries" width="375" height="740" loading="eager">
+</div></div>
+
+<section><div class="wrap">
+  <h2>Made for how a hardware counter really works</h2>
+  <p class="sub">Contractors buy on credit, plumbers ask for a quote first, and prices change with every new stock. These are the parts of MyDukanBook built for that.</p>
+  <div class="grid">
+    <div class="card"><h3>Udhaar khata for contractors and plumbers</h3><p>Add each contractor, plumber or painter once. When they pay part of a bill, the rest goes into their khata by itself. You always see who owes how much.</p><p class="eg">Example: a ₹18,400 bill, ₹10,000 paid in cash, ₹8,400 goes to the plumber's khata.</p></div>
+    <div class="card"><h3>Remind on WhatsApp, with a UPI pay link</h3><p>Send a polite reminder in one tap. If you add your UPI ID, the message carries a link that opens the customer's UPI app with the amount filled in.</p></div>
+    <div class="card"><h3>Estimates first, bill later</h3><p>Save a quotation as an estimate with its own number, like EST/26-27/0001. It is not a sale and does not touch the khata. When the customer buys, make the bill from it with the same items and rates.</p></div>
+    <div class="card"><h3>GST and non-GST bills</h3><p>Choose GST bill or plain bill on each sale. The app works out CGST and SGST, or IGST for another state, from your shelf price. Bill numbers like INV/26-27/0001 start fresh every financial year.</p></div>
+    <div class="card"><h3>Rate list for pipes, fittings, paint and more</h3><p>Keep each item with its photo, unit (pcs, mtr, ltr, box), selling price and GST rate. Send the rate list to a customer on WhatsApp.</p></div>
+    <div class="card"><h3>Staff make bills, but never see your buying price</h3><p>Join your helpers with the shop code. They make bills and see selling rates. Buying price and cancelling bills stay with you, and the server itself keeps the buying price from staff.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap wide">
+  <img src="/img/en-laptop-bill.jpg" alt="Making a GST bill on the shop computer in MyDukanBook" width="1366" height="768" loading="lazy">
+  <div>
+    <h2>Bill on the phone or the shop computer</h2>
+    <ul class="ticks">
+      <li>Search an item, change the quantity, give a discount, save</li>
+      <li>Print on A4 paper or an 80 mm thermal printer</li>
+      <li>Send the bill on WhatsApp; bills with a balance due show a UPI QR code when printed</li>
+      <li>A contractor's GSTIN goes on the bill so they can claim input credit</li>
+      <li>Monthly GST summary for your CA</li>
+    </ul>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="hi" lang="hi">
+    <h2>हार्डवेयर, सैनिटरी और पेंट दुकान के लिए बिलिंग ऐप</h2>
+    <p>नोएडा, गाज़ियाबाद, ग्रेटर नोएडा या भारत में कहीं भी, अपनी दुकान के बिल और उधार फ़ोन पर रखिए।</p>
+    <ul class="ticks">
+      <li>हर ठेकेदार और प्लंबर का अलग उधार खाता, जो बिल से अपने आप भरता है</li>
+      <li>WhatsApp पर याद दिलाएँ, UPI से भुगतान का लिंक साथ में</li>
+      <li>पहले एस्टिमेट (कोटेशन) भेजें, ग्राहक ख़रीदे तो उसी से बिल बनाएँ</li>
+      <li>GST और बिना GST के बिल, A4 या 80 mm प्रिंटर पर प्रिंट</li>
+      <li>फ़ोटो और दाम के साथ रेट लिस्ट</li>
+      <li>स्टाफ़ बिल बनाए, पर आपका ख़रीद का दाम न देखे</li>
+    </ul>
+    <p style="margin-top:14px">लॉन्च के दौरान मुफ़्त, बिल की कोई सीमा नहीं। <a href="/app">मुफ़्त शुरू करें</a></p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Questions shop owners ask</h2>
+  <details><summary>Can I keep a separate udhaar khata for each contractor and plumber?</summary><p>Yes. Add each contractor, plumber or painter as a customer. When a bill is not paid in full, the balance goes into their khata by itself. When they pay, you add the amount, and you can send a polite reminder on WhatsApp.</p></details>
+  <details><summary>Do I need GST registration to use it?</summary><p>No. Without a GSTIN you make plain bills. Add your GSTIN later in Shop settings and GST bills start working.</p></details>
+  <details><summary>Can my staff see my buying price?</summary><p>No. Staff can make bills and see selling rates. Buying price and cancelling bills stay with the shop owner, and the server never sends the buying price to a staff login.</p></details>
+  <details><summary>Does it work for shops in Noida, Ghaziabad and Greater Noida?</summary><p>Yes. MyDukanBook runs on the internet, so it works the same for any shop in India, on an Android phone, iPhone or computer.</p></details>
+  <details><summary>What does it cost?</summary><p>It is free during the launch period, with no bill limit. If paid plans start later, we will tell you in the app at least 30 days before.</p></details>
+</div></section>
+
+<div class="end"><div class="wrap">
+  <h2>Make today's bills on MyDukanBook</h2>
+  <p class="sub" style="margin:0 auto 20px">Start with your next customer. No long setup: add items as you sell them.</p>
+  <div class="cta"><a class="btn primary" href="/app">Start free</a><a class="btn ghost" href="/">See all features</a></div>
+</div></div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/app">Login</a></span></div></footer>
+
+<script>
+(function () {
+  // Visit and sign-up counts, same as the home page. No cookie, IP or account id is stored.
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var API = 'https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var q = new URLSearchParams(location.search), u = {};
+  ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) u[k] = v.slice(0, 80); });
+  try { if (u.utm_source) sessionStorage.setItem('mdb.utm', JSON.stringify(u)); else u = JSON.parse(sessionStorage.getItem('mdb.utm') || '{}'); } catch (e) {}
+  var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ref === location.hostname) ref = '';
+  function track(kind) {
+    fetch(API, { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: u.utm_source || null,
+        utm_medium: u.utm_medium || null, utm_campaign: u.utm_campaign || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
+  document.querySelectorAll('a[href="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+})();
+</script>
+</body>
+</html>
