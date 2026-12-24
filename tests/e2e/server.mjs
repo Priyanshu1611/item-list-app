@@ -15,7 +15,7 @@ const claimsOf = (auth) => { try { return JSON.parse(Buffer.from(auth.split(' ')
 
 const DIST = process.argv[2] ?? 'dist';
 const PORT = Number(process.argv[3] ?? 8787);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
 import { fileURLToPath } from 'node:url';
 if (process.argv[1] === fileURLToPath(import.meta.url)) http.createServer((req, res) => {
@@ -34,8 +34,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) http.createServer((req, 
     res.writeHead(400); return res.end('{"error":"not supported in local tests"}');
   }
   if (url.pathname.startsWith('/storage/v1/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); }
-  let file = join(DIST, decodeURIComponent(url.pathname));
-  if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
+  // Same routing as the live site: home page at /, legal pages as folders, the app at /app.
+  const path = decodeURIComponent(url.pathname);
+  let file = join(DIST, path);
+  if (path === '/app' || path.startsWith('/app/')) file = join(DIST, 'app.html');
+  else if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (!existsSync(file)) file = join(DIST, existsSync(join(DIST, 'app.html')) ? 'app.html' : 'index.html');
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
   res.end(readFileSync(file));
 }).listen(PORT, () => console.log(`e2e server on http://localhost:${PORT}`));

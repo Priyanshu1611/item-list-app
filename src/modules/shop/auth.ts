@@ -6,11 +6,12 @@ import { supabase } from '../../lib/supabase';
 WebBrowser.maybeCompleteAuthSession();
 
 export async function signInWithGoogle() {
-  // On web, come back to whichever address the app is open on (localhost, the
-  // Vercel URL, or a custom domain later). The address must also be listed in
+  // On web, come back to the app on whichever address it is open on (localhost,
+  // the Vercel URL, or a custom domain later). The site's root is the public home
+  // page, so the app lives at /app. The address must also be listed in
   // Supabase Auth > URL configuration > Redirect URLs.
   const redirectTo = Platform.OS === 'web'
-    ? window.location.origin
+    ? `${window.location.origin}/app`
     : AuthSession.makeRedirectUri({ native: 'pricelist://' });
 
   if (Platform.OS === 'web') {

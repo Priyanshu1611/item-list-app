@@ -1,5 +1,5 @@
 /**
- * PriceList design tokens. Direction: the shop counter, not a SaaS dashboard.
+ * MyDukanBook design tokens. Direction: the shop counter, not a SaaS dashboard.
  * Ink on cool paper, one turmeric (haldi) yellow for the running bill total and
  * the current tab, and the khata's own two colours: red for "you'll get",
  * green for money received. Everything else stays quiet.

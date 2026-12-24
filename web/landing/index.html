@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyDukanBook: GST billing and khata app for Indian shops</title>
+<meta name="description" content="GST billing and udhaar khata for hardware, electrical, sanitary and paint shops. Works on your phone and shop computer, in Hindi and English. Free up to 50 bills a month.">
+<meta name="theme-color" content="#16202B">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="MyDukanBook: bills and khata for your shop">
+<meta property="og:description" content="GST and non-GST bills, udhaar khata and price list on your phone. Hindi and English.">
+<meta property="og:image" content="https://mydukanbook.vercel.app/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.vercel.app/">
+<meta property="og:type" content="website">
+<script>
+  // Shopkeepers who are already signed in, or who are coming back from Google
+  // sign-in, skip the home page and go straight to the app.
+  (function () {
+    var l = location, back = /access_token=|error_description=/.test(l.hash) || /[?&]code=/.test(l.search);
+    var signedIn = false;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) signedIn = true; } } catch (e) {}
+    if (back || signedIn) l.replace('/app' + l.search + l.hash);
+  })();
+</script>
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root {
+  --paper: #F4F5F2; --surface: #FFFFFF; --sunk: #ECEEEA; --ink: #16202B; --ink-soft: #3A4552; --muted: #5D6773;
+  --line: #DADDD7; --haldi: #F2B705; --haldi-deep: #7A5A00; --haldi-wash: #FFF4CC; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF;
+  --max: 1120px; --pad: 20px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 Mukta, system-ui, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+h1, h2, h3 { font-weight: 700; line-height: 1.25; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.15; }
+h2 { font-size: clamp(26px, 3.6vw, 36px); }
+h3 { font-size: 21px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.soft { color: var(--ink-soft); }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(244,245,242,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 21px; margin-right: auto; }
+.brand i { width: 10px; height: 24px; background: var(--haldi); border-radius: 3px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.login { font-weight: 600; text-decoration: none; padding: 8px 4px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 10px; font: 600 18px/1 Mukta, sans-serif; text-decoration: none; cursor: pointer; border: 1.5px solid var(--ink); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #0B121A; }
+.btn.ghost { background: var(--surface); color: var(--ink); }
+.btn.ghost:hover { background: var(--sunk); }
+.btn svg { width: 22px; height: 22px; flex: none; }
+
+/* hero */
+.hero { padding: 48px 0 56px; }
+.hero .wrap { display: grid; gap: 40px; align-items: center; }
+.kicker { display: inline-block; font-weight: 600; font-size: 15px; color: var(--haldi-deep); background: var(--haldi-wash); padding: 4px 10px; border-radius: 6px; margin-bottom: 18px; }
+.hero p.lead { font-size: 19px; color: var(--ink-soft); margin: 18px 0 28px; max-width: 34em; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.fine { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.shots { position: relative; justify-self: center; width: min(100%, 420px); padding-bottom: 20px; }
+.phone { width: 74%; border: 9px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 48px -24px rgba(22,32,43,.45); }
+.phone img { border-radius: 21px; }
+.receipt { position: absolute; right: 0; bottom: 0; width: 46%; background: #fff; border: 1px solid var(--line); box-shadow: 0 16px 32px -18px rgba(22,32,43,.5); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(-45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x, linear-gradient(45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x; }
+
+/* shop types */
+.types { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+.types .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding-top: 16px; padding-bottom: 16px; font-weight: 600; color: var(--ink-soft); }
+.types .wrap span:first-child { color: var(--muted); font-weight: 400; }
+
+/* features */
+section.block { padding: 72px 0; }
+.sec-head { max-width: 40em; margin-bottom: 40px; }
+.sec-head p { margin-top: 12px; font-size: 18px; color: var(--ink-soft); }
+.feature { display: grid; gap: 28px; align-items: center; padding: 36px 0; border-top: 1px solid var(--line); }
+.feature:first-of-type { border-top: 0; padding-top: 0; }
+.feature .txt h3 { margin-bottom: 10px; }
+.feature .txt p { color: var(--ink-soft); }
+.ticks { list-style: none; padding: 0; margin: 16px 0 0; }
+.ticks li { position: relative; padding-left: 28px; margin-top: 8px; }
+.ticks li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 12px; height: 7px; border-left: 2.5px solid var(--mila); border-bottom: 2.5px solid var(--mila); transform: rotate(-45deg); }
+.pic { background: var(--sunk); border-radius: 14px; padding: 22px; display: flex; justify-content: center; }
+.pic img.ph { width: min(100%, 300px); border: 7px solid var(--ink); border-radius: 24px; }
+.pic img.lap { width: 100%; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 16px 32px -22px rgba(22,32,43,.5); }
+
+/* khata money words */
+.lena { color: var(--lena); font-weight: 600; }
+.mila { color: var(--mila); font-weight: 600; }
+
+/* steps */
+.steps { display: grid; gap: 14px; counter-reset: s; padding: 0; margin: 0; list-style: none; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 20px 70px; position: relative; }
+.steps li::before { content: counter(s); position: absolute; left: 20px; top: 18px; width: 34px; height: 34px; border-radius: 50%; background: var(--haldi); color: var(--ink); font-weight: 700; display: grid; place-items: center; }
+.steps b { display: block; font-size: 18px; }
+
+/* price ledger */
+.ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.ledger .head { padding: 22px 24px; border-bottom: 1px solid var(--line); }
+.ledger .head .amt { font-size: 40px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+.ledger ul { list-style: none; margin: 0; padding: 10px 24px 6px; }
+.ledger li { display: flex; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.ledger li:last-child { border-bottom: 0; }
+.ledger li span:first-child { flex: 1; }
+.ledger li span:last-child { font-weight: 600; color: var(--mila); }
+
+.plans { display: grid; gap: 16px; align-items: start; }
+.ledger .head .amt small { font-size: 17px; font-weight: 400; color: var(--muted); }
+.ledger .offer { display: inline-block; margin-top: 6px; background: var(--haldi-wash); color: var(--haldi-deep); font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+.ledger.best { border: 2px solid var(--ink); }
+.ledger.soon { opacity: .75; }
+.ledger .foot { padding: 6px 24px 22px; }
+.ledger .foot .btn { width: 100%; }
+@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+
+/* trust + faq */
+.trust { display: grid; gap: 14px; }
+.trust div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.trust b { display: block; font-size: 18px; margin-bottom: 4px; }
+details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 18px; padding: 14px 32px 14px 0; list-style: none; position: relative; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 4px; top: 10px; font-size: 26px; font-weight: 400; color: var(--muted); }
+details[open] summary::after { content: "−"; }
+details p { padding: 0 0 18px; color: var(--ink-soft); max-width: 44em; }
+
+/* demo form */
+#demo-form { display: grid; gap: 16px; max-width: 720px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+#demo-form label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+#demo-form input:not([type=checkbox]), #demo-form select, #demo-form textarea { font: 400 17px/1.3 Mukta, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 10px; min-height: 50px; padding: 10px 14px; width: 100%; }
+#demo-form .opt { font-weight: 400; color: var(--muted); }
+#demo-form textarea { resize: vertical; min-height: 90px; }
+#demo-form input:focus, #demo-form select:focus, #demo-form textarea:focus { outline: none; border-color: var(--focus); background: #fff; }
+#demo-form input[aria-invalid=true] { border-color: var(--lena); }
+#demo-form .tick { grid-template-columns: 24px 1fr; align-items: start; gap: 12px; font-weight: 400; color: var(--ink-soft); cursor: pointer; }
+#demo-form .tick input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); }
+#demo-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+#demo-form .msg:empty { display: none; }
+#demo-form .msg { font-weight: 600; }
+#demo-form .msg.ok { color: var(--mila); } #demo-form .msg.err { color: var(--lena); }
+@media (min-width: 760px) { #demo-form { grid-template-columns: 1fr 1fr; padding: 28px; } #demo-form .full { grid-column: 1 / -1; } }
+
+/* closing band + footer */
+.band { background: var(--ink); color: #fff; padding: 56px 0; }
+.band h2 { color: #fff; }
+.band p { color: #C9CFD6; margin: 12px 0 26px; font-size: 18px; }
+.band .btn.primary { background: var(--haldi); border-color: var(--haldi); color: var(--ink); }
+.band .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
+footer { padding: 28px 0 110px; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+
+/* sticky phone bar */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.dock .btn { flex: 1; min-height: 50px; font-size: 17px; padding: 0 14px; }
+
+@media (min-width: 760px) {
+  :root { --pad: 32px; }
+  .hero { padding: 72px 0 80px; }
+  .hero .wrap { grid-template-columns: 1.1fr .9fr; gap: 56px; }
+  .feature { grid-template-columns: 1fr 1fr; gap: 56px; padding: 48px 0; }
+  .feature.flip .pic { order: -1; }
+  .feature.wide { grid-template-columns: 1fr; gap: 28px; }
+  .feature.wide .txt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 56px; }
+  .feature.wide .txt h3, .feature.wide .txt p { grid-column: 1; }
+  .feature.wide .ticks { margin-top: 0; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .trust { grid-template-columns: repeat(3, 1fr); }
+  .dock { display: none; }
+  footer { padding-bottom: 28px; }
+}
+@media (max-width: 380px) { .top .login { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="MyDukanBook home"><i aria-hidden="true"></i>MyDukanBook</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+    </div>
+    <a class="login" href="/app" data-t="login">Login</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="kicker" data-t="kicker">Free up to 50 bills a month</span>
+        <h1 data-t="h1">GST bills and khata for your shop, on your phone.</h1>
+        <p class="lead" data-t="lead">Make a GST or simple bill in seconds and send it on WhatsApp. Every udhaar goes into the customer's or contractor's khata by itself, so you always know who owes you what.</p>
+        <div class="ctas">
+          <a class="btn primary" href="/app" data-t="start">Start free</a>
+          <a class="btn ghost" href="#demo" data-t="book">Book a free demo</a>
+        </div>
+        <p class="fine" data-t="fine">Sign in with Google. No download, no card.</p>
+      </div>
+      <div class="shots">
+        <div class="phone"><img src="/img/en-phone-home.jpg" data-src-hi="/img/hi-phone-home.jpg" width="375" height="740" alt="MyDukanBook home screen on a phone showing today's sales and money to collect"></div>
+        <img class="receipt" src="/img/receipt.jpg" width="302" height="608" alt="A printed 80 mm GST bill from MyDukanBook">
+      </div>
+    </div>
+  </section>
+
+  <div class="types" aria-label="Shops that use it">
+    <div class="wrap"><span data-t="for">Made for</span><span data-t="t1">Hardware</span><span data-t="t2">Electrical</span><span data-t="t3">Sanitary and plumbing</span><span data-t="t4">Paint</span><span data-t="t5">Building material</span><span data-t="t6">Kirana and general store</span></div>
+  </div>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 data-t="f_h">Everything the counter needs, nothing it doesn't</h2>
+        <p data-t="f_p">One app for the bill book, the udhaar diary and the rate list. It works the way a dukan already works.</p>
+      </div>
+
+      <div class="feature">
+        <div class="txt">
+          <h3 data-t="b_h">GST and non-GST bills</h3>
+          <p data-t="b_p">Pick items, change quantity, give discount, done. The app works out CGST and SGST, or IGST for other states, from the shelf price.</p>
+          <ul class="ticks">
+            <li data-t="b_1">Proper bill numbers like INV/26-27/0001, a new series every financial year</li>
+            <li data-t="b_2">Print on A4 or an 80 mm thermal printer, or send the PDF on WhatsApp</li>
+            <li data-t="b_3">Bill a walk-in customer, or a contractor with their GSTIN for input credit</li>
+          </ul>
+        </div>
+        <div class="pic"><img class="ph" loading="lazy" src="/img/en-phone-review.jpg" data-src-hi="/img/hi-phone-review.jpg" width="375" height="740" alt="Reviewing a bill before saving, with part payment"></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="txt">
+          <h3 data-t="k_h">Udhaar khata that fills itself</h3>
+          <p data-t="k_p">When a customer or contractor pays part now and part later, the rest goes into their khata automatically. Write payments as they come in.</p>
+          <ul class="ticks">
+            <li data-t="k_1">See at a glance how much you will get and how much you will give</li>
+            <li data-t="k_2">Send a polite payment reminder on WhatsApp in one tap</li>
+            <li data-t="k_3">Running balance for every customer and supplier</li>
+          </ul>
+        </div>
+        <div class="pic"><img class="ph" loading="lazy" src="/img/en-phone-khata.jpg" data-src-hi="/img/hi-phone-khata.jpg" width="375" height="740" alt="A customer's khata with bills, payments and running balance"></div>
+      </div>
+
+      <div class="feature wide">
+        <div class="txt">
+          <h3 data-t="s_h">Staff can bill, but can't see your margin</h3>
+          <p data-t="s_p">Add your helpers with a shop code. They make bills and check rates. Buying price and cancelling bills stay with you.</p>
+          <ul class="ticks">
+            <li data-t="s_1">Rate list with photos, selling price and GST rate</li>
+            <li data-t="s_2">Share the rate list on WhatsApp</li>
+            <li data-t="s_3">GST summary for your CA every month</li>
+          </ul>
+        </div>
+        <div class="pic lap-wrap"><img class="lap" loading="lazy" src="/img/en-laptop-bill.jpg" data-src-hi="/img/hi-laptop-bill.jpg" width="1366" height="768" alt="Making a bill on the shop computer"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-t="st_h">Start in five minutes</h2></div>
+      <ol class="steps">
+        <li><b data-t="st_1">Sign in with Google</b><span class="muted" data-t="st_1p">On your phone or the shop computer.</span></li>
+        <li><b data-t="st_2">Add your shop</b><span class="muted" data-t="st_2p">Name, address and GSTIN if you have one.</span></li>
+        <li><b data-t="st_3">Make your first bill</b><span class="muted" data-t="st_3p">Add items as you sell them. No long setup.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="price" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-t="p_h">Price</h2></div>
+      <div class="plans">
+        <div class="ledger">
+          <div class="head"><span class="muted" data-t="pf_k">Free</span><div class="amt">₹0</div><span class="soft" data-t="pf_sub">Up to 50 bills a month. Good to try with your shop.</span></div>
+          <ul>
+            <li><span data-t="p_1">GST and non-GST bills</span><span>✓</span></li>
+            <li><span data-t="p_2">Udhaar khata and WhatsApp reminders</span><span>✓</span></li>
+            <li><span data-t="p_3">Rate list with photos</span><span>✓</span></li>
+            <li><span data-t="p_4">Staff logins</span><span>✓</span></li>
+            <li><span data-t="p_5">Print and WhatsApp share</span><span>✓</span></li>
+          </ul>
+          <div class="foot"><a class="btn ghost" href="/app" data-t="start">Start free</a></div>
+        </div>
+        <div class="ledger best">
+          <div class="head"><span class="muted" data-t="pd_k">Dukan</span><div class="amt">₹999<small data-t="yr"> / year</small></div><span class="offer" data-t="pd_offer">₹499 for the first year for the first 50 shops</span></div>
+          <ul>
+            <li><span data-t="pd_1">Unlimited bills</span><span>✓</span></li>
+            <li><span data-t="pd_2">Everything in Free</span><span>✓</span></li>
+            <li><span data-t="pd_3">Help setting up your shop</span><span>✓</span></li>
+            <li><span data-t="pd_4">New features first</span><span>✓</span></li>
+          </ul>
+          <div class="foot"><a class="btn primary" href="#demo" data-t="pd_cta">Talk to us</a></div>
+        </div>
+        <div class="ledger soon">
+          <div class="head"><span class="muted" data-t="pp_k">Dukan Plus</span><div class="amt">₹1,999<small data-t="yr"> / year</small></div><span class="soft" data-t="pp_sub">Coming soon, for bigger shops.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-t="tr_h">Your shop's data stays yours</h2></div>
+      <div class="trust">
+        <div><b data-t="tr_1">Only your shop sees it</b><span class="soft" data-t="tr_1p">Each shop's bills and khata are locked to that shop.</span></div>
+        <div><b data-t="tr_2">Staff see only what you allow</b><span class="soft" data-t="tr_2p">Buying price is hidden from staff by the system itself, not just the screen.</span></div>
+        <div><b data-t="tr_3">Hindi and English</b><span class="soft" data-t="tr_3p">Switch any time. Bills print in the same clear format.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" style="padding-top:0">
+    <div class="wrap" style="max-width:820px;margin-left:max(0px,calc((100% - var(--max))/2))">
+      <div class="sec-head"><h2 data-t="q_h">Questions shopkeepers ask</h2></div>
+      <details><summary data-t="q1">Do I need GST registration?</summary><p data-t="a1">No. Without a GSTIN you make simple bills. Add your GSTIN later and GST bills start working.</p></details>
+      <details><summary data-t="q2">Does it work on my phone?</summary><p data-t="a2">Yes. It opens in Chrome on any Android phone and on any laptop or computer. Nothing to install.</p></details>
+      <details><summary data-t="q3">Do I need internet?</summary><p data-t="a3">Yes, a mobile data connection is enough. Your bills are saved online, so they are there on every device you sign in on.</p></details>
+      <details><summary data-t="q4">Can my staff use it on their own phone?</summary><p data-t="a4">Yes. Share your shop code from the Shop tab. Staff can make bills but cannot see buying price or cancel bills.</p></details>
+      <details><summary data-t="q5">Can I print bills?</summary><p data-t="a5">Yes, on normal A4 paper or on an 80 mm thermal printer. You can also send the bill as a PDF on WhatsApp.</p></details>
+    </div>
+  </section>
+
+  <section class="block" id="demo" style="padding-top:0">
+    <div class="wrap demo">
+      <div class="sec-head">
+        <h2 data-t="d_h">Get a free demo</h2>
+        <p data-t="d_p">Tell us about your shop. We will get in touch, set it up with you and make the first bill together. Anywhere in India.</p>
+      </div>
+      <form id="demo-form" novalidate>
+        <label><span data-t="d_name">Your name</span><input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+        <label><span data-t="d_email">Email</span><input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email"></label>
+        <label><span data-t="d_type">Type of shop</span>
+          <select name="shop_type">
+            <option value="" data-t="d_pick">Choose</option>
+            <option value="hardware" data-t="t1">Hardware</option><option value="electrical" data-t="t2">Electrical</option>
+            <option value="sanitary" data-t="t3">Sanitary and plumbing</option><option value="paint" data-t="t4">Paint</option>
+            <option value="building" data-t="t5">Building material</option><option value="kirana" data-t="t6">Kirana and general store</option>
+            <option value="other" data-t="d_other">Other</option>
+          </select></label>
+        <label><span data-t="d_city">Town or city</span><input name="city" maxlength="80" autocomplete="address-level2"></label>
+        <label><span><span data-t="d_phone">Mobile number</span> <span class="opt" data-t="d_optional">(optional)</span></span><input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210"></label>
+        <label><span><span data-t="d_shop">Shop name</span> <span class="opt" data-t="d_optional">(optional)</span></span><input name="shop_name" maxlength="120" autocomplete="organization"></label>
+        <label class="full"><span><span data-t="d_q">Your question</span> <span class="opt" data-t="d_optional">(optional)</span></span><textarea name="question" rows="3" maxlength="1000"></textarea></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="tick full"><input type="checkbox" name="email_opt_in"><span data-t="d_opt">Yes, email me tips, updates and offers from MyDukanBook. I can unsubscribe at any time.</span></label>
+        <div class="full"><button class="btn primary" type="submit" data-t="d_send">Request demo</button></div>
+        <p class="msg full" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 data-t="c_h">Close today's bills with MyDukanBook</h2>
+      <p data-t="c_p">Free up to 50 bills a month. Start with your next customer.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/app" data-t="start">Start free</a>
+        <a class="btn ghost" href="#demo" data-t="book">Book a free demo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 MyDukanBook</span><span class="links"><a href="/privacy" data-t="privacy">Privacy</a> · <a href="/terms" data-t="terms">Terms</a> · <a href="/app" data-t="login">Login</a></span></div>
+</footer>
+
+<nav class="dock" aria-label="Quick actions">
+  <a class="btn primary" href="/app" data-t="start">Start free</a>
+  <a class="btn ghost" href="#demo" data-t="book_s">Free demo</a>
+</nav>
+
+<script>
+(function () {
+  var hi = {
+    title: 'MyDukanBook: दुकान के लिए GST बिल और खाता ऐप',
+    login: 'लॉगिन', kicker: 'हर महीने 50 बिल तक मुफ़्त',
+    h1: 'दुकान के GST बिल और खाता, आपके फ़ोन पर।',
+    lead: 'सेकंडों में GST या सादा बिल बनाइए और WhatsApp पर भेजिए। हर उधार अपने आप ग्राहक या ठेकेदार के खाते में चढ़ जाता है, तो हमेशा पता रहता है किससे कितना लेना है।',
+    start: 'मुफ़्त शुरू करें', fine: 'Google से साइन इन करें। न डाउनलोड, न कार्ड।',
+    'for': 'इनके लिए', t1: 'हार्डवेयर', t2: 'इलेक्ट्रिकल', t3: 'सैनिटरी और प्लंबिंग', t4: 'पेंट', t5: 'बिल्डिंग मटीरियल', t6: 'किराना और जनरल स्टोर',
+    f_h: 'काउंटर पर जो चाहिए, बस वही', f_p: 'बिल बुक, उधार की डायरी और रेट लिस्ट, एक ही ऐप में। वैसे ही चलता है जैसे दुकान चलती है।',
+    b_h: 'GST और बिना GST के बिल', b_p: 'सामान चुनिए, मात्रा बदलिए, छूट दीजिए, हो गया। शेल्फ़ के दाम से CGST और SGST, या दूसरे राज्य के लिए IGST, ऐप ख़ुद निकालता है।',
+    b_1: 'सही बिल नंबर जैसे INV/26-27/0001, हर वित्त वर्ष नई सीरीज़', b_2: 'A4 या 80 mm थर्मल प्रिंटर पर प्रिंट करें, या PDF WhatsApp पर भेजें', b_3: 'आम ग्राहक का बिल, या ठेकेदार का उसके GSTIN के साथ ताकि उसे इनपुट क्रेडिट मिले',
+    k_h: 'उधार खाता जो अपने आप भरता है', k_p: 'ग्राहक या ठेकेदार अभी थोड़ा और बाद में बाकी दे, तो बाकी रकम अपने आप उसके खाते में चढ़ जाती है। जब पैसा आए, जमा लिख दीजिए।',
+    k_1: 'एक नज़र में देखें कितना लेना है और कितना देना है', k_2: 'एक टैप में WhatsApp पर विनम्र याद दिलाएँ', k_3: 'हर ग्राहक और सप्लायर का चालू बैलेंस',
+    s_h: 'स्टाफ़ बिल बनाए, पर आपका मुनाफ़ा न देखे', s_p: 'अपने हेल्पर को दुकान के कोड से जोड़िए। वे बिल बनाएँ और रेट देखें। ख़रीद का दाम और बिल रद्द करना सिर्फ़ आपके पास।',
+    s_1: 'फ़ोटो, बिक्री दाम और GST दर के साथ रेट लिस्ट', s_2: 'रेट लिस्ट WhatsApp पर भेजें', s_3: 'हर महीने CA के लिए GST का हिसाब',
+    st_h: 'पाँच मिनट में शुरू', st_1: 'Google से साइन इन करें', st_1p: 'फ़ोन पर या दुकान के कंप्यूटर पर।', st_2: 'अपनी दुकान जोड़ें', st_2p: 'नाम, पता, और GSTIN हो तो वो भी।', st_3: 'पहला बिल बनाएँ', st_3p: 'जैसे-जैसे बेचें, सामान जोड़ते जाएँ। लंबा सेटअप नहीं।',
+    p_h: 'दाम', pf_k: 'फ़्री', pf_sub: 'हर महीने 50 बिल तक। अपनी दुकान पर आज़माने के लिए।', yr: ' / साल',
+    p_1: 'GST और बिना GST के बिल', p_2: 'उधार खाता और WhatsApp पर याद दिलाना', p_3: 'फ़ोटो के साथ रेट लिस्ट', p_4: 'स्टाफ़ लॉगिन', p_5: 'प्रिंट और WhatsApp शेयर',
+    pd_k: 'दुकान', pd_offer: 'पहली 50 दुकानों के लिए पहला साल ₹499', pd_1: 'असीमित बिल', pd_2: 'फ़्री के सारे फ़ीचर', pd_3: 'दुकान सेट करने में मदद', pd_4: 'नए फ़ीचर सबसे पहले', pd_cta: 'हमसे बात करें',
+    pp_k: 'दुकान प्लस', pp_sub: 'जल्द आ रहा है, बड़ी दुकानों के लिए।',
+    tr_h: 'दुकान का डेटा आपका ही रहता है', tr_1: 'सिर्फ़ आपकी दुकान देखे', tr_1p: 'हर दुकान के बिल और खाते सिर्फ़ उसी दुकान के लिए खुलते हैं।', tr_2: 'स्टाफ़ उतना ही देखे जितना आप चाहें', tr_2p: 'ख़रीद का दाम स्टाफ़ से सिस्टम ही छिपाता है, सिर्फ़ स्क्रीन नहीं।', tr_3: 'हिन्दी और English', tr_3p: 'कभी भी बदलें। बिल उसी साफ़ ढंग से छपते हैं।',
+    q_h: 'दुकानदार जो पूछते हैं', q1: 'क्या GST रजिस्ट्रेशन ज़रूरी है?', a1: 'नहीं। GSTIN के बिना सादे बिल बनते हैं। बाद में GSTIN डालें तो GST बिल शुरू हो जाते हैं।',
+    q2: 'क्या मेरे फ़ोन पर चलेगा?', a2: 'हाँ। किसी भी Android फ़ोन के Chrome में और किसी भी लैपटॉप या कंप्यूटर पर खुलता है। कुछ इंस्टॉल नहीं करना।',
+    q3: 'क्या इंटरनेट चाहिए?', a3: 'हाँ, मोबाइल डेटा काफ़ी है। बिल ऑनलाइन सेव होते हैं, इसलिए जिस भी डिवाइस पर साइन इन करें, वहाँ मिलते हैं।',
+    q4: 'क्या स्टाफ़ अपने फ़ोन पर चला सकता है?', a4: 'हाँ। दुकान टैब से अपना कोड भेजिए। स्टाफ़ बिल बना सकता है पर ख़रीद का दाम नहीं देख सकता और बिल रद्द नहीं कर सकता।',
+    q5: 'क्या बिल प्रिंट हो सकते हैं?', a5: 'हाँ, सादे A4 काग़ज़ पर या 80 mm थर्मल प्रिंटर पर। बिल PDF बनाकर WhatsApp पर भी भेज सकते हैं।',
+    book: 'मुफ़्त डेमो बुक करें', book_s: 'मुफ़्त डेमो',
+    d_h: 'मुफ़्त डेमो लें', d_p: 'अपनी दुकान के बारे में बताइए। हम संपर्क करेंगे, आपके साथ दुकान सेट करेंगे और पहला बिल साथ में बनाएँगे। पूरे भारत में।',
+    d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
+    d_opt: 'हाँ, MyDukanBook से टिप्स, अपडेट और ऑफ़र ईमेल पर भेजें। मैं कभी भी अनसब्सक्राइब कर सकता हूँ।', d_send: 'डेमो माँगें',
+    e_name: 'अपना नाम लिखें।', e_phone: '10 अंकों का मोबाइल नंबर लिखें।', e_email: 'सही ईमेल लिखें।', e_fail: 'भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।', ok: 'धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।', sending: 'भेज रहे हैं…',
+    privacy: 'प्राइवेसी', terms: 'शर्तें',
+    c_h: 'आज के बिल MyDukanBook पर बनाइए', c_p: 'हर महीने 50 बिल तक मुफ़्त। अगले ग्राहक से शुरू कीजिए।'
+  };
+  var nodes = document.querySelectorAll('[data-t]'), en = {
+    e_name: 'Please write your name.', e_phone: 'Please write a 10 digit mobile number.', e_email: 'Please write a valid email.', e_fail: 'Could not send. Check your internet and try again.', ok: 'Thank you! We will get in touch soon.', sending: 'Sending…'
+  };
+  nodes.forEach(function (n) { en[n.getAttribute('data-t')] = n.textContent; });
+  en.title = document.title;
+  var imgs = document.querySelectorAll('img[data-src-hi]');
+  imgs.forEach(function (i) { i.setAttribute('data-src-en', i.getAttribute('src')); });
+
+  function apply(lang) {
+    var d = lang === 'hi' ? hi : en;
+    nodes.forEach(function (n) { var k = n.getAttribute('data-t'); if (d[k]) n.textContent = d[k]; });
+    document.title = d.title;
+    document.documentElement.lang = lang;
+    imgs.forEach(function (i) { i.src = i.getAttribute('data-src-' + lang); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+  }
+  // Same key the app uses, so the language picked here carries into the app.
+  var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
+  var lang = saved === 'hi' || saved === 'en' ? saved : (/^hi\b/i.test(navigator.language || '') ? 'hi' : 'en');
+  apply(lang);
+
+  // Demo requests go into the demo_requests table, which the public can add to but not read.
+  var API = 'https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var form = document.getElementById('demo-form'), msg = form.querySelector('.msg'), sendBtn = form.querySelector('button[type=submit]');
+  function post(table, body) {
+    return fetch(API + table, { method: 'POST', keepalive: true, body: JSON.stringify(body),
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' } });
+  }
+  function utm() {
+    var q = new URLSearchParams(location.search), u = {};
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) u[k] = v.slice(0, 80); });
+    try { if (u.utm_source) sessionStorage.setItem('mdb.utm', JSON.stringify(u)); else u = JSON.parse(sessionStorage.getItem('mdb.utm') || '{}'); } catch (e) {}
+    return u;
+  }
+  function track(kind) {
+    if (/^(localhost|127\.)/.test(location.hostname)) return;
+    var u = utm(), ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (ref === location.hostname) ref = '';
+    post('site_events', { kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null,
+      utm_source: u.utm_source || null, utm_medium: u.utm_medium || null, utm_campaign: u.utm_campaign || null,
+      lang: document.documentElement.lang === 'hi' ? 'hi' : 'en', mobile: matchMedia('(max-width: 759px)').matches }).catch(function () {});
+  }
+  function tr(k) { return (document.documentElement.lang === 'hi' ? hi : en)[k]; }
+  function say(k, cls) { msg.textContent = tr(k); msg.className = 'msg full ' + (cls || ''); }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim();
+    var phone = f.phone.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    var nameOk = name.length >= 2, emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), phoneOk = !phone || /^[6-9]\d{9}$/.test(phone);
+    f.name.setAttribute('aria-invalid', String(!nameOk)); f.email.setAttribute('aria-invalid', String(!emailOk)); f.phone.setAttribute('aria-invalid', String(!phoneOk));
+    if (!nameOk) { say('e_name', 'err'); f.name.focus(); return; }
+    if (!emailOk) { say('e_email', 'err'); f.email.focus(); return; }
+    if (!phoneOk) { say('e_phone', 'err'); f.phone.focus(); return; }
+    if (f.website.value) { say('ok', 'ok'); form.reset(); return; }
+    var optIn = f.email_opt_in.checked, u = utm();
+    var body = { name: name, email: email, phone: phone || null, shop_name: f.shop_name.value.trim() || null,
+      shop_type: f.shop_type.value || null, city: f.city.value.trim() || null, question: f.question.value.trim() || null,
+      lang: document.documentElement.lang === 'hi' ? 'hi' : 'en', email_opt_in: optIn, opt_in_text: optIn ? tr('d_opt') : null,
+      utm_source: u.utm_source || null, utm_campaign: u.utm_campaign || null };
+    sendBtn.disabled = true; say('sending');
+    post('demo_requests', body)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); say('ok', 'ok'); form.reset(); track('demo_submit'); })
+      .catch(function () { say('e_fail', 'err'); })
+      .then(function () { sendBtn.disabled = false; });
+  });
+
+  // Visit and sign-up counts. No cookie, IP or account id is stored.
+  document.querySelectorAll('a[href="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); try { localStorage.setItem('pl.lang', l); } catch (e) {} apply(l); });
+  });
+})();
+</script>
+</body>
+</html>

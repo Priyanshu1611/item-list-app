@@ -2,9 +2,25 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "dist-xi-ochre-74.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "dist-xi-ochre-74.vercel.app"
+        }
+      ],
       "destination": "https://mydukanbook.vercel.app/:path*",
       "permanent": false
+    }
+  ],
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/app.html"
     }
   ]
 }

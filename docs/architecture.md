@@ -43,3 +43,11 @@ src/
 - `npm run check`: type check, module boundaries, unit tests.
 - `supabase/tests/run_local.sh new` then `psql -f supabase/tests/02_checks.sql`: database rules on a throwaway local Postgres.
 - `POSTGREST=/path/to/postgrest npm run test:e2e`: full browser run on phone, tablet and laptop sizes against local data.
+
+## Website layout
+
+- `/` is the public home page (`web/landing/index.html`), plain HTML with no framework, so it loads fast on mobile data. `/privacy` and `/terms` sit beside it.
+- `/app` is the Expo web app. `npm run build:web` runs `expo export` and then `scripts/build-web.mjs`, which moves the app shell to `app.html` and copies the home page in. `vercel.json` (Vercel) and `dist/_redirects` (Cloudflare Pages) send `/app/*` to it.
+- The home page sends signed-in visitors, and visitors coming back from Google sign-in, straight to `/app`.
+- Demo requests and visit counts go to `demo_requests` and `site_events` (migration 012). Anyone can insert, and nobody can read them through the API. To read them, run `select * from private.growth_daily` in the Supabase SQL editor.
+- To rebuild the home page screenshots from sample data, run `tests/e2e/landing-shots.sh` and then `tests/e2e/render-receipt.mjs`.

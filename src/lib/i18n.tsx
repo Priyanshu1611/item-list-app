@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { getPref, setPref } from './prefs';
 
 const en = {
-  app_name: 'PriceList',
+  app_name: 'MyDukanBook',
   back: 'Back', close: 'Close', cancel: 'Cancel', save: 'Save', saving: 'Saving…', retry: 'Try again',
   loading: 'Loading…', delete: 'Delete', edit: 'Edit', add: 'Add', search: 'Search', optional: 'optional',
   saved: 'Saved', see_all: 'See all', change: 'Change', copy: 'Copy', copied: 'Copied',
@@ -54,7 +54,7 @@ const en = {
   thank_you: 'Thank you, visit again',
 
   month: 'Month', taxable_value: 'Taxable value', total_tax: 'Total tax', no_sales_month: 'No bills in this month.',
-  gst_report_note: 'Totals from bills made in PriceList, excluding cancelled bills. Check with your accountant before filing.',
+  gst_report_note: 'Totals from bills made in MyDukanBook, excluding cancelled bills. Check with your accountant before filing.',
   non_gst_sales: 'Non-GST sales', download_csv: 'Download CSV',
 
   khata_title: 'Khata', you_get: 'You\'ll get', you_give: 'You\'ll give', settled: 'Settled',
@@ -94,14 +94,14 @@ const en = {
   share_code: 'Share code', new_code: 'Make new code', new_code_body: 'The old code will stop working. People already in your shop stay.',
   owner: 'Owner', staff: 'Staff', remove_member: 'Remove {email}?', remove_member_body: 'They will lose access to this shop right away.',
   language: 'Language', english: 'English', hindi: 'हिन्दी', account: 'Account', signed_in_as: 'Signed in as {email}',
-  join_invite: 'Join {shop} on PriceList.\n\n1. Open {url}\n2. Sign in with Google\n3. Tap "Join a shop as staff"\n4. Enter code {code}',
+  join_invite: 'Join {shop} on MyDukanBook.\n\n1. Open {url}\n2. Sign in with Google\n3. Tap "Join a shop as staff"\n4. Enter code {code}',
   reports: 'Reports', only_owner: 'Only the shop owner can change these.',
 };
 
 export type Key = keyof typeof en;
 
 const hi: Record<Key, string> = {
-  app_name: 'PriceList',
+  app_name: 'MyDukanBook',
   back: 'वापस', close: 'बंद करें', cancel: 'रद्द करें', save: 'सेव करें', saving: 'सेव हो रहा है…', retry: 'फिर से कोशिश करें',
   loading: 'लोड हो रहा है…', delete: 'हटाएँ', edit: 'बदलें', add: 'जोड़ें', search: 'खोजें', optional: 'ज़रूरी नहीं',
   saved: 'सेव हो गया', see_all: 'सब देखें', change: 'बदलें', copy: 'कॉपी करें', copied: 'कॉपी हो गया',
@@ -153,7 +153,7 @@ const hi: Record<Key, string> = {
   thank_you: 'धन्यवाद, फिर पधारें',
 
   month: 'महीना', taxable_value: 'कर योग्य मूल्य', total_tax: 'कुल टैक्स', no_sales_month: 'इस महीने कोई बिल नहीं।',
-  gst_report_note: 'PriceList में बने बिलों का जोड़, रद्द बिल छोड़कर। रिटर्न भरने से पहले अपने CA से मिलान करें।',
+  gst_report_note: 'MyDukanBook में बने बिलों का जोड़, रद्द बिल छोड़कर। रिटर्न भरने से पहले अपने CA से मिलान करें।',
   non_gst_sales: 'बिना GST की बिक्री', download_csv: 'CSV डाउनलोड करें',
 
   khata_title: 'खाता', you_get: 'आपको मिलेंगे', you_give: 'आपको देने हैं', settled: 'हिसाब बराबर',
@@ -193,7 +193,7 @@ const hi: Record<Key, string> = {
   share_code: 'कोड भेजें', new_code: 'नया कोड बनाएँ', new_code_body: 'पुराना कोड काम करना बंद कर देगा। जो पहले से जुड़े हैं वे बने रहेंगे।',
   owner: 'मालिक', staff: 'स्टाफ़', remove_member: '{email} को हटाएँ?', remove_member_body: 'उनकी इस दुकान तक पहुँच तुरंत बंद हो जाएगी।',
   language: 'भाषा', english: 'English', hindi: 'हिन्दी', account: 'खाता (लॉगिन)', signed_in_as: '{email} से साइन इन',
-  join_invite: 'PriceList पर {shop} से जुड़ें।\n\n1. {url} खोलें\n2. Google से साइन इन करें\n3. "स्टाफ़ के रूप में दुकान से जुड़ें" दबाएँ\n4. कोड {code} डालें',
+  join_invite: 'MyDukanBook पर {shop} से जुड़ें।\n\n1. {url} खोलें\n2. Google से साइन इन करें\n3. "स्टाफ़ के रूप में दुकान से जुड़ें" दबाएँ\n4. कोड {code} डालें',
   reports: 'रिपोर्ट', only_owner: 'इन्हें सिर्फ़ दुकान मालिक बदल सकता है।',
 };
 

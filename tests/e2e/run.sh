@@ -18,7 +18,8 @@ psql -h /tmp -p 54329 -U postgres -d t -q -v ON_ERROR_STOP=1 -f tests/e2e/demo_s
 psql -h /tmp -p 54329 -U postgres -d t -qc "alter role authenticator with login password 'auth'"
 "$POSTGREST" "$WORK/pgrst.conf" > "$WORK/pgrst.log" 2>&1 & PG_PID=$!
 ANON=$(node --input-type=module -e "import { jwt } from './tests/e2e/server.mjs'; console.log(jwt({ role: 'anon' })); process.exit(0)")
-EXPO_PUBLIC_SUPABASE_URL=http://localhost:8787 EXPO_PUBLIC_SUPABASE_ANON_KEY=$ANON npx expo export --platform web --output-dir "$WORK/dist" >/dev/null
+EXPO_PUBLIC_SUPABASE_URL=http://localhost:8787 EXPO_PUBLIC_SUPABASE_ANON_KEY=$ANON npx expo export --clear --platform web --output-dir "$WORK/dist" >/dev/null
+node scripts/build-web.mjs "$WORK/dist" >/dev/null
 node tests/e2e/server.mjs "$WORK/dist" 8787 > "$WORK/server.log" 2>&1 & WEB_PID=$!
 trap 'kill $PG_PID $WEB_PID 2>/dev/null' EXIT
 sleep 2

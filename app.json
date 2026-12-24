@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PriceList",
+    "name": "MyDukanBook",
     "slug": "price-list-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pricelist.app"
+      "bundleIdentifier": "com.mydukanbook.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -24,7 +24,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.pricelist.app",
+      "package": "com.mydukanbook.app",
       "permissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -37,8 +37,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "PriceList",
-      "shortName": "PriceList",
+      "name": "MyDukanBook",
+      "shortName": "MyDukanBook",
       "description": "GST and non-GST bills, khata and price list for your shop",
       "themeColor": "#16202B",
       "backgroundColor": "#F4F5F2",
@@ -50,8 +50,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow PriceList to save item images to your photo library.",
-          "savePhotosPermission": "Allow PriceList to save item images.",
+          "photosPermission": "Allow MyDukanBook to save item images to your photo library.",
+          "savePhotosPermission": "Allow MyDukanBook to save item images.",
           "isAccessMediaLocationEnabled": true
         }
       ],

@@ -48,7 +48,7 @@ export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstRepor
   };
 
   const code = prettyCode(shop.join_code);
-  const url = typeof window !== 'undefined' && window.location ? window.location.origin : 'PriceList';
+  const url = typeof window !== 'undefined' && window.location ? `${window.location.origin}/app` : 'MyDukanBook';
   const regen = async () => {
     const a = await confirm({ title: t('new_code'), body: t('new_code_body'), confirm: t('new_code'), cancel: t('cancel') });
     if (!a.ok) return;

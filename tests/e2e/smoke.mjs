@@ -15,7 +15,7 @@ const session = (who) => { const [id, email] = USERS[who]; const at = jwt({ sub:
 
 const browser = await chromium.launch();
 const problems = [];
-async function open(who, viewport, path = '/') {
+async function open(who, viewport, path = '/app') {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   await ctx.addInitScript(([s]) => { if (!localStorage.getItem('sb-localhost-auth-token')) localStorage.setItem('sb-localhost-auth-token', s); }, [session(who)]);
   const page = await ctx.newPage();

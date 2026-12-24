@@ -15,7 +15,7 @@ do $$ begin execute format($f$alter database %I set search_path = "$user", publi
 set search_path = "$user", public, extensions;
 
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now());  -- created_at as in Supabase
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(current_setting('request.jwt.claim.sub', true),
     (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')), '')::uuid $$;
