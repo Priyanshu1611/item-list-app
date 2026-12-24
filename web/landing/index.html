@@ -85,6 +85,8 @@ p { margin: 0; }
 #dl-steps ol { margin: 0 0 20px; padding-left: 24px; font-size: 18px; }
 #dl-steps li { margin: 8px 0; }
 #dl-steps li b { white-space: nowrap; }
+#dl-steps .ios-note, #dl-steps .ios-alt { font-size: 15px; color: var(--muted); margin: -8px 0 16px; }
+#dl-steps .ios-note[hidden], #dl-steps .ios-alt[hidden] { display: none; }
 #dl-steps .ico { display: inline-block; vertical-align: -5px; width: 24px; height: 24px; }
 #dl-steps .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .dl-arrow { position: fixed; z-index: 2; width: 64px; height: 64px; color: var(--mint); animation: nudge 1s ease-in-out infinite alternate; pointer-events: none; }
@@ -418,11 +420,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
 
 <dialog id="dl-steps" aria-labelledby="dl-h">
   <h2 id="dl-h" data-t="st_h">Add MyDukanBook to your phone</h2>
-  <ol class="ios" hidden><li data-t="st_ios1" data-html>Tap the <b>Share</b> button at the bottom</li><li data-t="st_ios2" data-html>Choose <b>Add to Home Screen</b></li><li data-t="st_ios3" data-html>Tap <b>Add</b> at the top</li></ol>
+  <ol class="ios" hidden><li data-t="st_ios1" data-html>Tap <b>Allow</b> when your iPhone asks to download</li><li data-t="st_ios2" data-html>Within 8 minutes, open <b>Settings</b> and tap <b>Profile Downloaded</b> at the top (or General, then VPN &amp; Device Management)</li><li data-t="st_ios3" data-html>Tap <b>Install</b>, enter your passcode, then <b>Install</b> again. The MyDukanBook icon appears on your home screen.</li></ol>
+  <p class="ios-note" hidden data-t="st_ios_note">Your iPhone will say "Not Verified". That is normal for a free app outside the App Store: it only adds the MyDukanBook icon, and you can remove it anytime.</p>
+  <ol class="iosx" hidden><li data-t="st_iosx1" data-html>Open this page in <b>Safari</b>: tap the <b>⋯</b> or <b>Share</b> button and choose <b>Open in Safari</b></li><li data-t="st_iosx2" data-html>Tap <b>Download app</b> again there</li></ol>
+  <p class="ios-alt" hidden data-t="st_ios_alt" data-html>Other way: in Safari tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
   <ol class="and" hidden><li data-t="st_and1" data-html>Tap the <b>⋮</b> menu at the top right</li><li data-t="st_and2" data-html>Choose <b>Install app</b> or <b>Add to Home screen</b></li><li data-t="st_and3" data-html>Tap <b>Install</b></li></ol>
   <ol class="pc" hidden><li data-t="st_pc1" data-html>In Chrome or Edge, click the <b>install</b> icon at the right of the address bar</li><li data-t="st_pc2" data-html>Or open the menu and choose <b>Install MyDukanBook</b></li></ol>
   <div class="row"><button type="button" class="btn primary" data-close data-t="st_ok">OK</button><a class="btn ghost" href="/app" data-t="st_open">Open on the web now</a></div>
-  <svg class="dl-arrow" hidden viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v12l4.5-4.5 1.4 1.4L12 19.8l-6.9-6.9 1.4-1.4L11 16z"/></svg>
+  <svg class="dl-arrow up" style="display:none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v12l4.5-4.5 1.4 1.4L12 19.8l-6.9-6.9 1.4-1.4L11 16z"/></svg>
 </dialog>
 
 <script>
@@ -457,7 +462,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
     d_opt: 'हाँ, MyDukanBook से टिप्स, अपडेट और ऑफ़र ईमेल पर भेजें। मैं कभी भी अनसब्सक्राइब कर सकता हूँ।', d_send: 'डेमो माँगें',
     e_name: 'अपना नाम लिखें।', e_phone: '10 अंकों का मोबाइल नंबर लिखें।', e_email: 'सही ईमेल लिखें।', e_fail: 'भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।', ok: 'धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।', sending: 'भेज रहे हैं…',
-    privacy: 'प्राइवेसी', terms: 'शर्तें', dl: 'ऐप डाउनलोड करें', dl_s: 'ऐप', dl_sub: 'मुफ़्त। होम स्क्रीन से ऐप की तरह खुलेगा।', dl_open: 'ऐप खोलें', st_h: 'MyDukanBook को फ़ोन में जोड़ें', st_ios1: 'नीचे <b>शेयर</b> बटन दबाएँ', st_ios2: '<b>Add to Home Screen</b> चुनें', st_ios3: 'ऊपर <b>Add</b> दबाएँ', st_and1: 'ऊपर दाईं ओर <b>⋮</b> मेन्यू दबाएँ', st_and2: '<b>Install app</b> या <b>Add to Home screen</b> चुनें', st_and3: '<b>Install</b> दबाएँ', st_pc1: 'Chrome या Edge में पता बार के दाईं ओर <b>इंस्टॉल</b> आइकन दबाएँ', st_pc2: 'या मेन्यू में <b>Install MyDukanBook</b> चुनें', st_ok: 'ठीक है', st_open: 'अभी वेब पर खोलें',
+    privacy: 'प्राइवेसी', terms: 'शर्तें', dl: 'ऐप डाउनलोड करें', dl_s: 'ऐप', dl_sub: 'मुफ़्त। होम स्क्रीन से ऐप की तरह खुलेगा।', dl_open: 'ऐप खोलें', st_h: 'MyDukanBook को फ़ोन में जोड़ें', st_ios1: 'iPhone डाउनलोड के लिए पूछे तो <b>Allow</b> दबाएँ', st_ios2: '8 मिनट के अंदर <b>Settings</b> खोलें और सबसे ऊपर <b>Profile Downloaded</b> दबाएँ (या General, फिर VPN &amp; Device Management)', st_ios3: '<b>Install</b> दबाएँ, पासकोड डालें, फिर से <b>Install</b> दबाएँ। होम स्क्रीन पर MyDukanBook का आइकन आ जाएगा।', st_ios_note: 'iPhone "Not Verified" लिखेगा। App Store के बाहर के मुफ़्त ऐप के लिए यह सामान्य है: यह सिर्फ़ MyDukanBook का आइकन जोड़ता है, और आप इसे कभी भी हटा सकते हैं।', st_iosx1: 'यह पेज <b>Safari</b> में खोलें: <b>⋯</b> या <b>शेयर</b> बटन दबाकर <b>Open in Safari</b> चुनें', st_iosx2: 'वहाँ फिर से <b>ऐप डाउनलोड करें</b> दबाएँ', st_ios_alt: 'दूसरा तरीका: Safari में <b>शेयर</b> दबाएँ, फिर <b>Add to Home Screen</b>।', st_and1: 'ऊपर दाईं ओर <b>⋮</b> मेन्यू दबाएँ', st_and2: '<b>Install app</b> या <b>Add to Home screen</b> चुनें', st_and3: '<b>Install</b> दबाएँ', st_pc1: 'Chrome या Edge में पता बार के दाईं ओर <b>इंस्टॉल</b> आइकन दबाएँ', st_pc2: 'या मेन्यू में <b>Install MyDukanBook</b> चुनें', st_ok: 'ठीक है', st_open: 'अभी वेब पर खोलें',
     c_h: 'आज के बिल MyDukanBook पर बनाइए', c_p: 'लॉन्च के दौरान मुफ़्त, बिल की कोई सीमा नहीं। अगले ग्राहक से शुरू कीजिए।'
   };
   var nodes = document.querySelectorAll('[data-t]'), en = {
@@ -537,11 +542,16 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   var isAndroid = /android/i.test(ua), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   function setInstalled() { dlBtns.forEach(function (b) { var l = b.querySelector('[data-t="dl"]'); if (l) { l.dataset.t = 'dl_open'; l.textContent = tr('dl_open'); } b.dataset.open = '1'; }); }
   dlBtns.forEach(function (b) { b.hidden = !!standalone; });
+  // iPhone: Safari can download a small Apple configuration profile (/MyDukanBook.mobileconfig) that adds
+  // the MyDukanBook icon, full screen. Other iPhone browsers can't open profiles, so they get "Open in Safari".
+  var iosSafari = isIOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
   function steps() {
-    var kind = isIOS ? 'ios' : isAndroid ? 'and' : 'pc';
+    var kind = isIOS ? (iosSafari ? 'ios' : 'iosx') : isAndroid ? 'and' : 'pc';
     dlg.querySelectorAll('ol').forEach(function (o) { o.hidden = !o.classList.contains(kind); });
-    arrow.hidden = kind === 'pc'; arrow.classList.toggle('down', kind === 'ios' && !/CriOS|FxiOS/.test(ua)); arrow.classList.toggle('up', kind === 'and' || /CriOS|FxiOS/.test(ua));
+    dlg.querySelector('.ios-note').hidden = dlg.querySelector('.ios-alt').hidden = kind !== 'ios';
+    arrow.style.display = kind === 'and' || kind === 'iosx' ? '' : 'none'; arrow.classList.remove('down'); arrow.classList.add('up');
     dlg.showModal();
+    if (kind === 'ios') { track('install'); location.href = '/MyDukanBook.mobileconfig'; }
   }
   function prompt(p) { window.__mdbInstall = null; p.prompt(); p.userChoice.then(function (c) { if (c.outcome === 'accepted') { track('install'); setInstalled(); } }); }
   dlBtns.forEach(function (b) { b.addEventListener('click', function () {

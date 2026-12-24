@@ -23,12 +23,24 @@ for (const [name, vp] of [['phone', { width: 360, height: 760 }], ['laptop', { w
   expect(errs.length === 0, `${name}: no page errors ${errs.join(' ')}`);
   await ctx.close();
 }
-for (const [name, ua, list, arrow] of [['iphone', IPHONE, 'ios', 'down'], ['android', ANDROID, 'and', 'up']]) {
+const IPHONE_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
+// iPhone Safari: the button downloads the install profile, served with Apple's profile type.
+{
+  const { ctx, p } = await page({ width: 390, height: 844 }, IPHONE);
+  const got = p.waitForResponse((r) => r.url().endsWith('/MyDukanBook.mobileconfig'), { timeout: 5000 }).catch(() => null);
+  await p.locator('.dl-hero').click();
+  const res = await got;
+  expect(res && res.status() === 200, 'iphone safari: Download app fetches the install profile');
+  const body = await (await fetch(BASE + '/MyDukanBook.mobileconfig')).text();
+  expect(body.includes('com.apple.webClip.managed') && body.includes('https://mydukanbook.pages.dev/app'), 'iphone safari: profile adds a web clip for the app');
+  await ctx.close();
+}
+for (const [name, ua, list, arrow] of [['iphone', IPHONE, 'ios', null], ['iphone-chrome', IPHONE_CHROME, 'iosx', 'up'], ['android', ANDROID, 'and', 'up']]) {
   for (const lang of ['en', 'hi']) {
     const { ctx, p } = await page({ width: 390, height: 844 }, ua, lang);
     await p.locator('.dl-top').click();
     await p.locator('#dl-steps[open]').waitFor({ timeout: 3000 });
-    expect(await p.locator(`#dl-steps ol.${list}`).isVisible() && await p.locator(`.dl-arrow.${arrow}`).isVisible(), `${name} ${lang}: no install offer, so the steps show with an arrow pointing ${arrow}`);
+    expect(await p.locator(`#dl-steps ol.${list}`).isVisible() && (arrow ? await p.locator(`.dl-arrow.${arrow}`).isVisible() : !(await p.locator('.dl-arrow').isVisible())), `${name} ${lang}: the right steps show`);
     expect(!(await p.locator(`#dl-steps ol.${list} li`).first().innerText()).includes('<b>'), `${name} ${lang}: step text renders bold, not tags`);
     await p.screenshot({ path: `${OUT}/home-${name}-${lang}-steps.png` });
     await p.locator('#dl-steps [data-close]').click();

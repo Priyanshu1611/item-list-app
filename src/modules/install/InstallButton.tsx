@@ -10,10 +10,15 @@ const web = Platform.OS === 'web';
 const ua = web ? navigator.userAgent : '';
 const isIOS = web && (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isAndroid = /android/i.test(ua);
+// Only Safari can open the iPhone install profile; other iPhone browsers are sent to Safari first.
+const iosSafari = isIOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
+/** Apple configuration profile with a Web Clip: adds the MyDukanBook icon, full screen (web/landing). */
+const PROFILE = '/MyDukanBook.mobileconfig';
 const standalone = () => web && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
-const STEPS: Record<'ios' | 'and' | 'pc', Key[]> = {
+const STEPS: Record<'ios' | 'iosx' | 'and' | 'pc', Key[]> = {
   ios: ['dl_ios1', 'dl_ios2', 'dl_ios3'],
+  iosx: ['dl_iosx1', 'dl_iosx2'],
   and: ['dl_and1', 'dl_and2', 'dl_and3'],
   pc: ['dl_pc1', 'dl_pc2'],
 };
@@ -44,14 +49,14 @@ export function InstallButton({ compact }: { compact?: boolean }) {
   const press = () => {
     const w = window as Win;
     if (w.__mdbInstall) return fire(w.__mdbInstall);
-    if (isIOS) return setSteps(true);
+    if (isIOS) { setSteps(true); if (iosSafari) window.location.href = PROFILE; return; }
     // Chrome sometimes offers a moment after load: wait briefly, then show the steps.
     let late = false;
     const timer = setTimeout(() => { late = true; setSteps(true); }, 1200);
     const on = () => { window.removeEventListener('mdb-installable', on); if (!late && w.__mdbInstall) { clearTimeout(timer); fire(w.__mdbInstall); } };
     window.addEventListener('mdb-installable', on);
   };
-  const kind = isIOS ? 'ios' : isAndroid ? 'and' : 'pc';
+  const kind = isIOS ? (iosSafari ? 'ios' : 'iosx') : isAndroid ? 'and' : 'pc';
   return (
     <>
       <Button title={compact ? t('dl_short') : t('dl_app')} icon="download" size="sm" variant="brand" onPress={press}
@@ -66,6 +71,7 @@ export function InstallButton({ compact }: { compact?: boolean }) {
               <Txt style={{ flex: 1 }}>{t(k)}</Txt>
             </View>
           ))}
+          {kind === 'ios' ? <Txt v="small" c={C.muted}>{t('dl_ios_note')}</Txt> : null}
           <Button title={t('dl_ok')} onPress={() => setSteps(false)} full />
         </View>
       </Sheet>
