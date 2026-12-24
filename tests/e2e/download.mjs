@@ -24,18 +24,7 @@ for (const [name, vp] of [['phone', { width: 360, height: 760 }], ['laptop', { w
   await ctx.close();
 }
 const IPHONE_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
-// iPhone Safari: the button downloads the install profile, served with Apple's profile type.
-{
-  const { ctx, p } = await page({ width: 390, height: 844 }, IPHONE);
-  const got = p.waitForResponse((r) => r.url().endsWith('/MyDukanBook.mobileconfig'), { timeout: 5000 }).catch(() => null);
-  await p.locator('.dl-hero').click();
-  const res = await got;
-  expect(res && res.status() === 200, 'iphone safari: Download app fetches the install profile');
-  const body = await (await fetch(BASE + '/MyDukanBook.mobileconfig')).text();
-  expect(body.includes('com.apple.webClip.managed') && body.includes('https://mydukanbook.pages.dev/app'), 'iphone safari: profile adds a web clip for the app');
-  await ctx.close();
-}
-for (const [name, ua, list, arrow] of [['iphone', IPHONE, 'ios', null], ['iphone-chrome', IPHONE_CHROME, 'iosx', 'up'], ['android', ANDROID, 'and', 'up']]) {
+for (const [name, ua, list, arrow] of [['iphone', IPHONE, 'ios', 'down'], ['iphone-chrome', IPHONE_CHROME, 'iosx', 'up'], ['android', ANDROID, 'and', 'up']]) {
   for (const lang of ['en', 'hi']) {
     const { ctx, p } = await page({ width: 390, height: 844 }, ua, lang);
     await p.locator('.dl-top').click();

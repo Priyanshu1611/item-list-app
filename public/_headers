@@ -2,8 +2,3 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-
-/MyDukanBook.mobileconfig
-  Content-Type: application/x-apple-aspen-config
-  Content-Disposition: attachment; filename="MyDukanBook.mobileconfig"
-  Cache-Control: no-cache

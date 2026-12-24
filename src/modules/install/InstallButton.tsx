@@ -10,14 +10,12 @@ const web = Platform.OS === 'web';
 const ua = web ? navigator.userAgent : '';
 const isIOS = web && (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isAndroid = /android/i.test(ua);
-// Only Safari can open the iPhone install profile; other iPhone browsers are sent to Safari first.
+// Add to Home Screen exists only in Safari; other iPhone browsers are sent to Safari first.
 const iosSafari = isIOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
-/** Apple configuration profile with a Web Clip: adds the MyDukanBook icon, full screen (web/landing). */
-const PROFILE = '/MyDukanBook.mobileconfig';
 const standalone = () => web && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 const STEPS: Record<'ios' | 'iosx' | 'and' | 'pc', Key[]> = {
-  ios: ['dl_ios1', 'dl_ios2', 'dl_ios3'],
+  ios: ['dl_ios1', 'dl_ios2'],
   iosx: ['dl_iosx1', 'dl_iosx2'],
   and: ['dl_and1', 'dl_and2', 'dl_and3'],
   pc: ['dl_pc1', 'dl_pc2'],
@@ -49,7 +47,7 @@ export function InstallButton({ compact }: { compact?: boolean }) {
   const press = () => {
     const w = window as Win;
     if (w.__mdbInstall) return fire(w.__mdbInstall);
-    if (isIOS) { setSteps(true); if (iosSafari) window.location.href = PROFILE; return; }
+    if (isIOS) return setSteps(true);
     // Chrome sometimes offers a moment after load: wait briefly, then show the steps.
     let late = false;
     const timer = setTimeout(() => { late = true; setSteps(true); }, 1200);
@@ -71,7 +69,6 @@ export function InstallButton({ compact }: { compact?: boolean }) {
               <Txt style={{ flex: 1 }}>{t(k)}</Txt>
             </View>
           ))}
-          {kind === 'ios' ? <Txt v="small" c={C.muted}>{t('dl_ios_note')}</Txt> : null}
           <Button title={t('dl_ok')} onPress={() => setSteps(false)} full />
         </View>
       </Sheet>

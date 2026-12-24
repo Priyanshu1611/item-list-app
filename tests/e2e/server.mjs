@@ -15,7 +15,7 @@ const claimsOf = (auth) => { try { return JSON.parse(Buffer.from(auth.split(' ')
 
 const DIST = process.argv[2] ?? 'dist';
 const PORT = Number(process.argv[3] ?? 8787);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mobileconfig': 'application/x-apple-aspen-config' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
 import { fileURLToPath } from 'node:url';
 if (process.argv[1] === fileURLToPath(import.meta.url)) http.createServer((req, res) => {
