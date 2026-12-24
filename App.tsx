@@ -27,7 +27,9 @@ function Splash() {
 }
 
 export default function App() {
-  const [fontsReady] = useFonts({ Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold, Mukta_700Bold, ...MaterialCommunityIcons.font });
+  const [fontsLoaded, fontsError] = useFonts({ Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold, Mukta_700Bold, ...MaterialCommunityIcons.font });
+  // If a font can't load, open the app with the system font instead of waiting forever.
+  const fontsReady = fontsLoaded || !!fontsError;
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

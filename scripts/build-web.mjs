@@ -1,6 +1,6 @@
 // Builds the website: the public home page at /, privacy and terms pages, and the
 // app at /app. Run after `expo export --platform web --output-dir dist`.
-import { cpSync, renameSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, renameSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = process.argv[2] ?? 'dist';
@@ -10,6 +10,18 @@ if (existsSync(join(DIST, 'app.html'))) throw new Error(`${DIST} was already bui
 // The Expo app shell moves to app.html; /app and anything under it are rewritten to it.
 renameSync(join(DIST, 'index.html'), join(DIST, 'app.html'));
 cpSync('web/landing', DIST, { recursive: true });
+
+// Cloudflare Pages never uploads folders called node_modules, and Expo puts the app's fonts in
+// assets/node_modules. Without them the app stays on its loading screen, so rename the folder.
+renameSync(join(DIST, 'assets/node_modules'), join(DIST, 'assets/vendor'));
+const jsDir = join(DIST, '_expo/static/js/web');
+let renamed = 0;
+for (const f of readdirSync(jsDir).filter((f) => f.endsWith('.js'))) {
+  const js = readFileSync(join(jsDir, f), 'utf8');
+  renamed += js.split('/assets/node_modules/').length - 1;
+  writeFileSync(join(jsDir, f), js.replaceAll('/assets/node_modules/', '/assets/vendor/'));
+}
+if (!renamed) throw new Error('No font paths found in the app bundle: check how Expo names its assets');
 
 // Mukta, for the home page (the app bundles its own copy).
 mkdirSync(join(DIST, 'fonts'), { recursive: true });
