@@ -246,10 +246,16 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   expect((await text(page, 'est-status')) === 'Open', 'new estimate is open');
   expect(sql(`select count(*) from invoices`) === bills0 && sql(`select count(*) from ledger_entries`) === led0, 'estimate made no bill and no khata entry');
   await shot(page, 'phone-12-estimate');
-  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  // WhatsApp shares the estimate as a PDF; the "Send as text" button sends the quote text.
+  await page.evaluate(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared = d.files.map((f) => [f.name, f.type]); }; });
   await page.getByTestId('est-whatsapp').click();
+  await page.waitForFunction(() => window.__shared !== null, { timeout: 15000 });
+  const eshared = await page.evaluate(() => window.__shared);
+  expect(eshared?.[0]?.[1] === 'application/pdf' && eshared[0][0].endsWith('.pdf'), `estimate WhatsApp shares a PDF (${JSON.stringify(eshared)})`);
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.getByTestId('est-send-text').click();
   const et = await wa(page);
-  expect(et.includes(`Estimate ${eno}`) && et.includes('not a tax invoice') && !et.includes('/pay/'), 'estimate WhatsApp text says estimate, not a tax invoice, no pay link');
+  expect(et.includes(`Estimate ${eno}`) && et.includes('not a tax invoice') && !et.includes('/pay/'), 'estimate text says estimate, not a tax invoice, no pay link');
   const estTotal = await text(page, 'est-total');
   await page.getByTestId('est-make-bill').click();
   await page.getByTestId('from-estimate').waitFor();
@@ -262,9 +268,14 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   const bno = await text(page, 'bill-number');
   expect(sql(`select status || ' ' || invoice_number from estimates where number = '${eno}'`) === `billed ${bno}`, `estimate marked billed as ${bno}`);
   expect(sql(`select count(*) from invoices i join estimates e on i.client_ref = e.id where e.number = '${eno}'`) === '1', 'one bill from the estimate');
-  // UPI pay link in the bill message (balance due)
-  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  // WhatsApp shares the bill as a PDF; "Send as text" carries the UPI pay link (balance due).
+  await page.evaluate(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared = d.files.map((f) => [f.name, f.type]); }; });
   await page.getByTestId('bill-whatsapp').click();
+  await page.waitForFunction(() => window.__shared !== null, { timeout: 15000 });
+  const bshared = await page.evaluate(() => window.__shared);
+  expect(bshared?.[0]?.[1] === 'application/pdf' && bshared[0][0].endsWith('.pdf'), `bill WhatsApp shares a PDF (${JSON.stringify(bshared)})`);
+  await page.evaluate(() => { window.open = (u) => { window.__wa = u; return null; }; });
+  await page.getByTestId('bill-send-text').click();
   const bt = await wa(page);
   const link = (bt.match(/https:\/\/mydukanbook\.pages\.dev\/pay\/\?\S+/) ?? [''])[0];
   expect(link.includes('pa=sharmatraders%40upi') && link.includes('am=' + estTotal.replace(/[₹,]/g, '') + '.00') && link.includes('tn=' + encodeURIComponent(bno)), `bill message has the UPI pay link ${link}`);
@@ -320,22 +331,9 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   expect(href.startsWith('upi://pay?pa=sharmatraders%40upi') && href.includes('&cu=INR') && href.includes('am='), `pay page button opens ${href}`);
   expect(await pp.locator('#qr svg').count() === 1, 'pay page shows a QR code');
 
-  // Voice billing: a fresh owner on a phone speaks the bill (text box = the no-mic fallback path)
-  { const { ctx: vctx, page: vp } = await open('owner', PHONE);
-    await vp.getByTestId('home-new-bill').click();
-    await vp.getByTestId('bill-voice').click();
-    await vp.getByTestId('vb-text').fill('do bag aashirvaad atta 465, ek surf excel aur tin tata salt');
-    await vp.getByTestId('vb-lines').waitFor();
-    const vt = await vp.getByTestId('vb-lines').innerText();
-    expect(vt.includes('Aashirvaad Atta 10kg') && vt.includes('Surf Excel 1kg') && vt.includes('Tata Salt 1kg'), `voice billing matched the three items: ${vt.replace(/\n/g, ' | ')}`);
-    expect(vt.includes('2 bag') && vt.includes('465') && vt.includes('3 pcs'), `voice billing read qty 2, rate 465 and qty 3: ${vt.replace(/\n/g, ' | ')}`);
-    await vp.waitForTimeout(400); await vp.screenshot({ path: `${OUT}/phone-16-voice-bill.png`, fullPage: true });
-    await vp.getByTestId('vb-add').click();
-    await vp.getByTestId('review-bill').waitFor();
-    expect(await vp.getByText('Aashirvaad Atta 10kg').count() > 0, 'voice line is on the bill');
-    const vbar = Number((await text(vp, 'bill-total-bar')).replace(/[^0-9.]/g, ''));
-    expect(vbar > 1100 && vbar < 1200, `voice bill total ≈ 2×465 + 135(−5%) + 3×28, got ${vbar}`);
-    await vctx.close(); }
+  // Voice billing is paused (VOICE_BILL_LIVE=false, commit 9195927): the "Speak the bill"
+  // button is hidden, so there is no UI to drive here. The parser stays covered by
+  // tests/unit/voiceBill.test.ts. Restore this block when the flag goes back to true.
 
   await shot(pp, 'phone-15-pay-page');
   await pp.goto(BASE + '/pay/?pa=<script>&am=5');
@@ -354,6 +352,39 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   expect((await text(w.page, 'est-number')).endsWith('/0002'), 'laptop: second estimate numbered 0002');
   await shot(w.page, 'laptop-12-estimate');
   await w.ctx.close();
+}
+
+// 8. Purchases + supplier khata (migration 019): record a supplier bill; it posts to the
+//    supplier's khata (shop owes more). Then the new Reports screen renders.
+{
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  const { ctx, page } = await open('owner', PHONE);
+  await page.getByTestId('tab-khata').click();
+  await page.getByText('Suppliers', { exact: true }).click();
+  await page.getByTestId('party-Gupta Wholesale').click();
+  await page.getByTestId('party-balance').waitFor();
+  expect((await text(page, 'party-balance')) === '₹8,500', `supplier khata starts at ₹8,500 owed (${await text(page, 'party-balance')})`);
+  await shot(page, 'phone-17-supplier-khata');
+  await page.getByTestId('party-new-purchase').click();
+  await page.getByTestId('pur-amount').waitFor();
+  await page.getByTestId('pur-amount').fill('1000');
+  await page.getByTestId('pur-part').click();
+  await page.getByTestId('pur-paid-amount').fill('400');
+  await shot(page, 'phone-18-new-purchase');
+  await page.getByTestId('pur-save').click();
+  await page.getByTestId('party-balance').waitFor();
+  expect(sql(`select count(*) from purchases`) === '1', 'one purchase row created');
+  expect(sql(`select round(balance)::int::text from party_balances where name = 'Gupta Wholesale'`) === '-9100', 'supplier balance is -9100 after a ₹1000 purchase with ₹400 paid (8500 + 600 more owed)');
+  expect(sql(`select count(*) from ledger_entries where source_kind in ('purchase','purchase_payment')`) === '2', 'purchase posted a got + a gave entry to the khata');
+  await page.waitForTimeout(300);
+  expect((await text(page, 'party-balance')) === '₹9,100', `supplier khata now shows ₹9,100 owed (${await text(page, 'party-balance')})`);
+  await shot(page, 'phone-19-supplier-khata-after');
+  // Reports screen (new): monthly sales + purchases summary renders
+  await page.getByTestId('tab-shop').click();
+  await page.getByTestId('open-reports').click();
+  await page.getByTestId('rep-csv').waitFor();
+  await shot(page, 'phone-20-reports');
+  await ctx.close();
 }
 
 await browser.close();

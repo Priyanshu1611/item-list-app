@@ -8,7 +8,10 @@ import { rupees, plainAmount, todayIST, monthRange } from '../../lib/format';
 import { shareText } from '../../lib/share';
 import { listBills } from './api';
 import { listPurchases } from '../purchases/api';
-import { listBalances } from '../ledger/api';
+
+// Only the balance figure is needed here. The loader is injected by the app layer
+// (src/app), so billing never imports the ledger module directly (see scripts/check-boundaries.mjs).
+type BalanceRow = { balance: number };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const shift = (ym: string, d: number) => { const [y, m] = ym.split('-').map(Number); const k = y * 12 + (m - 1) + d; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`; };
@@ -19,7 +22,7 @@ const MODES = ['cash', 'upi', 'card', 'bank'] as const;
  * purchases, and the live to-collect / to-pay snapshot. Read-only; it only calls
  * the billing, purchases and ledger public APIs.
  */
-export function ReportsScreen({ shopId, onBack }: { shopId: string; onBack: () => void }) {
+export function ReportsScreen({ shopId, onBack, loadBalances }: { shopId: string; onBack: () => void; loadBalances: () => Promise<BalanceRow[]> }) {
   const t = useT();
   const { wide } = useLayout();
   const thisMonth = todayIST().slice(0, 7);
@@ -31,7 +34,7 @@ export function ReportsScreen({ shopId, onBack }: { shopId: string; onBack: () =
   const bills = useQuery(`rep:bills:${shopId}:${ym}`, () => listBills(shopId, { from, to, limit: 2000 }));
   // listPurchases can fail if the purchases table isn't live yet (migration 019); treat that as no purchases.
   const purch = useQuery(`rep:pur:${shopId}:${ym}`, () => listPurchases(shopId, { from, to, limit: 2000 }).catch(() => []));
-  const bal = useQuery(`rep:bal:${shopId}`, () => listBalances(shopId));
+  const bal = useQuery(`rep:bal:${shopId}`, loadBalances);
 
   const r = useMemo(() => {
     const issued = (bills.data ?? []).filter((b) => b.status === 'issued');

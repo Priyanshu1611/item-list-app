@@ -52,7 +52,7 @@ export function BillDetailScreen({ billId, isAdmin, onBack, onOpenParty }: { bil
         <Button title={t('print_a4')} icon="printer-outline" variant="secondary" style={{ flex: 1 }} loading={busy === 'a4'} onPress={() => run('a4', () => printBill(inv, lines, 'a4'))} testID="bill-print" />
         <Button title={t('print_receipt')} icon="receipt" variant="secondary" style={{ flex: 1 }} loading={busy === '80'} onPress={() => run('80', () => printBill(inv, lines, '80mm'))} />
       </View>
-      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(inv, lines), inv.buyer_phone)} />
+      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(inv, lines), inv.buyer_phone)} testID="bill-send-text" />
       {inv.party_id && onOpenParty ? <Button title={t('open_khata')} icon="book-open-variant" variant="ghost" full onPress={() => onOpenParty(inv.party_id!)} /> : null}
       {isAdmin && !cancelled ? <Button title={t('cancel_bill')} icon="close-circle-outline" variant="danger" full loading={busy === 'cancel'} onPress={doCancel} testID="bill-cancel" /> : null}
     </View>

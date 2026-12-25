@@ -46,7 +46,7 @@ export function EstimateDetailScreen({ estimateId, onBack, onMakeBill, onOpenBil
         <Button title={t('print_a4')} icon="printer-outline" variant="secondary" style={{ flex: 1 }} loading={busy === 'a4'} onPress={() => run('a4', () => printBill(doc, e.lines, 'a4'))} testID="est-print" />
         <Button title={t('print_receipt')} icon="receipt" variant="secondary" style={{ flex: 1 }} loading={busy === '80'} onPress={() => run('80', () => printBill(doc, e.lines, '80mm'))} />
       </View>
-      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(doc, e.lines), e.buyer_phone)} />
+      <Button title={t('send_text')} icon="message-text-outline" variant="ghost" full onPress={() => sendWhatsApp(invoiceText(doc, e.lines), e.buyer_phone)} testID="est-send-text" />
     </View>
   );
 

@@ -15,6 +15,7 @@ import { getEstimate } from '../modules/billing/estimates';
 import { GstSummaryScreen } from '../modules/billing/GstSummaryScreen';
 import { KhataScreen } from '../modules/ledger/KhataScreen';
 import { PartyKhataScreen } from '../modules/ledger/PartyKhataScreen';
+import { listBalances } from '../modules/ledger/api';
 import { NewPurchaseScreen } from '../modules/purchases/NewPurchaseScreen';
 import { ReportsScreen } from '../modules/billing/ReportsScreen';
 import { ItemsScreen } from '../modules/catalog/ItemsScreen';
@@ -62,7 +63,7 @@ function Screens({ route }: { route: Route }) {
     case 'gst':
       return <GstSummaryScreen shopId={s.shopId} onBack={nav.back} />;
     case 'reports':
-      return <ReportsScreen shopId={s.shopId} onBack={nav.back} />;
+      return <ReportsScreen shopId={s.shopId} onBack={nav.back} loadBalances={() => listBalances(s.shopId)} />;
     case 'khata':
       return <KhataScreen shopId={s.shopId} isAdmin={isAdmin} onOpen={openParty} />;
     case 'party':
