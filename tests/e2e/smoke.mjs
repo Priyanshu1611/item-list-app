@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createHmac } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const OUT = process.argv[2] ?? '/tmp/shots'; mkdirSync(OUT, { recursive: true });
@@ -173,6 +173,24 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await page.getByTestId('tab-items').click();
   await page.waitForTimeout(600);
   await shot(page, 'laptop-10-items');
+
+  // Phase 1: export items to CSV (Excel) — the owner's file includes the Buying price column.
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('items-export').click()]);
+  const csvText = readFileSync(await dl.path(), 'utf8');
+  expect(csvText.includes('Selling price') && csvText.includes('Buying price'), 'items export has headers incl. owner-only Buying price');
+  expect(/Aashirvaad|Basmati|Rice|Surf/.test(csvText), 'items export lists the shop\'s items');
+  await shot(page, 'laptop-10b-export');
+
+  // Phase 1: import items from a CSV, with a preview before saving.
+  const itemsBefore = Number(sql(`select count(*) from items where business_id = 'aaaaaaaa-0000-0000-0000-000000000000'`));
+  page.once('filechooser', (chooser) => chooser.setFiles({ name: 'new-items.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Selling price,GST %,Unit\nTest Hammer Steel,250,18,pcs\nTest Nails 1kg,80,18,kg\n') }));
+  await page.getByTestId('items-import').click();
+  await page.getByTestId('import-confirm').waitFor({ timeout: 8000 });
+  await shot(page, 'laptop-10c-import-preview');
+  await page.getByTestId('import-confirm').click();
+  await page.waitForTimeout(800);
+  expect(Number(sql(`select count(*) from items where business_id = 'aaaaaaaa-0000-0000-0000-000000000000'`)) === itemsBefore + 2, `import added 2 items (was ${itemsBefore})`);
+  expect(sql(`select selling_price::int::text from items where name = 'Test Hammer Steel'`) === '250', 'imported item keeps its price');
   await ctx.close();
 }
 

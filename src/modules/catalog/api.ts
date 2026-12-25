@@ -32,6 +32,18 @@ export async function createItem(businessId: string, input: ItemInput): Promise<
   return normalise(data);
 }
 
+/** Bulk insert (CSV import). Inserts in chunks and returns how many rows were saved. */
+export async function createItems(businessId: string, inputs: ItemInput[]): Promise<number> {
+  let saved = 0;
+  for (let i = 0; i < inputs.length; i += 200) {
+    const chunk = inputs.slice(i, i + 200).map((input) => ({ ...input, business_id: businessId }));
+    const { data, error } = await supabase.from('items').insert(chunk).select('id');
+    if (error) throw error;
+    saved += data?.length ?? 0;
+  }
+  return saved;
+}
+
 export async function updateItem(id: string, input: Partial<ItemInput>): Promise<Item> {
   const { data, error } = await supabase.from('items').update(input).eq('id', id).select().single();
   if (error) throw error;

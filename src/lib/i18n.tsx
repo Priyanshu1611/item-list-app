@@ -115,6 +115,11 @@ const en = {
   gstin_bad: 'This GSTIN does not look right. Check the 15 characters.',
 
   items_title: 'Items', add_item: 'Add item', search_item_list: 'Search items', all: 'All',
+  import_excel: 'Import from Excel', export_excel: 'Export to Excel', items_none_export: 'No items to export yet.',
+  import_web_only: 'Importing works in the web app — open mydukanbook.pages.dev on a computer.',
+  import_ready: '{n} items ready to add.', import_none: 'No items found. The file needs a Name and a Selling price column.',
+  import_add: 'Add {n} items', import_done: 'Added {n} items', import_more: '+{n} more',
+  import_more_errors: '+{n} more rows had problems', import_template: 'Download a sample file',
   item_name: 'Item name', item_name_ph: 'e.g. Basmati Rice 5kg', category: 'Category', selling_price: 'Selling price',
   buying_price: 'Buying price', buying_hint: 'Only you can see this. Staff never can.', discount_pct: 'Discount %',
   gst_rate: 'GST rate', price_incl_hint: 'Most shops keep this on: the price on the shelf already has GST.',
@@ -253,6 +258,11 @@ const hi: Record<Key, string> = {
   gstin_bad: 'यह GSTIN सही नहीं लग रहा। 15 अक्षर जाँचें।',
 
   items_title: 'सामान', add_item: 'सामान जोड़ें', search_item_list: 'सामान खोजें', all: 'सभी',
+  import_excel: 'Excel से इम्पोर्ट', export_excel: 'Excel में एक्सपोर्ट', items_none_export: 'एक्सपोर्ट करने के लिए अभी कोई सामान नहीं।',
+  import_web_only: 'इम्पोर्ट वेब ऐप में होता है — कंप्यूटर पर mydukanbook.pages.dev खोलें।',
+  import_ready: '{n} सामान जोड़ने के लिए तैयार।', import_none: 'कोई सामान नहीं मिला। फ़ाइल में Name और Selling price कॉलम ज़रूरी है।',
+  import_add: '{n} सामान जोड़ें', import_done: '{n} सामान जुड़ गए', import_more: '+{n} और',
+  import_more_errors: '+{n} और पंक्तियों में दिक्कत थी', import_template: 'नमूना फ़ाइल डाउनलोड करें',
   item_name: 'सामान का नाम', item_name_ph: 'जैसे बासमती चावल 5 किलो', category: 'श्रेणी', selling_price: 'बेचने का रेट',
   buying_price: 'खरीद का रेट', buying_hint: 'यह सिर्फ़ आप देख सकते हैं। स्टाफ़ कभी नहीं।', discount_pct: 'छूट %',
   gst_rate: 'GST दर', price_incl_hint: 'ज़्यादातर दुकानें इसे चालू रखती हैं: शेल्फ़ के रेट में GST पहले से शामिल होता है।',
