@@ -2,8 +2,8 @@
  * Build-time feature flags for work whose backend isn't live yet.
  *
  * PURCHASES_LIVE: the supplier "New purchase" flow needs the create_purchase
- * RPC and the purchases table (migration 019). Until that migration is applied
- * to production, keep this false so the button stays hidden and nobody hits a
- * dead Save. Flip to true in the same change that confirms 019 is live.
+ * RPC and the purchases table (migration 019). Migration 019 is fully applied
+ * to production (tables, RPCs, trigger, and the ledger source_kind constraint
+ * widening) as of 2026-12-25, so the flow is now live.
  */
-export const PURCHASES_LIVE = false;
+export const PURCHASES_LIVE = true;
