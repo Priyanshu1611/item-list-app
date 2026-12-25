@@ -24,8 +24,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright + Chromium
+        run: |
+          # tests/e2e/smoke.mjs does require('playwright'); the dev container has it
+          # preinstalled globally, so add the same version here (not saved to package.json).
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
 
       - name: Install PostgREST
         run: |
