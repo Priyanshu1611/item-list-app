@@ -329,13 +329,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
     var doc = frame.contentDocument; doc.open(); doc.write(html); doc.close();
     setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
     setTimeout(function () { frame.remove(); }, 60000);
-    track('tool_use'); if (window.mdbJourney) window.mdbJourney('tool_use');
+    if (window.mdbJourney) window.mdbJourney('tool_use');
   });
   document.getElementById('wa').addEventListener('click', function () {
     var d = ready(); if (!d) return;
     var phone = (d.inv.buyer_phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
     window.open('https://wa.me/' + (/^[6-9]\d{9}$/.test(phone) ? '91' + phone : '') + '?text=' + encodeURIComponent(M.invoiceText(d.inv, d.lines)), '_blank', 'noopener');
-    track('tool_use'); if (window.mdbJourney) window.mdbJourney('tool_use');
+    if (window.mdbJourney) window.mdbJourney('tool_use');
   });
   document.getElementById('clear').addEventListener('click', function () {
     var e = f.elements;
