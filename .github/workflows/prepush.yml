@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'   # the test runner uses node --test glob support (Node 21+)
           cache: 'npm'
 
       - name: Install dependencies
