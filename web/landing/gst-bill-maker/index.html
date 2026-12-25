@@ -185,7 +185,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
   <p class="made">Made free with <a href="/?utm_source=billmaker&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a> · <a href="/hardware-shop-billing-app/">Billing app for hardware shops</a></p>
 </main>
 
-<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
 
 <template id="item-t">
   <div class="item">
@@ -329,13 +329,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
     var doc = frame.contentDocument; doc.open(); doc.write(html); doc.close();
     setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
     setTimeout(function () { frame.remove(); }, 60000);
-    track('tool_use');
+    track('tool_use'); if (window.mdbJourney) window.mdbJourney('tool_use');
   });
   document.getElementById('wa').addEventListener('click', function () {
     var d = ready(); if (!d) return;
     var phone = (d.inv.buyer_phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
     window.open('https://wa.me/' + (/^[6-9]\d{9}$/.test(phone) ? '91' + phone : '') + '?text=' + encodeURIComponent(M.invoiceText(d.inv, d.lines)), '_blank', 'noopener');
-    track('tool_use');
+    track('tool_use'); if (window.mdbJourney) window.mdbJourney('tool_use');
   });
   document.getElementById('clear').addEventListener('click', function () {
     var e = f.elements;
@@ -372,5 +372,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: s
   track('visit');
 })();
 </script>
+<script src="/journey.js"></script>
 </body>
 </html>

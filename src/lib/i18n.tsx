@@ -45,7 +45,7 @@ const en = {
   bills_title: 'Bills', search_bills: 'Bill number or customer', f_today: 'Today', f_month: 'This month', f_all: 'All',
   no_bills: 'No bills here', no_bills_body: 'Bills you make show up here. Each bill gets its own number.',
   cancelled: 'Cancelled', gst_bill: 'GST bill', non_gst_bill: 'Non-GST bill', paid: 'Paid', due_amount: '{amount} due',
-  walk_in: 'Walk-in customer', gst_report: 'GST summary',
+  walk_in: 'Walk-in customer', gst_report: 'GST summary', suggest_feature: 'Suggest a feature',
 
   bill_type: 'Bill type', customer: 'Customer', choose_customer: 'Choose customer', add_customer: 'Add customer',
   vb_open: 'Speak the bill', vb_title: 'Speak the bill', vb_hint: 'Say items like "do bag cement teen sau assi, ek PVC pipe". Check the list, then add.',
@@ -183,7 +183,7 @@ const hi: Record<Key, string> = {
   bills_title: 'बिल', search_bills: 'बिल नंबर या ग्राहक', f_today: 'आज', f_month: 'इस महीने', f_all: 'सभी',
   no_bills: 'यहाँ कोई बिल नहीं', no_bills_body: 'आपके बनाए बिल यहाँ दिखेंगे। हर बिल का अपना नंबर होता है।',
   cancelled: 'रद्द', gst_bill: 'GST बिल', non_gst_bill: 'बिना GST बिल', paid: 'भुगतान हुआ', due_amount: '{amount} बाकी',
-  walk_in: 'नकद ग्राहक', gst_report: 'GST सारांश',
+  walk_in: 'नकद ग्राहक', gst_report: 'GST सारांश', suggest_feature: 'नया फ़ीचर सुझाइए',
 
   bill_type: 'बिल का प्रकार', customer: 'ग्राहक', choose_customer: 'ग्राहक चुनें', add_customer: 'ग्राहक जोड़ें',
   vb_open: 'बोलकर बिल बनाएँ', vb_title: 'बोलकर बिल बनाएँ', vb_hint: 'ऐसे बोलें: "दो बैग सीमेंट तीन सौ अस्सी, एक पीवीसी पाइप"। सूची जाँचें, फिर जोड़ें।',

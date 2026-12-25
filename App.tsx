@@ -11,7 +11,7 @@ import { RouterProvider } from './src/app/router';
 import { AppShell } from './src/app/AppShell';
 import { LoginScreen } from './src/modules/shop/LoginScreen';
 import { SetupScreen } from './src/modules/shop/SetupScreen';
-import { logAppVisit } from './src/lib/siteVisit';
+import { logAppVisit, logJourney } from './src/lib/siteVisit';
 
 function Gate() {
   const s = useSession();
@@ -32,7 +32,7 @@ export default function App() {
   // If a font can't load, open the app with the system font instead of waiting forever.
   const fontsReady = fontsLoaded || !!fontsError;
   // Count the first load of the web app in the owner funnel (web only, once per session).
-  React.useEffect(() => { logAppVisit(); }, []);
+  React.useEffect(() => { logAppVisit(); logJourney('page_view', 'session'); }, []);
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

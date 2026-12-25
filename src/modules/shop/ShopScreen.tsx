@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { View, Linking } from 'react-native';
 import { Screen, Group, Divider, Row, Txt, Button, IconButton, Field, Segmented, useToast, useConfirm, useLayout, color as C, space } from '../../ui';
 import { useI18n } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
@@ -110,6 +110,7 @@ export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstRepor
         <Row title={t('reports')} icon="chart-box-outline" onPress={onReports} chevron testID="open-reports" />
         <Row title={t('gst_report')} icon="file-chart-outline" onPress={onGstReport} chevron testID="open-gst-report" />
         <Row title={t('plan_title')} icon="crown-outline" onPress={onPlans} chevron testID="open-plans" />
+        <Row title={t('suggest_feature')} icon="lightbulb-outline" onPress={() => Linking.openURL('https://mydukanbook.pages.dev/ideas/')} chevron testID="open-ideas" />
       </Group>
       <Group title={t('account')}>
         <View style={{ padding: space.lg, gap: space.md }}>

@@ -407,7 +407,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 MyDukanBook</span><span class="links"><a href="/privacy" data-t="privacy">Privacy</a> · <a href="/terms" data-t="terms">Terms</a> · <a href="/gst-bill-maker/" data-t="bm_link">Free GST bill maker</a> · <a href="/gst-calculator/" data-t="calc_link">GST calculator</a> · <a href="/hsn-code-finder/" data-t="hsn_link">HSN code finder</a> · <a href="/hardware-shop-billing-app/" data-t="hw_link">Hardware shop billing</a> · <a href="/app" data-t="login">Login</a></span></div>
+  <div class="wrap"><span>© 2026 MyDukanBook</span><span class="links"><a href="/privacy" data-t="privacy">Privacy</a> · <a href="/terms" data-t="terms">Terms</a> · <a href="/ideas/">Suggest a feature</a> · <a href="/gst-bill-maker/" data-t="bm_link">Free GST bill maker</a> · <a href="/gst-calculator/" data-t="calc_link">GST calculator</a> · <a href="/hsn-code-finder/" data-t="hsn_link">HSN code finder</a> · <a href="/hardware-shop-billing-app/" data-t="hw_link">Hardware shop billing</a> · <a href="/app" data-t="login">Login</a></span></div>
 </footer>
 
 <nav class="dock" aria-label="Quick actions">
@@ -524,10 +524,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
       utm_source: u.utm_source || null, utm_campaign: u.utm_campaign || null };
     sendBtn.disabled = true; say('sending');
     post('demo_requests', body)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); say('ok', 'ok'); form.reset(); track('demo_submit'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); say('ok', 'ok'); form.reset(); track('demo_submit'); if (window.mdbJourney) window.mdbJourney('lead_sent'); })
       .catch(function () { say('e_fail', 'err'); })
       .then(function () { sendBtn.disabled = false; });
   });
+
+  // Count when someone starts filling the lead form, once per session.
+  form.addEventListener('focusin', function () { if (window.mdbJourney) window.mdbJourney('lead_open', 'session'); }, { once: true });
 
   // Download app. Chrome and Edge give an install offer (caught early in the head as window.__mdbInstall),
   // and the button fires it straight away. Where there is none (iPhone, or Chrome hasn't offered yet),
@@ -567,5 +570,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   });
 })();
 </script>
+<script src="/journey.js"></script>
 </body>
 </html>

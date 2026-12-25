@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { clearCache } from '../lib/query';
+import { logJourney } from '../lib/siteVisit';
 import { getMyProfile, getShop, Profile, Shop } from '../modules/shop/api';
 
 interface SessionState {
@@ -50,6 +51,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         clearCache();
         load(s);
       }
+      // Count a completed sign-in in the anonymous journey, once per tab session.
+      if (event === 'SIGNED_IN' && s) logJourney('signin_done', 'session');
     });
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [load]);

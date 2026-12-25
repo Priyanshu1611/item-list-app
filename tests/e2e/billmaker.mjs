@@ -88,6 +88,27 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `calculator and HSN finder send nothing (${sent.join(', ')})`);
   await ctx.close();
 }
+
+// Ideas board (/ideas): offline it shows the roadmap seed and the form works; nothing is sent.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[ideas] pageerror ${e.message}`));
+  await page.goto(BASE + '/ideas/');
+  await page.locator('#list .idea').first().waitFor();
+  expect((await page.locator('#list .idea').count()) === 5, 'ideas: shows the 5 roadmap seed items');
+  expect((await page.locator('#list').innerText()).includes('Supplier khata'), 'ideas: roadmap includes supplier khata');
+  await page.fill('#title', 'Let me import my item list from Excel');
+  await page.click('#send');
+  await page.waitForFunction(() => /posted/i.test(document.getElementById('msg').textContent));
+  expect(true, 'ideas: posting an idea shows a thank-you');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'ideas: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-23-ideas.png`, fullPage: true });
+  expect(sent.length === 0, `ideas board sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
 process.exit(problems.length ? 1 : 0);

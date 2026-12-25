@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { logJourney } from '../../lib/siteVisit';
 import type { BillKind } from './gst';
 
 export type PayMode = 'cash' | 'upi' | 'card' | 'bank';
@@ -41,6 +42,8 @@ const normLine = (r: any): InvoiceLine => { const o = { ...r }; LINE_NUM.forEach
 export async function createBill(bill: NewBill): Promise<Invoice> {
   const { data, error } = await supabase.rpc('create_invoice', { p: bill });
   if (error) throw error;
+  // Count the first bill this browser makes in the anonymous journey (web only, once per browser).
+  logJourney('first_bill', 'visitor');
   return normInv(data);
 }
 
