@@ -18,6 +18,7 @@ import { createBill, Invoice, PayMode } from './api';
 import { createEstimate, markEstimateBilled, Estimate } from './estimates';
 import { VoiceBillSheet } from './VoiceBillSheet';
 import { VoiceLine } from './voiceBill';
+import { VOICE_BILL_LIVE } from '../../lib/features';
 
 interface Draft { key: string; item_id: string | null; name: string; hsn: string | null; unit: string; qty: string; rate: string; disc: string; gst: number; incl: boolean }
 type PaidChoice = 'full' | 'udhaar' | 'part';
@@ -210,7 +211,9 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
 
   const search = (
     <View style={{ zIndex: 2 }}>
-      <Button title={t('vb_open')} icon="microphone" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="bill-voice" style={{ alignSelf: 'flex-start', marginBottom: space.sm }} />
+      {VOICE_BILL_LIVE ? (
+        <Button title={t('vb_open')} icon="microphone" variant="secondary" size="sm" onPress={() => setVoice(true)} testID="bill-voice" style={{ alignSelf: 'flex-start', marginBottom: space.sm }} />
+      ) : null}
       <Field ref={searchRef} label={t('search_items')} value={q} onChangeText={setQ} compact testID="bill-search"
         returnKeyType="done" blurOnSubmit={false} onSubmitEditing={() => (matches[0] ? addItem(matches[0]) : addCustom())}
         hint={wide && q ? t('add_by_enter') : undefined} />
@@ -294,7 +297,7 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   ) : null;
   const errorText = error ? <Txt v="smallStrong" c={C.lena} accessibilityLiveRegion="polite" testID="bill-error">{error}</Txt> : null;
 
-  const voiceSheet = <VoiceBillSheet visible={voice} items={items ?? []} onAdd={addVoiceLines} onClose={() => setVoice(false)} />;
+  const voiceSheet = VOICE_BILL_LIVE ? <VoiceBillSheet visible={voice} items={items ?? []} onAdd={addVoiceLines} onClose={() => setVoice(false)} /> : null;
   const picker = <PartyPicker visible={picking} shopId={shop.id} isAdmin={role === 'admin'} onClose={() => setPicking(false)} onPick={(p) => { setParty(p); if (!p) setPaid('full'); setError(''); }} />;
   const actions = <IconButton icon="broom" label={t('clear')} onPress={clear} />;
 
