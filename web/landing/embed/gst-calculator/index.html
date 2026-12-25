@@ -72,6 +72,17 @@ input.amt:focus{border-color:#0B2E22;outline:none;background:#fff}
     try{if(parent!==window)parent.postMessage({mdbEmbed:'gst-calculator',height:document.body.scrollHeight},'*');}catch(e){}
   }
   f.addEventListener('input',update);f.addEventListener('change',update);update();
+  // Page visit count only (nothing typed is sent), same as the other pages. The embed runs on third-party sites, so referrer_host shows where it is embedded.
+  if(!/^(localhost|127\.)/.test(location.hostname)){
+    var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks',q=new URLSearchParams(location.search),ref='';
+    try{ref=document.referrer?new URL(document.referrer).hostname:'';}catch(e){}
+    if(ref===location.hostname)ref='';
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
+      headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({kind:'visit',path:location.pathname.slice(0,200),referrer_host:ref.slice(0,200)||null,
+        utm_source:(q.get('utm_source')||'').slice(0,80)||null,utm_medium:(q.get('utm_medium')||'').slice(0,80)||null,
+        utm_campaign:(q.get('utm_campaign')||'').slice(0,80)||null,lang:'en',mobile:matchMedia('(max-width: 759px)').matches})}).catch(function(){});
+  }
 })();
 </script>
 </body>

@@ -11,6 +11,7 @@ import { RouterProvider } from './src/app/router';
 import { AppShell } from './src/app/AppShell';
 import { LoginScreen } from './src/modules/shop/LoginScreen';
 import { SetupScreen } from './src/modules/shop/SetupScreen';
+import { logAppVisit } from './src/lib/siteVisit';
 
 function Gate() {
   const s = useSession();
@@ -30,6 +31,8 @@ export default function App() {
   const [fontsLoaded, fontsError] = useFonts({ Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold, Mukta_700Bold, ...MaterialCommunityIcons.font });
   // If a font can't load, open the app with the system font instead of waiting forever.
   const fontsReady = fontsLoaded || !!fontsError;
+  // Count the first load of the web app in the owner funnel (web only, once per session).
+  React.useEffect(() => { logAppVisit(); }, []);
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

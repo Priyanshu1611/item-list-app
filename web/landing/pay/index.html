@@ -57,6 +57,17 @@ footer a { color: #56665F; }
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
+  // Page visit count only (no payment details are ever sent), same as the other pages.
+  if (!/^(localhost|127\.)/.test(location.hostname)) {
+    var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks', eref = '';
+    try { eref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (eref === location.hostname) eref = '';
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: 'visit', path: location.pathname.slice(0, 200), referrer_host: eref.slice(0, 200) || null,
+        utm_source: (q.get('utm_source') || '').slice(0, 80) || null, utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null,
+        utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
   var pa = (q.get('pa') || '').trim();
   var pn = (q.get('pn') || '').trim().slice(0, 60);
   var am = (q.get('am') || '').trim();
