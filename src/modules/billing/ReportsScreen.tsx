@@ -140,9 +140,9 @@ export function ReportsScreen({ shopId, onBack, loadBalances }: { shopId: string
           ) : null}
 
           <Group title={t('rep_outstanding')}>
-            {line(`${t('rep_to_collect')}${r.toCollectN ? '  ·  ' + t('rep_from_parties_n', { n: r.toCollectN }) : ''}`, r.toCollect, C.lena, r.toCollect > 0)}
+            {line(`${t('rep_to_collect')}${r.toCollectN ? '  ·  ' + t(r.toCollectN === 1 ? 'rep_from_parties_1' : 'rep_from_parties_n', { n: r.toCollectN }) : ''}`, r.toCollect, C.lena, r.toCollect > 0)}
             <Divider inset={space.lg} />
-            {line(`${t('rep_to_pay')}${r.toPayN ? '  ·  ' + t('rep_to_parties_n', { n: r.toPayN }) : ''}`, r.toPay, C.ink, r.toPay > 0)}
+            {line(`${t('rep_to_pay')}${r.toPayN ? '  ·  ' + t(r.toPayN === 1 ? 'rep_to_parties_1' : 'rep_to_parties_n', { n: r.toPayN }) : ''}`, r.toPay, C.ink, r.toPay > 0)}
           </Group>
 
           <Button title={t('download_csv')} icon="download" variant="secondary" onPress={csv} style={{ alignSelf: wide ? 'flex-start' : 'stretch' }} testID="rep-csv" />

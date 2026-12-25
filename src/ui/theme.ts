@@ -22,7 +22,7 @@ export const color = {
   lenaWash: '#FBEAE8',
   mila: '#1C7445',       // money received / "you'll give"
   milaWash: '#E5F3EA',
-  focus: '#1F5EFF',
+  focus: '#0E7A4F',     // brand green focus ring (keyboard-only on web)
   overlay: 'rgba(11,46,34,0.45)',
   white: '#FFFFFF',
 } as const;

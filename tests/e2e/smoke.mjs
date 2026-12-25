@@ -30,6 +30,8 @@ async function open(who, viewport, path = '/app') {
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
 const text = async (page, id) => (await page.getByTestId(id).first().innerText()).trim();
 const expect = (cond, msg) => { if (!cond) { problems.push('FAIL ' + msg); console.log('FAIL', msg); } else console.log('ok  ', msg); };
+// A bottom-tab is highlighted when its icon pill is mint (#8FD6B0 = rgb(143,214,176)).
+const tabActive = (page, tid) => page.getByTestId(tid).evaluate((el) => [...el.querySelectorAll('*')].some((n) => getComputedStyle(n).backgroundColor === 'rgb(143, 214, 176)'));
 
 const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }, TABLET = { width: 768, height: 1024 }, DESK = { width: 1920, height: 1080 };
 
@@ -53,6 +55,25 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await shot(page, 'phone-03-review');
   await page.getByTestId('save-bill').click();
   await page.getByTestId('bill-number').waitFor();
+  // Bug 1: the "Bill saved" toast sits at the top, clear of the Print buttons at the bottom.
+  const toast = page.getByRole('alert').first();
+  await toast.waitFor({ timeout: 4000 }).catch(() => {});
+  if (await toast.count()) {
+    const tb = await toast.boundingBox();
+    const pbtn = await page.getByTestId('bill-print').boundingBox();
+    expect(!!tb && tb.y < 120, `bill-saved toast is near the top (y=${tb?.y})`);
+    expect(!!tb && !!pbtn && tb.y + tb.height < pbtn.y, 'toast does not cover the Print buttons');
+    await shot(page, 'phone-04b-toast-top');
+  }
+  // Bug 2: the Receipt button reads "Receipt" and matches the A4 button's size (no black-box icon).
+  const a4box = await page.getByTestId('bill-print').boundingBox();
+  const rcbox = await page.getByTestId('bill-print-receipt').boundingBox();
+  expect((await page.getByTestId('bill-print-receipt').innerText()).includes('Receipt'), 'receipt button reads "Receipt"');
+  expect(!!a4box && !!rcbox && Math.abs(a4box.width - rcbox.width) < 2, `print buttons are the same width (${a4box?.width} vs ${rcbox?.width})`);
+  await shot(page, 'phone-04c-print-buttons');
+  // Bug 4: a bill opened from Today highlights the Bills tab, not Today.
+  expect(await tabActive(page, 'tab-bills'), 'bill detail highlights the Bills tab');
+  expect(!(await tabActive(page, 'tab-home')), 'bill detail does not highlight Today');
   const no = await text(page, 'bill-number');
   expect(/^INV\/\d\d-\d\d\/0001$/.test(no), `GST bill numbered ${no}`);
   const total = await text(page, 'detail-total');
@@ -64,6 +85,9 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await page.getByTestId('party-balance').waitFor();
   const bal = await text(page, 'party-balance');
   expect(bal === '₹1,307', `Ramesh khata 1200 + 607 - 500 = ${bal}`);
+  // Bug 4: the party screen highlights the Khata tab, not Today.
+  expect(await tabActive(page, 'tab-khata'), 'party screen highlights the Khata tab');
+  expect(!(await tabActive(page, 'tab-home')), 'party screen does not highlight Today');
   await shot(page, 'phone-05-party-khata');
   await page.getByTestId('entry-got').click();
   await page.getByTestId('entry-amount').fill('300');
@@ -81,6 +105,7 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
 
 // 2. Owner on laptop: non-GST walk-in bill, inter-state GST bill, cancel, GST summary
 {
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
   const { ctx, page } = await open('owner', LAPTOP);
   await shot(page, 'laptop-01-home');
   await page.getByTestId('rail-new-bill').click();
@@ -110,6 +135,7 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await shot(page, 'laptop-04-igst-bill');
   await page.getByTestId('save-bill').click();
   await page.getByTestId('bill-number').waitFor();
+  const kno = await text(page, 'bill-number');
   await page.getByTestId('bill-cancel').click();
   await page.getByRole('button', { name: 'Cancel bill' }).last().click();
   await page.waitForTimeout(300);
@@ -119,6 +145,21 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await page.getByRole('button', { name: 'Cancel bill' }).last().click();
   await page.getByText('Cancelled').first().waitFor();
   await shot(page, 'laptop-06-cancelled');
+
+  // Bug 3: the cancelled bill shows as ONE struck-through "Cancelled" row in the khata
+  // (not four bill/payment/reversal lines), and leaves the balance unchanged (nets zero).
+  await page.getByTestId('tab-khata').click();
+  await page.getByText('Suppliers', { exact: true }).waitFor();
+  await page.getByText('Kaveri Caterers').first().click();
+  await page.getByTestId('party-balance').waitFor();
+  await page.waitForTimeout(400);
+  const khataText = await page.locator('body').innerText();
+  const billMentions = khataText.split(kno).length - 1;
+  const cancelTags = (khataText.match(/Cancelled/g) || []).length;
+  expect(billMentions === 1, `cancelled bill ${kno} appears once in the khata (found ${billMentions})`);
+  expect(cancelTags === 1, `khata shows exactly one "Cancelled" row (found ${cancelTags})`);
+  expect(sql(`select coalesce(sum(case when direction = 'gave' then amount else -amount end), 0)::int::text from ledger_entries le join invoices i on le.source_id = i.id where i.number = '${kno}'`) === '0', 'cancelled bill nets zero in the khata');
+  await shot(page, 'laptop-06b-khata-cancelled');
 
   await page.getByTestId('tab-bills').click();
   await page.waitForTimeout(600);
@@ -361,6 +402,15 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   const { ctx, page } = await open('owner', PHONE);
   await page.getByTestId('tab-khata').click();
   await page.getByText('Suppliers', { exact: true }).click();
+  // Bug 6: tapping Suppliers leaves no focus box (keyboard-only ring) and the old blue ring is gone.
+  const supOutline = await page.getByText('Suppliers', { exact: true }).evaluate((el) => {
+    const r = el.closest('[role="radio"]') || el; const cs = getComputedStyle(r);
+    return { style: cs.outlineStyle, width: cs.outlineWidth };
+  });
+  expect(supOutline.style === 'none' || supOutline.width === '0px', `no focus box after tapping Suppliers (${JSON.stringify(supOutline)})`);
+  const blueRing = await page.evaluate(() => [...document.querySelectorAll('*')].some((el) => { const cs = getComputedStyle(el); return cs.outlineColor === 'rgb(31, 94, 255)' && cs.outlineStyle !== 'none'; }));
+  expect(!blueRing, 'no element uses the old blue focus outline');
+  await shot(page, 'phone-16-suppliers-focus');
   await page.getByTestId('party-Gupta Wholesale').click();
   await page.getByTestId('party-balance').waitFor();
   expect((await text(page, 'party-balance')) === '₹8,500', `supplier khata starts at ₹8,500 owed (${await text(page, 'party-balance')})`);
@@ -384,6 +434,26 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await page.getByTestId('open-reports').click();
   await page.getByTestId('rep-csv').waitFor();
   await shot(page, 'phone-20-reports');
+  // Bug 7: party counts are grammatical — never "1 parties".
+  const repBody = await page.locator('body').innerText();
+  expect(!/\b1 parties\b/.test(repBody), `reports never says "1 parties" (${(repBody.match(/(to|from) \d+ part\w+/g) || []).join(', ')})`);
+  await ctx.close();
+}
+
+// 9. Bug 5: when bills share a date/time, the list is still strictly newest-number first.
+{
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  // Tie every bill of the test shop to one date and timestamp, so only the number tiebreak can order them.
+  sql(`update invoices set invoice_date = date '2024-02-02', created_at = timestamptz '2024-02-02 10:00:00+00' where business_id = 'aaaaaaaa-0000-0000-0000-000000000000'`);
+  const { ctx, page } = await open('owner', LAPTOP);
+  await page.getByTestId('tab-bills').click();
+  await page.getByTestId('range-all').click();
+  await page.waitForTimeout(800);
+  const ids = await page.locator('[data-testid^="bill-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+  const numbers = ids.map((i) => i.replace(/^bill-/, ''));
+  const wanted = [...numbers].sort().reverse();
+  expect(numbers.length >= 2 && JSON.stringify(numbers) === JSON.stringify(wanted), `same-date bills list newest-number first: ${numbers.join(' ')}`);
+  await shot(page, 'laptop-13-bills-order');
   await ctx.close();
 }
 

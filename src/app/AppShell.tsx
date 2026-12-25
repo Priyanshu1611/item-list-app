@@ -33,6 +33,18 @@ const TABS: { tab: Tab; label: Key; icon: IconName; on: IconName }[] = [
   { tab: 'shop', label: 'tab_shop', icon: 'storefront-outline', on: 'storefront' },
 ];
 
+// Which bottom-tab section a screen belongs to, so opening a bill or party
+// from Today highlights Bills/Khata, not Today. (newbill hides the tab bar.)
+const SECTION: Record<string, Tab> = {
+  home: 'home',
+  bills: 'bills', bill: 'bills', estimate: 'bills', gst: 'bills',
+  khata: 'khata', party: 'khata', newpurchase: 'khata',
+  items: 'items', item: 'items',
+  shop: 'shop', reports: 'shop', upgrade: 'shop',
+  newbill: 'home',
+};
+const sectionOf = (name: string): Tab => SECTION[name] ?? 'home';
+
 /**
  * The only place billing and khata meet: each gets callbacks
  * (open a party, open a bill) instead of importing the other.
@@ -116,6 +128,7 @@ export function AppShell() {
   const insets = useSafeAreaInsets();
   const screen = <View style={{ flex: 1 }} key={`${nav.tab}:${nav.stack.length}`}><Screens route={nav.route} /></View>;
   const inBill = nav.route.name === 'newbill';
+  const activeTab = sectionOf(nav.route.name);
 
   if (wide) {
     return (
@@ -128,7 +141,7 @@ export function AppShell() {
           <Button title={t('new_bill')} icon="plus" variant="brand" onPress={() => { if (!inBill) nav.push({ name: 'newbill' }); }} testID="rail-new-bill" style={{ marginBottom: space.md }} />
           <View style={{ position: 'absolute', left: space.md, right: space.md, bottom: space.lg }}><InstallButton /></View>
           {TABS.map((x) => {
-            const on = nav.tab === x.tab;
+            const on = activeTab === x.tab;
             return (
               <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => nav.go(x.tab)}
                 style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, height: 44, borderRadius: radius.md, backgroundColor: on ? C.brandWash : hovered ? C.sunk : 'transparent' })}>
@@ -149,7 +162,7 @@ export function AppShell() {
       {!inBill ? (
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: Math.max(insets.bottom, Platform.OS === 'web' ? 0 : space.xs) }}>
           {TABS.map((x) => {
-            const on = nav.tab === x.tab;
+            const on = activeTab === x.tab;
             return (
               <Pressable key={x.tab} testID={`tab-${x.tab}`} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(x.label)} onPress={() => nav.go(x.tab)}
                 style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: space.sm, paddingBottom: space.xs, minHeight: 56, gap: 2 }}>

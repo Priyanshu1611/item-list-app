@@ -74,7 +74,7 @@ const en = {
   unit: 'Unit', bill_saved: 'Bill {no} saved', discard_bill: 'Clear this bill?', discard_body: 'The items you added will be removed.',
   clear: 'Clear', review_bill: 'Review bill', edit_items: 'Edit items', paid_must: 'Paid amount must be between 0 and the total.',
 
-  bill_no: 'Bill no.', print_a4: 'Print (A4)', print_receipt: 'Print receipt (80 mm)', share_whatsapp: 'Send on WhatsApp',
+  bill_no: 'Bill no.', print_a4: 'Print (A4)', print_receipt: 'Receipt', share_whatsapp: 'Send on WhatsApp',
   share_pdf: 'Share PDF', send_text: 'Send as text + pay link', cancel_bill: 'Cancel bill', cancel_reason: 'Reason for cancelling',
   cancel_title: 'Cancel bill {no}?', cancel_body: 'The bill stays in your records marked cancelled. Its amount is reversed in the khata.',
   keep_bill: 'Keep bill', bill_cancelled: 'Bill cancelled', open_khata: 'Open khata', paid_by: 'Paid by {mode}',
@@ -85,7 +85,7 @@ const en = {
   gst_report_note: 'Totals from bills made in MyDukanBook, excluding cancelled bills. Check with your accountant before filing.',
   rep_sales: 'Sales', rep_received: 'Received', rep_on_credit: 'On credit', rep_received_by: 'Received by',
   rep_mode_none: 'Not recorded', rep_purchases: 'Purchases', rep_pur_due: 'Yet to pay suppliers', rep_outstanding: 'Outstanding right now',
-  rep_to_collect: 'To collect', rep_to_pay: 'To pay', rep_from_parties_n: 'from {n} parties', rep_to_parties_n: 'to {n} parties',
+  rep_to_collect: 'To collect', rep_to_pay: 'To pay', rep_from_parties_n: 'from {n} parties', rep_to_parties_n: 'to {n} parties', rep_from_parties_1: 'from 1 party', rep_to_parties_1: 'to 1 party',
   rep_no_data: 'No sales or purchases this month', rep_net: 'Net (sales − purchases)',
   non_gst_sales: 'Non-GST sales', download_csv: 'Download CSV',
 
@@ -95,7 +95,7 @@ const en = {
   total_get: 'Total to get', total_give: 'Total to give',
 
   gave: 'You gave', got: 'You got', gave_hint: 'Goods or money given', got_hint: 'Payment received',
-  balance: 'Balance', remind: 'Remind on WhatsApp', call: 'Call', entries: 'Entries', from_bill: 'Bill {no}', paid_on_bill: 'Paid on bill {no}', bill_cancelled_entry: 'Bill {no} cancelled',
+  balance: 'Balance', remind: 'Remind on WhatsApp', call: 'Call', entries: 'Entries', from_bill: 'Bill {no}', paid_on_bill: 'Paid on bill {no}', bill_cancelled_entry: 'Bill {no} cancelled', cancelled_tag: 'Cancelled',
   delete_entry: 'Delete entry?', delete_entry_body: 'Only use this for a mistake. The owner can see deleted entries in records.',
   opening_balance: 'Opening balance', opening_hint: 'Money they owed you before you started this khata. Use a minus sign if you owed them.',
   voice_btn: 'Voice reminder', voice_title: 'Voice reminder on WhatsApp', voice_file: 'reminder',
@@ -212,7 +212,7 @@ const hi: Record<Key, string> = {
   unit: 'इकाई', bill_saved: 'बिल {no} सेव हो गया', discard_bill: 'यह बिल साफ़ करें?', discard_body: 'जोड़ा गया सारा सामान हट जाएगा।',
   clear: 'साफ़ करें', review_bill: 'बिल देखें', edit_items: 'सामान बदलें', paid_must: 'दी गई रकम 0 और कुल रकम के बीच होनी चाहिए।',
 
-  bill_no: 'बिल नं.', print_a4: 'प्रिंट (A4)', print_receipt: 'रसीद प्रिंट (80 mm)', share_whatsapp: 'WhatsApp पर भेजें',
+  bill_no: 'बिल नं.', print_a4: 'प्रिंट (A4)', print_receipt: 'रसीद', share_whatsapp: 'WhatsApp पर भेजें',
   share_pdf: 'PDF भेजें', send_text: 'टेक्स्ट + पेमेंट लिंक भेजें', cancel_bill: 'बिल रद्द करें', cancel_reason: 'रद्द करने का कारण',
   cancel_title: 'बिल {no} रद्द करें?', cancel_body: 'बिल रिकॉर्ड में "रद्द" लिखा रहेगा। खाते में इसकी रकम वापस हो जाएगी।',
   keep_bill: 'बिल रखें', bill_cancelled: 'बिल रद्द हो गया', open_khata: 'खाता खोलें', paid_by: '{mode} से भुगतान',
@@ -223,7 +223,7 @@ const hi: Record<Key, string> = {
   gst_report_note: 'MyDukanBook में बने बिलों का जोड़, रद्द बिल छोड़कर। रिटर्न भरने से पहले अपने CA से मिलान करें।',
   rep_sales: 'बिक्री', rep_received: 'मिला', rep_on_credit: 'उधार', rep_received_by: 'कैसे मिला',
   rep_mode_none: 'दर्ज नहीं', rep_purchases: 'खरीद', rep_pur_due: 'सप्लायर को देना बाकी', rep_outstanding: 'अभी का बकाया',
-  rep_to_collect: 'वसूलना', rep_to_pay: 'देना', rep_from_parties_n: '{n} पक्षों से', rep_to_parties_n: '{n} पक्षों को',
+  rep_to_collect: 'वसूलना', rep_to_pay: 'देना', rep_from_parties_n: '{n} पक्षों से', rep_to_parties_n: '{n} पक्षों को', rep_from_parties_1: '1 पक्ष से', rep_to_parties_1: '1 पक्ष को',
   rep_no_data: 'इस महीने कोई बिक्री या खरीद नहीं', rep_net: 'शुद्ध (बिक्री − खरीद)',
   non_gst_sales: 'बिना GST की बिक्री', download_csv: 'CSV डाउनलोड करें',
 
@@ -233,7 +233,7 @@ const hi: Record<Key, string> = {
   total_get: 'कुल मिलने हैं', total_give: 'कुल देने हैं',
 
   gave: 'आपने दिए', got: 'आपको मिले', gave_hint: 'सामान या पैसे दिए', got_hint: 'भुगतान मिला',
-  balance: 'बाकी', remind: 'WhatsApp पर याद दिलाएँ', call: 'फ़ोन करें', entries: 'लेन-देन', from_bill: 'बिल {no}', paid_on_bill: 'बिल {no} पर भुगतान', bill_cancelled_entry: 'बिल {no} रद्द',
+  balance: 'बाकी', remind: 'WhatsApp पर याद दिलाएँ', call: 'फ़ोन करें', entries: 'लेन-देन', from_bill: 'बिल {no}', paid_on_bill: 'बिल {no} पर भुगतान', bill_cancelled_entry: 'बिल {no} रद्द', cancelled_tag: 'रद्द',
   delete_entry: 'यह लेन-देन हटाएँ?', delete_entry_body: 'इसे सिर्फ़ गलती सुधारने के लिए इस्तेमाल करें। हटाई गई एंट्री रिकॉर्ड में रहती है।',
   opening_balance: 'पुराना बकाया', opening_hint: 'खाता शुरू करने से पहले उन पर जितने बाकी थे। अगर आपको देने थे तो माइनस लगाएँ।',
   voice_btn: 'आवाज़ में याद दिलाएँ', voice_title: 'WhatsApp पर आवाज़ में याद दिलाएँ', voice_file: 'yaad',

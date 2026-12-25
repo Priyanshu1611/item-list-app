@@ -57,7 +57,7 @@ export interface BillFilter { from?: string; to?: string; search?: string; party
 
 export async function listBills(businessId: string, f: BillFilter = {}): Promise<Invoice[]> {
   let q = supabase.from('invoices').select('*').eq('business_id', businessId)
-    .order('invoice_date', { ascending: false }).order('created_at', { ascending: false }).limit(f.limit ?? 100);
+    .order('invoice_date', { ascending: false }).order('created_at', { ascending: false }).order('number', { ascending: false }).limit(f.limit ?? 100);
   if (f.from) q = q.gte('invoice_date', f.from);
   if (f.to) q = q.lte('invoice_date', f.to);
   if (f.partyId) q = q.eq('party_id', f.partyId);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold, Mukta_700Bold } from '@expo-google-fonts/mukta';
@@ -33,6 +33,14 @@ export default function App() {
   const fontsReady = fontsLoaded || !!fontsError;
   // Count the first load of the web app in the owner funnel (web only, once per session).
   React.useEffect(() => { logAppVisit(); logJourney('page_view', 'session'); }, []);
+  // Web: show the focus ring only for keyboard users, so a tap/click leaves no box behind.
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const el = document.createElement('style');
+    el.textContent = ':focus:not(:focus-visible){outline:none !important;}';
+    document.head.appendChild(el);
+    return () => { el.remove(); };
+  }, []);
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

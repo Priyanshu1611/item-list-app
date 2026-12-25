@@ -47,6 +47,32 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
     return out;
   }, [entries.data, balance]);
 
+  // A cancelled bill/purchase leaves up to four entries (the doc, its payment, and
+  // two reversals) that net to zero. Show them as one struck-through "Cancelled"
+  // row — like Khatabook — instead of four confusing lines. Balance is unaffected.
+  const cancelled = useMemo(() => {
+    const s = new Set<string>();
+    for (const e of entries.data ?? []) if (e.source_id && (e.source_kind === 'invoice_cancel' || e.source_kind === 'purchase_cancel')) s.add(e.source_id);
+    return s;
+  }, [entries.data]);
+  type Row = { kind: 'cancelled'; id: string; isPur: boolean; ref: string; date: string } | { kind: 'entry'; entry: Entry };
+  const rows = useMemo<Row[]>(() => {
+    const raw = entries.data ?? [];
+    const seen = new Set<string>();
+    const out: Row[] = [];
+    for (const e of raw) {
+      if (e.source_id && cancelled.has(e.source_id)) {
+        if (seen.has(e.source_id)) continue;
+        seen.add(e.source_id);
+        const ref = raw.find((x) => x.source_id === e.source_id && x.source_ref)?.source_ref ?? '';
+        out.push({ kind: 'cancelled', id: e.source_id, isPur: e.source_kind.startsWith('purchase'), ref, date: e.entry_date });
+      } else {
+        out.push({ kind: 'entry', entry: e });
+      }
+    }
+    return out;
+  }, [entries.data, cancelled]);
+
   if (party.loading && !p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><Loading label={t('loading')} /></Screen>;
   if (!p) return <Screen title={t('khata_title')} onBack={onBack} backLabel={t('back')}><ErrorBox message={party.error ? friendlyError(party.error) : t('khata_empty')} onRetry={party.reload} retryLabel={t('retry')} /></Screen>;
 
@@ -81,11 +107,28 @@ export function PartyKhataScreen({ partyId, shopId, shopName, shopUpi, userId, i
     </View>
   );
 
-  const list = entries.loading && !entries.data ? <Loading label={t('loading')} /> : !entries.data?.length ? (
+  const list = entries.loading && !entries.data ? <Loading label={t('loading')} /> : !rows.length ? (
     <Empty icon="notebook-outline" title={t('no_entries')} body={t('no_entries_body')} />
   ) : (
     <Group title={t('entries')}>
-      {entries.data.map((e, i) => {
+      {rows.map((row, i) => {
+        if (row.kind === 'cancelled') {
+          return (
+            <View key={`c:${row.id}`}>
+              {i > 0 ? <Divider inset={space.lg} /> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Txt numberOfLines={2} c={C.muted} style={{ textDecorationLine: 'line-through' }}>{t(row.isPur ? 'pur_from' : 'from_bill', { no: row.ref })}</Txt>
+                  <Txt v="tiny" c={C.muted}>{shortDate(row.date)}</Txt>
+                </View>
+                <View style={{ paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.sm, backgroundColor: C.sunk }}>
+                  <Txt v="tiny" c={C.muted}>{t('cancelled_tag')}</Txt>
+                </View>
+              </View>
+            </View>
+          );
+        }
+        const e = row.entry;
         const isInvoice = e.source_kind.startsWith('invoice');
         const isPurchase = e.source_kind.startsWith('purchase');
         const fromBill = isInvoice && e.source_id;
