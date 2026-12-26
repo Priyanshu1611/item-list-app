@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Image, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Txt, Button, Field, Icon, color as C, space, radius, useLayout, useToast, Segmented } from '../../ui';
@@ -7,6 +7,8 @@ import { friendlyError } from '../../lib/errors';
 import { isInAppBrowser } from '../../lib/inAppBrowser';
 import { signInWithGoogle, signInWithEmailLink } from './auth';
 import { InstallButton } from '../install/InstallButton';
+import { DemoBillScreen } from '../demo/DemoBillScreen';
+import { logJourney } from '../../lib/siteVisit';
 
 /** The first screen. Shows what the app does, then the ways in: Google, or an
  *  email sign-in link that works even inside Instagram/WhatsApp in-app browsers. */
@@ -21,6 +23,9 @@ export function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { wide } = useLayout();
   const inApp = Platform.OS === 'web' && isInAppBrowser();
+  const [demo, setDemo] = useState(false);
+  // Logged here, not inside the demo, so modules/demo never pulls in the Supabase client.
+  useEffect(() => { if (demo) logJourney('demo_open', 'session'); }, [demo]);
 
   const go = async () => {
     setError(''); setBusy(true);
@@ -43,6 +48,8 @@ export function LoginScreen() {
   };
 
   const trust = [t('trust_free'), t('trust_nocard'), t('trust_private'), t('trust_delete')];
+
+  if (demo) return <DemoBillScreen onExit={() => setDemo(false)} />;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.paper }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl, paddingHorizontal: space.xl, justifyContent: 'center' }}>
@@ -99,6 +106,7 @@ export function LoginScreen() {
         </View>
 
         <Txt v="small" c={C.muted} style={{ marginTop: space.lg }}>{t('login_terms')}</Txt>
+        <Button title={t('try_demo')} icon="storefront-outline" variant="secondary" full onPress={() => setDemo(true)} testID="try-demo" style={{ marginTop: space.lg }} />
         <View style={{ marginTop: space.xl, alignItems: 'flex-start' }}><InstallButton /></View>
       </View>
     </ScrollView>

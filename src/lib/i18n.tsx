@@ -37,6 +37,12 @@ const en = {
   copy_link: 'Copy link', link_copied: 'Link copied',
   trust_free: 'Free to use', trust_nocard: 'No card needed', trust_private: 'Private to your shop', trust_delete: 'Delete anytime',
 
+  try_demo: 'Try a demo shop — no sign-up', demo_title: 'Demo shop',
+  demo_banner: 'This is a demo shop. Bills here aren\'t saved.', demo_save_cta: 'Save your shop — free',
+  demo_tap_items: 'Tap an item to add it', demo_your_bill: 'Your bill', demo_empty: 'No items yet. Tap one above.',
+  demo_gst_incl: 'Total, including GST {amount}', demo_print: 'Print bill', demo_print_failed: 'Could not print. Try again in Chrome or Safari.',
+  demo_add_item: 'Add {name}, {price}', demo_remove_item: 'Remove one {name}',
+
   setup_title: 'Set up your shop', setup_create: 'Start a new shop', setup_create_body: 'You become the owner. You can add staff later.',
   setup_join: 'Join a shop as staff', setup_join_body: 'Use the 8-letter code from the shop owner.',
   shop_name: 'Shop name', shop_name_ph: 'e.g. Sharma General Store', create_shop: 'Create shop',
@@ -201,6 +207,12 @@ const hi: Record<Key, string> = {
   inapp_body: 'Instagram, WhatsApp या दूसरे ऐप के अंदर Google साइन-इन नहीं चलता। इस पेज को अपने फ़ोन के ब्राउज़र में खोलिए, या नीचे ईमेल से साइन-इन कीजिए — यह यहीं चल जाता है।',
   copy_link: 'लिंक कॉपी करें', link_copied: 'लिंक कॉपी हुआ',
   trust_free: 'मुफ़्त', trust_nocard: 'कार्ड की ज़रूरत नहीं', trust_private: 'सिर्फ़ आपकी दुकान तक', trust_delete: 'कभी भी डिलीट करें',
+
+  try_demo: 'डेमो दुकान आज़माएँ — साइन-अप के बिना', demo_title: 'डेमो दुकान',
+  demo_banner: 'यह डेमो दुकान है। यहाँ बने बिल सेव नहीं होते।', demo_save_cta: 'अपनी दुकान सेव करें — फ़्री',
+  demo_tap_items: 'जोड़ने के लिए सामान दबाएँ', demo_your_bill: 'आपका बिल', demo_empty: 'अभी कोई सामान नहीं। ऊपर से कोई दबाएँ।',
+  demo_gst_incl: 'कुल, जिसमें GST {amount}', demo_print: 'बिल प्रिंट करें', demo_print_failed: 'प्रिंट नहीं हो पाया। Chrome या Safari में फिर कोशिश करें।',
+  demo_add_item: '{name} जोड़ें, {price}', demo_remove_item: 'एक {name} हटाएँ',
 
   setup_title: 'अपनी दुकान सेट करें', setup_create: 'नई दुकान शुरू करें', setup_create_body: 'आप मालिक बनेंगे। स्टाफ़ बाद में जोड़ सकते हैं।',
   setup_join: 'स्टाफ़ के रूप में दुकान से जुड़ें', setup_join_body: 'दुकान मालिक से मिला 8 अक्षर का कोड डालें।',

@@ -539,6 +539,28 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await ctx.close();
 }
 
+// 12. Demo shop (no session): try it, add items, see a live total, get back to sign-in.
+{
+  const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`[demo] pageerror: ${e.message}`));
+  await page.goto(BASE + '/app');
+  await page.getByTestId('try-demo').waitFor({ timeout: 20000 });
+  await page.getByTestId('try-demo').click();
+  await page.getByTestId('demo-screen').waitFor();
+  await page.getByTestId('demo-add-0').click();
+  await page.getByTestId('demo-add-1').click();
+  const demoTotal = await text(page, 'demo-total');
+  expect(/\d/.test(demoTotal) && demoTotal.includes('₹'), `demo shop shows a live bill total (${demoTotal})`);
+  await page.getByTestId('demo-print').waitFor();
+  await shot(page, 'phone-23-demo');
+  // The "Save your shop" button returns to the sign-in screen.
+  await page.getByTestId('demo-signup').click();
+  await page.getByTestId('google-sign-in').waitFor();
+  expect(true, 'demo shop → Save your shop returns to sign-in');
+  await ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
 process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);
