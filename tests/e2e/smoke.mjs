@@ -191,6 +191,28 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   await page.waitForTimeout(800);
   expect(Number(sql(`select count(*) from items where business_id = 'aaaaaaaa-0000-0000-0000-000000000000'`)) === itemsBefore + 2, `import added 2 items (was ${itemsBefore})`);
   expect(sql(`select selling_price::int::text from items where name = 'Test Hammer Steel'`) === '250', 'imported item keeps its price');
+
+  // Inventory: turn on stock tracking for an item, then receive opening stock and see it in the Inventory screen.
+  await page.getByTestId('item-Aashirvaad Atta 10kg').click();
+  await page.getByTestId('save-item').waitFor();
+  await page.getByTestId('track-stock-on').click();
+  await page.getByTestId('item-reorder').waitFor();
+  await page.getByTestId('item-reorder').fill('10');
+  await page.getByTestId('save-item').click();
+  await page.getByTestId('items-inventory').waitFor({ timeout: 8000 });
+  expect(sql(`select track_stock::text from items where name = 'Aashirvaad Atta 10kg'`) === 'true', 'item is now tracked');
+  await page.getByTestId('items-inventory').click();
+  await page.getByTestId('stock-Aashirvaad Atta 10kg').waitFor({ timeout: 8000 });
+  await shot(page, 'laptop-10d-inventory');
+  await page.getByTestId('stock-Aashirvaad Atta 10kg').click();
+  await page.getByTestId('stock-amount').waitFor();
+  await page.getByTestId('stock-amount').fill('100');
+  await page.getByTestId('stock-note').fill('Opening count');
+  await page.getByTestId('stock-save').click();
+  await page.waitForTimeout(800);
+  expect(sql(`select stock_qty::int::text from items where name = 'Aashirvaad Atta 10kg'`) === '100', 'receiving 100 updates stock_qty');
+  expect(Number(sql(`select count(*) from stock_movements sm join items i on sm.item_id = i.id where i.name = 'Aashirvaad Atta 10kg'`)) >= 1, 'a stock movement was recorded');
+  await shot(page, 'laptop-10e-stock-sheet');
   await ctx.close();
 }
 

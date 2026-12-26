@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { View, Image, Pressable, Switch, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Screen, Field, Txt, Button, IconButton, Chips, Icon, useToast, useConfirm, color as C, space, radius, useLayout } from '../../ui';
+import { Screen, Field, Txt, Button, IconButton, Chips, Segmented, Icon, useToast, useConfirm, color as C, space, radius, useLayout } from '../../ui';
 import { useT } from '../../lib/i18n';
 import { invalidate, useQuery } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { parseAmount, rupees } from '../../lib/format';
 import { GST_RATES } from '../../lib/gstin';
+import { INVENTORY_LIVE } from '../../lib/features';
 import { shareItemPrice } from './share';
 import { Item, UNITS, createItem, updateItem, deleteItem, uploadItemImage, listItems } from './api';
 
@@ -27,6 +28,8 @@ export function ItemFormScreen({ shopId, item, onDone }: { shopId: string; item?
   const [hsn, setHsn] = useState(item?.hsn ?? '');
   const [unit, setUnit] = useState(item?.unit ?? 'pcs');
   const [incl, setIncl] = useState(item?.price_includes_gst ?? true);
+  const [trackStock, setTrackStock] = useState(item?.track_stock ?? false);
+  const [reorder, setReorder] = useState(item?.reorder_level != null ? String(item.reorder_level) : '');
   const [image, setImage] = useState<string | null>(item?.image_path ?? null);
   const [newImage, setNewImage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,6 +59,7 @@ export function ItemFormScreen({ shopId, item, onDone }: { shopId: string; item?
       const input = {
         name: name.trim(), category: (newCat.trim() || category || 'Uncategorized'), selling_price: sp!, buying_price: buying.trim() ? bp : null,
         discount_percent: d, gst_rate: gst, hsn: hsn.trim() || null, unit, price_includes_gst: incl, image_path: newImage ? item?.image_path ?? null : image,
+        ...(INVENTORY_LIVE ? { track_stock: trackStock, reorder_level: trackStock && reorder.trim() ? Number(reorder) : null } : {}),
       };
       const saved = item ? await updateItem(item.id, input) : await createItem(shopId, input);
       if (newImage) {
@@ -123,6 +127,19 @@ export function ItemFormScreen({ shopId, item, onDone }: { shopId: string; item?
           <Chips label={t('unit')} value={unit} onChange={setUnit} options={UNITS.map((u) => ({ value: u, label: u }))} />
         </View>
       </View>
+      {INVENTORY_LIVE ? (
+        <>
+          <View style={{ marginVertical: space.lg, gap: space.sm }}>
+            <Txt v="bodyStrong">{t('track_stock')}</Txt>
+            <Txt v="small" c={C.muted}>{t('track_stock_hint')}</Txt>
+            <Segmented label={t('track_stock')} value={trackStock ? 'on' : 'off'} onChange={(v) => setTrackStock(v === 'on')}
+              options={[{ value: 'off', label: t('no'), testID: 'track-stock-off' }, { value: 'on', label: t('yes'), testID: 'track-stock-on' }]} />
+          </View>
+          {trackStock ? (
+            <Field label={`${t('reorder_level')} (${t('optional')})`} value={reorder} onChangeText={setReorder} keyboardType="decimal-pad" placeholder="0" suffix={unit} hint={t('reorder_hint')} testID="item-reorder" />
+          ) : null}
+        </>
+      ) : null}
     </Screen>
   );
 }

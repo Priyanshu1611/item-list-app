@@ -5,12 +5,13 @@ import { useI18n } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { isValidGstin } from '../../lib/gstin';
+import { INVENTORY_LIVE } from '../../lib/features';
 import { shareText } from '../../lib/share';
 import { StatePicker } from '../parties/StatePicker';
 import { Shop, Role, listMembers, removeMember, newJoinCode, prettyCode, updateShop } from './api';
 
-export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstReport, onReports, onPlans }: {
-  shop: Shop; role: Role; email: string; onChanged: () => Promise<void>; onSignOut: () => void; onGstReport: () => void; onReports: () => void; onPlans: () => void;
+export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstReport, onReports, onInventory, onPlans }: {
+  shop: Shop; role: Role; email: string; onChanged: () => Promise<void>; onSignOut: () => void; onGstReport: () => void; onReports: () => void; onInventory?: () => void; onPlans: () => void;
 }) {
   const { t, lang, setLang } = useI18n();
   const toast = useToast();
@@ -107,6 +108,7 @@ export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstRepor
         </Group>
       ) : null}
       <Group title={t('reports')}>
+        {INVENTORY_LIVE && onInventory ? <Row title={t('inv_title')} icon="warehouse" onPress={onInventory} chevron testID="open-inventory" /> : null}
         <Row title={t('reports')} icon="chart-box-outline" onPress={onReports} chevron testID="open-reports" />
         <Row title={t('gst_report')} icon="file-chart-outline" onPress={onGstReport} chevron testID="open-gst-report" />
         <Row title={t('plan_title')} icon="crown-outline" onPress={onPlans} chevron testID="open-plans" />

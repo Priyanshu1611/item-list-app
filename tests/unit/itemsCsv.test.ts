@@ -68,3 +68,29 @@ test('import treats "No"/"exclusive" as GST-exclusive', () => {
   assert.equal(inputs[0].price_includes_gst, false);
   assert.equal(inputs[1].price_includes_gst, true);
 });
+
+import { stockToCsv } from '../../src/modules/catalog/itemsCsv.ts';
+import { isLowStock, isOutOfStock } from '../../src/modules/catalog/stockLogic.ts';
+
+const mk = (over = {}) => ({ name: 'Rice', unit: 'kg', stock_qty: 10, reorder_level: null, buying_price: null, track_stock: true, ...over }) as any;
+
+test('stockToCsv: owner version adds a stock-value column', () => {
+  const csv = stockToCsv([mk({ stock_qty: 4, buying_price: 25 })], { withValue: true });
+  const rows = parseCsv(csv);
+  assert.deepEqual(rows[0], ['Name', 'Unit', 'In stock', 'Reorder level', 'Stock value']);
+  assert.deepEqual(rows[1], ['Rice', 'kg', '4', '', '100']);
+});
+
+test('stockToCsv: staff version omits the value column', () => {
+  const rows = parseCsv(stockToCsv([mk({ reorder_level: 5 })], {}));
+  assert.deepEqual(rows[0], ['Name', 'Unit', 'In stock', 'Reorder level']);
+  assert.deepEqual(rows[1], ['Rice', 'kg', '10', '5']);
+});
+
+test('isLowStock / isOutOfStock respect track_stock and reorder level', () => {
+  assert.equal(isOutOfStock(mk({ stock_qty: 0 })), true);
+  assert.equal(isOutOfStock(mk({ stock_qty: 0, track_stock: false })), false);
+  assert.equal(isLowStock(mk({ stock_qty: 3, reorder_level: 5 })), true);
+  assert.equal(isLowStock(mk({ stock_qty: 6, reorder_level: 5 })), false);
+  assert.equal(isLowStock(mk({ stock_qty: 3, reorder_level: null })), false);
+});

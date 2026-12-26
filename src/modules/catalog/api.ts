@@ -6,17 +6,28 @@ export interface Item {
   selling_price: number; discount_percent: number; image_path: string | null;
   hsn: string | null; gst_rate: number; unit: string; price_includes_gst: boolean;
   created_at: string; updated_at: string;
+  /** Inventory (migration 023). track_stock off = not counted; stock_qty may go negative. */
+  track_stock: boolean; stock_qty: number; reorder_level: number | null;
   /** Only present for the owner. Staff read items through items_staff_view, which has no cost column. */
   buying_price?: number | null;
 }
 
-export type ItemInput = Pick<Item, 'name' | 'category' | 'selling_price' | 'discount_percent' | 'hsn' | 'gst_rate' | 'unit' | 'price_includes_gst' | 'image_path'> & { buying_price?: number | null };
+export type ItemInput = Pick<Item, 'name' | 'category' | 'selling_price' | 'discount_percent' | 'hsn' | 'gst_rate' | 'unit' | 'price_includes_gst' | 'image_path'>
+  & { buying_price?: number | null; track_stock?: boolean; reorder_level?: number | null };
+
+export type StockKind = 'opening' | 'purchase' | 'sale' | 'adjust' | 'return' | 'cancel';
+export interface StockMovement {
+  id: string; item_id: string; qty_change: number; kind: StockKind;
+  note: string | null; source_kind: string | null; source_ref: string | null; created_at: string;
+}
 
 export const UNITS = ['pcs', 'kg', 'g', 'ltr', 'ml', 'mtr', 'box', 'pack', 'dozen', 'bag', 'set', 'pair'] as const;
 
 const num = (v: unknown) => (v === null || v === undefined ? v : Number(v));
 function normalise(r: any): Item {
-  return { ...r, selling_price: Number(r.selling_price), discount_percent: Number(r.discount_percent ?? 0), gst_rate: Number(r.gst_rate ?? 0), buying_price: num(r.buying_price) as any };
+  return { ...r, selling_price: Number(r.selling_price), discount_percent: Number(r.discount_percent ?? 0), gst_rate: Number(r.gst_rate ?? 0),
+    track_stock: !!r.track_stock, stock_qty: Number(r.stock_qty ?? 0), reorder_level: num(r.reorder_level ?? null) as number | null,
+    buying_price: num(r.buying_price) as any };
 }
 
 export async function listItems(businessId: string, role: Role): Promise<Item[]> {
@@ -66,6 +77,23 @@ export async function uploadItemImage(businessId: string, itemId: string, uri: s
   const { data } = supabase.storage.from('item-images').getPublicUrl(path);
   return `${data.publicUrl}?v=${Date.now()}`;
 }
+
+/** Record a manual stock change (receive, opening, adjust, return). qtyChange is a delta: + in, − out. */
+export async function adjustStock(itemId: string, qtyChange: number, kind: Exclude<StockKind, 'sale' | 'cancel'>, note?: string | null): Promise<Item> {
+  const { data, error } = await supabase.rpc('adjust_stock', { p_item: itemId, p_qty: qtyChange, p_kind: kind, p_note: note ?? null });
+  if (error) throw error;
+  return normalise(data);
+}
+
+/** Stock history for one item, newest first. */
+export async function listStockMovements(itemId: string): Promise<StockMovement[]> {
+  const { data, error } = await supabase.from('stock_movements').select('id,item_id,qty_change,kind,note,source_kind,source_ref,created_at')
+    .eq('item_id', itemId).order('created_at', { ascending: false }).limit(200);
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ ...r, qty_change: Number(r.qty_change) }));
+}
+
+export { isLowStock, isOutOfStock } from './stockLogic';
 
 /** Price the customer pays after the item's own discount. */
 export const priceAfterDiscount = (i: Pick<Item, 'selling_price' | 'discount_percent'>) =>

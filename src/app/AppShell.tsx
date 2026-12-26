@@ -20,6 +20,7 @@ import { NewPurchaseScreen } from '../modules/purchases/NewPurchaseScreen';
 import { ReportsScreen } from '../modules/billing/ReportsScreen';
 import { ItemsScreen } from '../modules/catalog/ItemsScreen';
 import { ItemFormScreen } from '../modules/catalog/ItemFormScreen';
+import { InventoryScreen } from '../modules/catalog/InventoryScreen';
 import { ShopScreen } from '../modules/shop/ShopScreen';
 import { getParty } from '../modules/parties/api';
 import { UpgradeScreen } from '../modules/plan/UpgradeScreen';
@@ -39,7 +40,7 @@ const SECTION: Record<string, Tab> = {
   home: 'home',
   bills: 'bills', bill: 'bills', estimate: 'bills', gst: 'bills',
   khata: 'khata', party: 'khata', newpurchase: 'khata',
-  items: 'items', item: 'items',
+  items: 'items', item: 'items', inventory: 'items',
   shop: 'shop', reports: 'shop', upgrade: 'shop',
   newbill: 'home',
 };
@@ -60,6 +61,7 @@ function Screens({ route }: { route: Route }) {
   const newPurchase = (supplierId?: string) => nav.push({ name: 'newpurchase', params: { supplierId } });
   const gst = () => nav.push({ name: 'gst' });
   const reports = () => nav.push({ name: 'reports' });
+  const inventory = () => nav.push({ name: 'inventory' });
 
   switch (route.name) {
     case 'home':
@@ -84,13 +86,15 @@ function Screens({ route }: { route: Route }) {
     case 'newpurchase':
       return <NewPurchaseRoute supplierId={p.supplierId} />;
     case 'items':
-      return <ItemsScreen shopId={s.shopId} role={s.role} onAdd={() => nav.push({ name: 'item' })} onEdit={(item) => nav.push({ name: 'item', params: { item } })} />;
+      return <ItemsScreen shopId={s.shopId} role={s.role} onAdd={() => nav.push({ name: 'item' })} onEdit={(item) => nav.push({ name: 'item', params: { item } })} onInventory={inventory} />;
     case 'item':
       return <ItemFormScreen shopId={s.shopId} item={p.item} onDone={() => { invalidate('items'); nav.back(); }} />;
+    case 'inventory':
+      return <InventoryScreen shopId={s.shopId} role={s.role} onBack={nav.back} />;
     case 'upgrade':
       return <UpgradeScreen shopId={s.shopId} onBack={nav.back} />;
     case 'shop':
-      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} onReports={reports} onPlans={() => nav.push({ name: 'upgrade' })} />;
+      return <ShopScreen shop={s.shop} role={s.role} email={s.profile.email} onChanged={s.refresh} onSignOut={s.signOut} onGstReport={gst} onReports={reports} onInventory={inventory} onPlans={() => nav.push({ name: 'upgrade' })} />;
     default:
       return null;
   }

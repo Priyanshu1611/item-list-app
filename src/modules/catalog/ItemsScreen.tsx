@@ -6,12 +6,13 @@ import { useQuery, invalidate } from '../../lib/query';
 import { friendlyError } from '../../lib/errors';
 import { rupees, todayIST } from '../../lib/format';
 import { downloadText, pickTextFile, canPickFile } from '../../lib/fileio';
+import { INVENTORY_LIVE } from '../../lib/features';
 import { shareItemPrice } from './share';
 import type { Role } from '../shop/api';
-import { Item, listItems, createItems, priceAfterDiscount } from './api';
+import { Item, listItems, createItems, priceAfterDiscount, isLowStock, isOutOfStock } from './api';
 import { itemsToCsv, itemsCsvTemplate, parseItemsCsv, ParsedItems } from './itemsCsv';
 
-export function ItemsScreen({ shopId, role, onAdd, onEdit }: { shopId: string; role: Role; onAdd: () => void; onEdit: (item: Item) => void }) {
+export function ItemsScreen({ shopId, role, onAdd, onEdit, onInventory }: { shopId: string; role: Role; onAdd: () => void; onEdit: (item: Item) => void; onInventory?: () => void }) {
   const t = useT();
   const { wide } = useLayout();
   const { data, loading, error, reload, refreshing } = useQuery(`items:${shopId}:${role}`, () => listItems(shopId, role));
@@ -57,6 +58,7 @@ export function ItemsScreen({ shopId, role, onAdd, onEdit }: { shopId: string; r
       actions={isAdmin ? <Button title={t('add_item')} icon="plus" size={wide ? 'md' : 'sm'} onPress={onAdd} testID="add-item" /> : null}>
       <Field label={t('search_item_list')} value={q} onChangeText={setQ} returnKeyType="search" compact testID="items-search" />
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        {INVENTORY_LIVE && onInventory ? <Button title={t('inv_title')} icon="warehouse" variant="secondary" size="sm" onPress={onInventory} testID="items-inventory" /> : null}
         {isAdmin ? <Button title={t('import_excel')} icon="file-upload-outline" variant="secondary" size="sm" onPress={startImport} testID="items-import" /> : null}
         <Button title={t('export_excel')} icon="file-download-outline" variant="secondary" size="sm" onPress={exportCsv} testID="items-export" />
       </View>
@@ -68,8 +70,11 @@ export function ItemsScreen({ shopId, role, onAdd, onEdit }: { shopId: string; r
         <Group>
           {shown.map((i, idx) => {
             const after = priceAfterDiscount(i);
+            const stockLabel = INVENTORY_LIVE && i.track_stock
+              ? (isOutOfStock(i) ? t('stk_out') : t('inv_in_stock_n', { n: i.stock_qty, unit: i.unit }) + (isLowStock(i) ? `  ·  ${t('stk_low')}` : ''))
+              : null;
             const sub = [i.category, i.unit, i.gst_rate ? `GST ${i.gst_rate}%` : null,
-              isAdmin && i.buying_price != null ? t('cost', { amount: rupees(i.buying_price) }) : null].filter(Boolean).join('  ·  ');
+              isAdmin && i.buying_price != null ? t('cost', { amount: rupees(i.buying_price) }) : null, stockLabel].filter(Boolean).join('  ·  ');
             return (
               <View key={i.id}>
                 {idx > 0 ? <Divider inset={space.lg} /> : null}

@@ -23,6 +23,18 @@ export function itemsToCsv(items: Item[], opts: { withCost?: boolean } = {}): st
   return toCsv([header, ...rows]);
 }
 
+/** Export a stock snapshot. withValue adds the owner-only stock value (qty × buying price). */
+export function stockToCsv(items: Item[], opts: { withValue?: boolean } = {}): string {
+  const header = ['Name', 'Unit', 'In stock', 'Reorder level'];
+  if (opts.withValue) header.push('Stock value');
+  const rows = items.map((i) => {
+    const base: (string | number)[] = [i.name, i.unit ?? 'pcs', i.stock_qty, i.reorder_level ?? ''];
+    if (opts.withValue) base.push(i.buying_price != null ? Math.round(i.stock_qty * i.buying_price * 100) / 100 : '');
+    return base;
+  });
+  return toCsv([header, ...rows]);
+}
+
 /** A ready-to-fill template with the headers and one example row. */
 export function itemsCsvTemplate(): string {
   return toCsv([[...HEADERS], ['Aashirvaad Atta 10kg', 'Grocery', 550, 0, 5, '1101', 'bag', 'Yes']]);

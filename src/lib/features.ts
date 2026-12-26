@@ -15,3 +15,12 @@ export const PURCHASES_LIVE = true;
  * back once it's been fixed and retested.
  */
 export const VOICE_BILL_LIVE = false;
+
+/**
+ * INVENTORY_LIVE: stock tracking (migration 023 — stock_movements table, the
+ * sale/cancel triggers and the adjust_stock RPC). Live as of 2026-12-26:
+ * migration 023 is applied to production and this flow is turned on. It was
+ * only turned on in the same change that applied 023, so prod code never ran
+ * against a schema without these objects.
+ */
+export const INVENTORY_LIVE = true;
