@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setup services · MyDukanBook · दुकान सेटअप सेवाएँ</title>
+<meta name="description" content="Get your shop on Google Maps (₹499) or a ready-made MyDukanBook setup from your rate list (₹299). Pay only after the work is done. दुकान सेटअप सेवाएँ, पैसा काम पूरा होने के बाद।">
+<link rel="canonical" href="https://mydukanbook.pages.dev/services/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Shop setup services · MyDukanBook">
+<meta property="og:description" content="Get your shop on Google Maps (₹499) or a ready-made MyDukanBook setup (₹299). Pay only after the work is done.">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/services/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; max-width: 1100px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.full { width: 100%; }
+.btn:disabled { opacity: .55; cursor: default; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 28px 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.intro { color: var(--ink-soft); margin: 0 0 18px; max-width: 46em; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 16px; background: var(--brand-wash); color: var(--brand-deep); border-radius: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; margin: 0 0 22px; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+.cards { display: grid; gap: 18px; }
+@media (min-width: 740px) { .cards { grid-template-columns: 1fr 1fr; align-items: start; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card .price { display: inline-block; background: var(--mint); color: var(--brand-deep); font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 15px; margin-bottom: 10px; }
+.card h2 { font-size: 22px; margin: 0 0 6px; font-weight: 700; line-height: 1.2; }
+.card .desc { color: var(--ink-soft); margin: 0 0 12px; }
+.card ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; }
+.card li { position: relative; padding-left: 24px; color: var(--ink-soft); font-size: 15.5px; }
+.card li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--brand); font-weight: 700; }
+.paynote { background: var(--sunk); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+label .opt { font-weight: 400; color: var(--muted); }
+input { font: 400 16px/1.35 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; min-height: 46px; width: 100%; }
+input:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"] { border-color: var(--lena); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msg { font-size: 14px; font-weight: 600; min-height: 1.2em; margin: 6px 0 0; }
+.msg.err { color: var(--lena); } .msg.ok { color: var(--brand-deep); }
+.made { color: var(--muted); font-size: 14px; margin: 24px 0; }
+footer { border-top: 1px solid var(--line); margin-top: 20px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; height: auto; padding: 18px 16px; color: var(--muted); font-size: 14px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="intro" data-t="intro"></p>
+
+  <div class="trust">
+    <span>✓ <span data-t="t_pay"></span></span>
+    <span>✓ <span data-t="t_refund"></span></span>
+    <span>✓ <span data-t="t_online"></span></span>
+  </div>
+
+  <div class="cards">
+    <!-- Google Maps -->
+    <section class="card">
+      <span class="price">₹499 · <span data-t="once"></span></span>
+      <h2 data-t="gm_title"></h2>
+      <p class="desc" data-t="gm_desc"></p>
+      <ul>
+        <li data-t="gm_1"></li>
+        <li data-t="gm_2"></li>
+        <li data-t="gm_3"></li>
+      </ul>
+      <p class="paynote" data-t="paynote"></p>
+      <form class="svc-form" data-service="google_maps" novalidate>
+        <label><span data-t="f_name"></span> <span class="opt" data-t="req"></span><input name="name" maxlength="60" autocomplete="name" data-ph="ph_name"></label>
+        <label><span data-t="f_shop"></span> <span class="opt" data-t="req"></span><input name="shop" maxlength="80" autocomplete="organization" data-ph="ph_shop"></label>
+        <label><span data-t="f_city"></span> <span class="opt" data-t="opt"></span><input name="city" maxlength="60" autocomplete="address-level2" data-ph="ph_city"></label>
+        <label><span data-t="f_email"></span> <span class="opt" data-t="req"></span><input name="email" type="email" maxlength="120" autocomplete="email" data-ph="ph_email"></label>
+        <label><span data-t="f_phone"></span> <span class="opt" data-t="opt"></span><input name="phone" type="tel" maxlength="20" autocomplete="tel" data-ph="ph_phone"></label>
+        <label class="hp" aria-hidden="true"><span>Leave empty</span><input name="website" tabindex="-1" autocomplete="off"></label>
+        <button type="submit" class="btn primary full" data-t="gm_cta"></button>
+        <p class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Ready-made setup -->
+    <section class="card">
+      <span class="price">₹299 · <span data-t="once"></span></span>
+      <h2 data-t="su_title"></h2>
+      <p class="desc" data-t="su_desc"></p>
+      <ul>
+        <li data-t="su_1"></li>
+        <li data-t="su_2"></li>
+        <li data-t="su_3"></li>
+      </ul>
+      <p class="paynote" data-t="paynote"></p>
+      <form class="svc-form" data-service="shop_setup" novalidate>
+        <label><span data-t="f_name"></span> <span class="opt" data-t="req"></span><input name="name" maxlength="60" autocomplete="name" data-ph="ph_name"></label>
+        <label><span data-t="f_shop"></span> <span class="opt" data-t="req"></span><input name="shop" maxlength="80" autocomplete="organization" data-ph="ph_shop"></label>
+        <label><span data-t="f_city"></span> <span class="opt" data-t="opt"></span><input name="city" maxlength="60" autocomplete="address-level2" data-ph="ph_city"></label>
+        <label><span data-t="f_email"></span> <span class="opt" data-t="req"></span><input name="email" type="email" maxlength="120" autocomplete="email" data-ph="ph_email"></label>
+        <label><span data-t="f_phone"></span> <span class="opt" data-t="opt"></span><input name="phone" type="tel" maxlength="20" autocomplete="tel" data-ph="ph_phone"></label>
+        <label class="hp" aria-hidden="true"><span>Leave empty</span><input name="website" tabindex="-1" autocomplete="off"></label>
+        <button type="submit" class="btn primary full" data-t="su_cta"></button>
+        <p class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <p class="made"><span data-t="made_q"></span> <a href="/app?utm_source=services&amp;utm_campaign=services" data-t="made_a"></a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var en = {
+    h1: 'Shop setup services',
+    intro: 'Short on time? Let our team set things up for you. You pay only after the work is done.',
+    t_pay: 'Pay only after the work is done', t_refund: 'Not happy? Full refund', t_online: 'Done online, PAN-India',
+    once: 'one time',
+    gm_title: 'Get your shop on Google Maps',
+    gm_desc: 'We build and set up your Google Business Profile so nearby customers find you when they search.',
+    gm_1: 'Profile with your photos, hours, category and address',
+    gm_2: 'You just do Google’s quick phone verification',
+    gm_3: 'MyDukanBook billing setup included free',
+    gm_cta: 'Order Google Maps setup — ₹499',
+    su_title: 'Ready-made shop setup',
+    su_desc: 'Send a photo of your rate list and we build your whole shop in MyDukanBook, ready to bill.',
+    su_1: 'Every item added with GST and HSN',
+    su_2: 'Your logo and printer settings set up',
+    su_3: 'Usually ready within 1–2 days',
+    su_cta: 'Order shop setup — ₹299',
+    paynote: 'No payment now. Once the work is done, we send you a UPI link to pay.',
+    f_name: 'Your name', f_shop: 'Shop name', f_city: 'City', f_email: 'Email', f_phone: 'Phone / WhatsApp',
+    req: '(required)', opt: '(optional)',
+    ph_name: 'e.g. Ramesh Kumar', ph_shop: 'e.g. Sharma Hardware', ph_city: 'e.g. Pune', ph_email: 'you@example.com', ph_phone: '10-digit number',
+    e_name: 'Please enter your name.', e_email: 'Please enter a valid email.', e_phone: 'Please check the phone number.',
+    sending: 'Sending…', ok: 'Thanks! We’ll reach out by email to start. Payment only after it’s done.', fail: 'Could not send right now. Please try again in a bit.',
+    made_q: 'Rather do it yourself?', made_a: 'Start free on MyDukanBook'
+  };
+  var hi = {
+    h1: 'दुकान सेटअप सेवाएँ',
+    intro: 'समय नहीं है? हमारी टीम आपके लिए सब सेट कर देगी। पैसा सिर्फ़ काम पूरा होने के बाद।',
+    t_pay: 'पैसा सिर्फ़ काम पूरा होने के बाद', t_refund: 'खुश नहीं? पूरा रिफंड', t_online: 'ऑनलाइन, पूरे भारत में',
+    once: 'एक बार',
+    gm_title: 'अपनी दुकान Google Maps पर लाइए',
+    gm_desc: 'हम आपकी Google Business प्रोफ़ाइल बनाकर सेट करते हैं ताकि आसपास के ग्राहक सर्च करने पर आपको पाएँ।',
+    gm_1: 'आपकी फ़ोटो, समय, कैटेगरी और पते के साथ प्रोफ़ाइल',
+    gm_2: 'बस Google का छोटा फ़ोन वेरिफ़िकेशन आप करते हैं',
+    gm_3: 'MyDukanBook बिलिंग सेटअप मुफ़्त शामिल',
+    gm_cta: 'Google Maps सेटअप — ₹499',
+    su_title: 'दुकान का पूरा सेटअप तैयार',
+    su_desc: 'अपनी रेट लिस्ट की फ़ोटो भेजिए, हम आपकी पूरी दुकान MyDukanBook में बना देते हैं, बिल बनाने के लिए तैयार।',
+    su_1: 'हर आइटम GST और HSN के साथ जोड़ा जाता है',
+    su_2: 'आपका लोगो और प्रिंटर सेटिंग सेट',
+    su_3: 'आमतौर पर 1–2 दिन में तैयार',
+    su_cta: 'दुकान सेटअप — ₹299',
+    paynote: 'अभी कोई भुगतान नहीं। काम पूरा होने पर हम आपको भुगतान के लिए UPI लिंक भेजते हैं।',
+    f_name: 'आपका नाम', f_shop: 'दुकान का नाम', f_city: 'शहर', f_email: 'ईमेल', f_phone: 'फ़ोन / WhatsApp',
+    req: '(ज़रूरी)', opt: '(वैकल्पिक)',
+    ph_name: 'जैसे रमेश कुमार', ph_shop: 'जैसे शर्मा हार्डवेयर', ph_city: 'जैसे पुणे', ph_email: 'you@example.com', ph_phone: '10 अंकों का नंबर',
+    e_name: 'कृपया अपना नाम लिखिए।', e_email: 'कृपया सही ईमेल लिखिए।', e_phone: 'कृपया फ़ोन नंबर जाँचिए।',
+    sending: 'भेजा जा रहा है…', ok: 'धन्यवाद! हम शुरू करने के लिए ईमेल पर संपर्क करेंगे। भुगतान सिर्फ़ काम पूरा होने के बाद।', fail: 'अभी भेज नहीं पाए। थोड़ी देर में फिर कोशिश कीजिए।',
+    made_q: 'खुद करना चाहते हैं?', made_a: 'MyDukanBook पर मुफ़्त शुरू कीजिए'
+  };
+  var dict = hi, lang = 'hi';
+  function apply(l) {
+    lang = (l === 'en') ? 'en' : 'hi'; dict = (lang === 'en') ? en : hi;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (dict[k] != null) el.textContent = dict[k]; });
+    document.querySelectorAll('[data-ph]').forEach(function (el) { var k = el.getAttribute('data-ph'); if (dict[k] != null) el.setAttribute('placeholder', dict[k]); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+  }
+  // Hindi-first: an explicit ?lang wins; then the saved choice; then WhatsApp/Instagram
+  // arrivals and Hindi phones default to Hindi; else Hindi anyway (this page is Hindi-first).
+  var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var explicit = q.get('lang'), utmSrc = (q.get('utm_source') || '').toLowerCase();
+  var start, persist = false;
+  if (explicit === 'hi' || explicit === 'en') { start = explicit; persist = true; }
+  else if (saved === 'hi' || saved === 'en') { start = saved; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { start = 'hi'; persist = true; }
+  else { start = /^hi\b/i.test(navigator.language || '') ? 'hi' : 'hi'; }
+  if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+  apply(start);
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); try { localStorage.setItem('pl.lang', lang); } catch (e) {} });
+  });
+
+  // Order forms → demo_requests (public insert, with a `service` column). No payment is taken here.
+  var API = 'https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var off = /^(localhost|127\.)/.test(location.hostname);
+  function utm() {
+    var u = {};
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) u[k] = v.slice(0, 80); });
+    try { if (u.utm_source) sessionStorage.setItem('mdb.utm', JSON.stringify(u)); else u = JSON.parse(sessionStorage.getItem('mdb.utm') || '{}'); } catch (e) {}
+    return u;
+  }
+  document.querySelectorAll('.svc-form').forEach(function (form) {
+    var svc = form.dataset.service, msg = form.querySelector('.msg'), btn = form.querySelector('button[type=submit]');
+    function say(k, cls) { msg.textContent = dict[k]; msg.className = 'msg ' + (cls || ''); }
+    form.addEventListener('focusin', function () { if (window.mdbJourney) window.mdbJourney('lead_open', 'session'); }, { once: true });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim();
+      var phone = f.phone.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+      var nameOk = name.length >= 2, emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), phoneOk = !phone || /^[6-9]\d{9}$/.test(phone);
+      f.name.setAttribute('aria-invalid', String(!nameOk)); f.email.setAttribute('aria-invalid', String(!emailOk)); f.phone.setAttribute('aria-invalid', String(!phoneOk));
+      if (!nameOk) { say('e_name', 'err'); f.name.focus(); return; }
+      if (!emailOk) { say('e_email', 'err'); f.email.focus(); return; }
+      if (!phoneOk) { say('e_phone', 'err'); f.phone.focus(); return; }
+      if (f.website.value) { say('ok', 'ok'); form.reset(); return; } // honeypot
+      var u = utm();
+      var body = { service: svc, name: name, email: email, phone: phone || null,
+        shop_name: f.shop.value.trim() || null, city: f.city.value.trim() || null,
+        question: 'Service order: ' + svc, lang: lang,
+        utm_source: u.utm_source || null, utm_campaign: u.utm_campaign || null };
+      if (off) { say('ok', 'ok'); form.reset(); return; }
+      btn.disabled = true; say('sending');
+      fetch(API + 'demo_requests', { method: 'POST', keepalive: true, body: JSON.stringify(body),
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); say('ok', 'ok'); form.reset();
+          if (window.mdbJourney) window.mdbJourney('service_order'); })
+        .catch(function () { say('fail', 'err'); })
+        .then(function () { btn.disabled = false; });
+    });
+  });
+})();
+</script>
+</body>
+</html>

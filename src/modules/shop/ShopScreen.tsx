@@ -112,6 +112,7 @@ export function ShopScreen({ shop, role, email, onChanged, onSignOut, onGstRepor
         <Row title={t('reports')} icon="chart-box-outline" onPress={onReports} chevron testID="open-reports" />
         <Row title={t('gst_report')} icon="file-chart-outline" onPress={onGstReport} chevron testID="open-gst-report" />
         <Row title={t('plan_title')} icon="crown-outline" onPress={onPlans} chevron testID="open-plans" />
+        <Row title={t('services_title')} icon="storefront-outline" onPress={() => Linking.openURL('https://mydukanbook.pages.dev/services/')} chevron testID="open-services" />
         <Row title={t('suggest_feature')} icon="lightbulb-outline" onPress={() => Linking.openURL('https://mydukanbook.pages.dev/ideas/')} chevron testID="open-ideas" />
       </Group>
       <Group title={t('account')}>

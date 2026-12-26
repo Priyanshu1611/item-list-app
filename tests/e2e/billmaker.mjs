@@ -109,6 +109,31 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `ideas board sends nothing offline (${sent.join(', ')})`);
   await ctx.close();
 }
+// Paid services (/services): Hindi-first, two order cards, offline the form shows a thank-you and sends nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[services] pageerror ${e.message}`));
+  await page.goto(BASE + '/services/');
+  await page.locator('.svc-form').first().waitFor();
+  expect((await page.locator('.card').count()) === 2, 'services: shows both service cards');
+  const bodyText = await page.locator('main').innerText();
+  expect(bodyText.includes('₹499') && bodyText.includes('₹299'), 'services: shows ₹499 and ₹299 prices');
+  expect((await page.evaluate(() => document.documentElement.lang)) === 'hi', 'services: defaults to Hindi');
+  expect((await page.locator('h1').innerText()).trim().length > 0, 'services: Hindi heading renders');
+  const form = page.locator('.svc-form').first();
+  await form.locator('[name=name]').fill('Ramesh Kumar');
+  await form.locator('[name=email]').fill('ramesh@example.com');
+  await form.locator('button[type=submit]').click();
+  await page.waitForFunction(() => { const m = document.querySelector('.svc-form .msg'); return m && m.classList.contains('ok') && m.textContent.trim().length > 0; });
+  expect(true, 'services: submitting an order shows a thank-you');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'services: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-24-services.png`, fullPage: true });
+  expect(sent.length === 0, `services page sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
 process.exit(problems.length ? 1 : 0);
