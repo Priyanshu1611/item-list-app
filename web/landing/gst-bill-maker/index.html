@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free GST bill maker online, no sign-up · GST बिल मेकर · MyDukanBook</title>
+<meta name="description" content="Make a GST tax invoice or plain bill free in your browser. CGST, SGST and IGST worked out for you, print or save as PDF, send on WhatsApp. No sign-up. मुफ़्त GST बिल बनाइए, बिना साइन-अप।">
+<link rel="canonical" href="https://mydukanbook.pages.dev/gst-bill-maker/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Free GST bill maker, no sign-up">
+<meta property="og:description" content="GST or plain bill in your browser. Print, PDF or WhatsApp. Your bill details stay on your device.">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/gst-bill-maker/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 28px 0 8px; }
+.intro { color: var(--ink-soft); margin: 0 0 6px; max-width: 46em; }
+.private { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 6px 0 20px; }
+.layout { display: grid; gap: 18px; align-items: start; }
+.panel { background: var(--surface); border-radius: 14px; padding: 18px; }
+.panel h2 { font-size: 19px; margin: 0 0 12px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label small { font-weight: 400; }
+label { display: grid; gap: 3px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+input, select { font: 400 16px/1.3 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"] { border-color: var(--lena); }
+.err { color: var(--lena); font-size: 13px; font-weight: 600; min-height: 0; }
+.seg { display: flex; background: var(--sunk); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; text-align: center; padding: 9px 6px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+.seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); }
+.item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: repeat(6, 1fr); align-items: end; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item .name { grid-column: 1 / 5; } .item .hsn { grid-column: 5 / 7; }
+.item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: span 2; }
+.item .incl { grid-column: 1 / 5; display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 15px; }
+.item .incl input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.item .line { grid-column: 5 / 7; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
+.item .rm { grid-column: 1 / -1; justify-self: start; }
+.totals { position: sticky; top: 12px; border-top: 6px solid var(--mint); }
+.tr { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.grand { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; font-weight: 700; }
+.grand b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.words { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.actions { display: grid; gap: 8px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi { margin: 26px 0; background: var(--surface); border-radius: 14px; padding: 18px; }
+.hi h2 { margin: 0 0 6px; font-size: 22px; }
+.hi p { margin: 0; color: var(--ink-soft); }
+.faq { margin: 0 0 30px; }
+.faq h2 { font-size: 24px; }
+details { background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+footer { border-top: 1px solid var(--line); padding: 20px 0; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.made { text-align: center; color: var(--faint); font-size: 14px; margin: 0 0 18px; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 1.6fr 1fr; }
+  .item { grid-template-columns: 2.6fr 1.1fr 0.8fr 1.1fr 1.1fr 0.8fr 1fr; }
+  .item .name, .item .hsn, .item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: auto; }
+  .item .incl { grid-column: 1 / 5; } .item .line { grid-column: 5 / 8; }
+}
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } .top .login { display: none; } }
+[hidden] { display: none !important; }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this GST bill maker really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no sign-up and no charge. The bill is made in your browser."}},
+{"@type":"Question","name":"Is my bill data sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Your shop and bill details stay on your device. Only your shop details are kept in this browser so you don't have to type them again. We only count page visits, without any bill details."}},
+{"@type":"Question","name":"How is CGST, SGST or IGST decided?","acceptedAnswer":{"@type":"Answer","text":"When the customer's state is the same as your shop's state, the tax is split into CGST and SGST. When it is a different state, IGST is charged. If you leave the customer's state empty, your shop's state is used."}},
+{"@type":"Question","name":"Does it keep a record of my bills?","acceptedAnswer":{"@type":"Answer","text":"No. Each bill is made once and printed or shared. To save bills with their own numbering and keep an udhaar khata, use the free MyDukanBook app."}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <a class="btn small login" href="/app?utm_source=billmaker&amp;utm_campaign=madewith">Login</a>
+  <a class="btn small primary" href="/app?utm_source=billmaker&amp;utm_campaign=madewith">Start free</a>
+</div></header>
+
+<main class="wrap">
+  <h1>Free GST bill maker</h1>
+  <p class="intro">Make a GST tax invoice or a plain bill in your browser. CGST and SGST, or IGST for another state, are worked out for you. Print it, save it as a PDF, or send it on WhatsApp. No sign-up.</p>
+  <span class="private">Your bill details stay on this device. Nothing is sent to us.</span>
+
+  <form id="f" class="layout" autocomplete="on" novalidate>
+    <div style="display:grid;gap:18px">
+      <section class="panel" aria-labelledby="h-shop">
+        <h2 id="h-shop">Your shop</h2>
+        <div class="fields">
+          <label class="full">Shop or business name<input name="s_name" required maxlength="80" autocomplete="organization"></label>
+          <label><span>GSTIN <small>(leave empty for a plain bill)</small></span><input name="s_gstin" maxlength="15" autocapitalize="characters" placeholder="09ABCDE1234F1Z5"><span class="err" id="e_s_gstin"></span></label>
+          <label>State<select name="s_state"></select></label>
+          <label class="full">Address<input name="s_address" maxlength="160" autocomplete="street-address"></label>
+          <label>Phone<input name="s_phone" maxlength="15" inputmode="tel" autocomplete="tel"></label>
+          <label><span>UPI ID <small>(adds a pay QR when unpaid)</small></span><input name="s_upi" maxlength="80" placeholder="shopname@upi" autocapitalize="none"><span class="err" id="e_s_upi"></span></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-bill">
+        <h2 id="h-bill">Bill</h2>
+        <div class="fields">
+          <div class="full seg" role="radiogroup" aria-label="Bill type">
+            <label><input type="radio" name="kind" value="gst" checked><span>GST tax invoice</span></label>
+            <label><input type="radio" name="kind" value="non_gst"><span>Plain bill (no GST)</span></label>
+          </div>
+          <label>Bill number<input name="number" maxlength="16" required></label>
+          <label>Date<input name="date" type="date" required></label>
+          <label>Customer name<input name="b_name" maxlength="80"></label>
+          <label>Customer phone<input name="b_phone" maxlength="15" inputmode="tel"></label>
+          <label class="gstonly"><span>Customer GSTIN <small>(for business customers)</small></span><input name="b_gstin" maxlength="15" autocapitalize="characters"><span class="err" id="e_b_gstin"></span></label>
+          <label class="gstonly">Customer state<select name="b_state"></select></label>
+          <label class="full">Customer address<input name="b_address" maxlength="160"></label>
+          <div class="full seg" role="radiogroup" aria-label="Payment">
+            <label><input type="radio" name="paid" value="yes" checked><span>Paid</span></label>
+            <label><input type="radio" name="paid" value="no"><span>Not paid yet</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-items">
+        <h2 id="h-items">Items</h2>
+        <div id="items"></div>
+        <button type="button" class="btn small" id="add">+ Add item</button>
+      </section>
+    </div>
+
+    <aside class="panel totals" aria-live="polite">
+      <div id="rows"></div>
+      <div class="grand"><span>Total</span><b id="grand">₹0</b></div>
+      <p class="words" id="words"></p>
+      <p class="err" id="problem" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn dark" id="print">Print or save as PDF</button>
+        <button type="button" class="btn" id="wa">Send on WhatsApp</button>
+        <button type="button" class="btn link" id="clear">Start a new bill</button>
+      </div>
+      <div class="cta">
+        <p>Save bills with their own numbering, and keep every customer's udhaar khata.</p>
+        <a class="btn primary" style="width:100%" href="/app?utm_source=billmaker&amp;utm_campaign=madewith">Save bills and keep khata: Start free</a>
+      </div>
+    </aside>
+  </form>
+
+  <section class="hi" lang="hi">
+    <h2>मुफ़्त GST बिल मेकर</h2>
+    <p>बिना साइन-अप के GST टैक्स इनवॉइस या सादा बिल बनाइए। CGST, SGST या दूसरे राज्य के लिए IGST अपने आप निकलता है। प्रिंट करें, PDF सेव करें या WhatsApp पर भेजें। आपके बिल की जानकारी आपके फ़ोन या कंप्यूटर पर ही रहती है। बिल सेव करने और उधार खाता रखने के लिए <a href="/app?utm_source=billmaker&amp;utm_campaign=madewith">MyDukanBook मुफ़्त शुरू करें</a>।</p>
+  </section>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <details><summary>Is this GST bill maker really free?</summary><p>Yes. There is no sign-up and no charge. The bill is made in your browser.</p></details>
+    <details><summary>Is my bill data sent anywhere?</summary><p>No. Your shop and bill details stay on your device. Only your shop details are kept in this browser so you don't have to type them again. We only count page visits, without any bill details.</p></details>
+    <details><summary>How is CGST, SGST or IGST decided?</summary><p>When the customer's state is the same as your shop's state, the tax is split into CGST and SGST. When it is a different state, IGST is charged. If you leave the customer's state empty, your shop's state is used.</p></details>
+    <details><summary>Does it keep a record of my bills?</summary><p>No. Each bill is made once and printed or shared. To save bills with their own numbering and keep an udhaar khata, use the free MyDukanBook app.</p></details>
+  </section>
+  <p class="made">Made free with <a href="/?utm_source=billmaker&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a> · <a href="/hardware-shop-billing-app/">Billing app for hardware shops</a></p>
+</main>
+
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+
+<template id="item-t">
+  <div class="item">
+    <label class="name">Item<input data-k="name" maxlength="120" required></label>
+    <label class="hsn"><span>HSN / SAC <small><a href="/hsn-code-finder/" target="_blank" rel="noopener">find</a></small></span><input data-k="hsn" maxlength="8" inputmode="numeric"></label>
+    <label class="qty">Qty<input data-k="qty" inputmode="decimal" value="1"></label>
+    <label class="unit">Unit<select data-k="unit"><option>pcs</option><option>kg</option><option>g</option><option>ltr</option><option>ml</option><option>mtr</option><option>box</option><option>pack</option><option>dozen</option><option>bag</option><option>set</option><option>pair</option></select></label>
+    <label class="rate">Rate ₹<input data-k="rate" inputmode="decimal"></label>
+    <label class="disc">Disc %<input data-k="disc" inputmode="decimal" placeholder="0"></label>
+    <label class="gst gstonly">GST %<select data-k="gst"></select></label>
+    <label class="incl gstonly"><input type="checkbox" data-k="incl" checked> Rate includes GST</label>
+    <div class="line" data-k="total">₹0.00</div>
+    <button type="button" class="btn link rm">Remove</button>
+  </div>
+</template>
+
+<script src="/pay/qrcode.js"></script>
+<script src="/gst-bill-maker/engine.js"></script>
+<script>
+(function () {
+  var M = window.MDB, f = document.getElementById('f'), box = document.getElementById('items'), tpl = document.getElementById('item-t');
+  var STORE = 'mdb.billmaker.shop';
+  var num = function (v) { var n = Number(String(v || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  var money = function (n, always) { return M.rupees(n, { paise: always ? 'always' : 'auto' }); };
+  function todayIST() { var d = new Date(Date.now() + 5.5 * 3600e3); return d.toISOString().slice(0, 10); }
+
+  // States and GST rates come from the app's own lists.
+  ['s_state', 'b_state'].forEach(function (n) {
+    var s = f.elements[n];
+    s.appendChild(new Option(n === 'b_state' ? 'Same as shop' : 'Choose state', ''));
+    M.GST_STATES.forEach(function (st) { s.appendChild(new Option(st.name + ' (' + st.code + ')', st.code)); });
+  });
+
+  function addItem(v) {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    var g = node.querySelector('[data-k=gst]');
+    M.GST_RATES.forEach(function (r) { g.appendChild(new Option(r + '%', String(r))); });
+    g.value = '18';
+    if (v) Object.keys(v).forEach(function (k) { var el = node.querySelector('[data-k=' + k + ']'); if (el) { if (el.type === 'checkbox') el.checked = !!v[k]; else el.value = v[k]; } });
+    node.querySelector('.rm').addEventListener('click', function () { node.remove(); if (!box.children.length) addItem(); update(); });
+    box.appendChild(node);
+    return node;
+  }
+
+  function read() {
+    var e = f.elements, kind = e.kind.value;
+    var sState = e.s_state.value || null, bGstin = kind === 'gst' ? e.b_gstin.value.trim().toUpperCase() : '';
+    var bState = kind === 'gst' ? (e.b_state.value || (bGstin.length >= 2 && /^\d\d/.test(bGstin) ? bGstin.slice(0, 2) : '')) : '';
+    var pos = bState || sState;
+    var inter = M.isInterState(kind, sState, pos);
+    var inputs = [], lines = [];
+    [].forEach.call(box.children, function (row) {
+      var q = function (k) { return row.querySelector('[data-k=' + k + ']'); };
+      inputs.push({ row: row, name: q('name').value.trim(), hsn: q('hsn').value.trim(), unit: q('unit').value,
+        qty: num(q('qty').value), rate: num(q('rate').value), disc: Math.min(100, num(q('disc').value)),
+        gst: kind === 'gst' ? Number(q('gst').value) : 0, incl: kind === 'gst' ? q('incl').checked : true });
+    });
+    var t = M.computeBill(inputs.map(function (l) { return { qty: l.qty, rate: l.rate, discountPercent: l.disc, gstRate: l.gst, priceIncludesGst: l.incl }; }), kind, inter);
+    inputs.forEach(function (l, i) {
+      var r = t.lines[i];
+      lines.push({ id: String(i), line_no: i + 1, item_id: null, name: l.name || 'Item ' + (i + 1), hsn: l.hsn || null, unit: l.unit, qty: l.qty, rate: l.rate,
+        price_includes_gst: l.incl, discount_percent: l.disc, gst_rate: l.gst, gross: r.gross, discount: r.discount, taxable_value: r.taxable,
+        cgst: r.cgst, sgst: r.sgst, igst: r.igst, line_total: r.total });
+    });
+    var paid = e.paid.value === 'yes';
+    var inv = {
+      id: 'local', business_id: 'local', kind: kind, number: e.number.value.trim() || 'INV/1', invoice_date: e.date.value || todayIST(), fy: '',
+      party_id: null, seller: { name: e.s_name.value.trim() || 'My shop', trade_name: e.s_name.value.trim() || 'My shop', gstin: kind === 'gst' ? e.s_gstin.value.trim().toUpperCase() || null : null,
+        state_code: sState, address: e.s_address.value.trim() || null, phone: e.s_phone.value.trim() || null, upi_id: e.s_upi.value.trim() || null, footer: null },
+      buyer_name: e.b_name.value.trim() || null, buyer_phone: e.b_phone.value.trim() || null, buyer_gstin: bGstin || null, buyer_address: e.b_address.value.trim() || null,
+      buyer_state_code: bState || null, place_of_supply: kind === 'gst' ? pos : null, is_inter_state: inter, line_count: lines.length,
+      gross_total: t.gross, discount_total: t.discount, taxable_total: t.taxable, cgst_total: t.cgst, sgst_total: t.sgst, igst_total: t.igst,
+      round_off: t.roundOff, grand_total: t.grandTotal, paid_amount: paid ? t.grandTotal : 0, payment_mode: null, notes: null,
+      status: 'issued', cancel_reason: null, created_at: ''
+    };
+    return { inv: inv, lines: lines, inputs: inputs, t: t, inter: inter };
+  }
+
+  function problem(d) {
+    var e = f.elements;
+    if (!e.s_name.value.trim()) return 'Write your shop name.';
+    if (d.inv.kind === 'gst') {
+      if (!e.s_gstin.value.trim()) return 'Add your GSTIN for a GST invoice, or choose Plain bill.';
+      if (!M.isValidGstin(e.s_gstin.value)) return 'Your GSTIN does not look right. Check it.';
+      if (!e.s_state.value) return 'Choose your shop\u2019s state.';
+      if (e.b_gstin.value.trim() && !M.isValidGstin(e.b_gstin.value)) return 'The customer\u2019s GSTIN does not look right.';
+      if (!d.inv.buyer_gstin && d.t.grandTotal >= 50000 && (!d.inv.buyer_name || !d.inv.buyer_address)) return 'GST bills of \u20b950,000 or more need the customer\u2019s name and address.';
+    }
+    if (e.s_upi.value.trim() && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/.test(e.s_upi.value.trim())) return 'The UPI ID should look like name@bank.';
+    if (!d.inputs.some(function (l) { return l.name && l.qty > 0; })) return 'Add at least one item with a quantity.';
+    if (d.inputs.some(function (l) { return l.name && !(l.qty > 0); })) return 'Every item needs a quantity more than 0.';
+    return '';
+  }
+
+  function update() {
+    var d = read(), gst = d.inv.kind === 'gst';
+    document.querySelectorAll('.gstonly').forEach(function (n) { n.hidden = !gst; });
+    [].forEach.call(box.children, function (row, i) { row.querySelector('[data-k=total]').textContent = money(d.t.lines[i].total, true); });
+    var rows = document.getElementById('rows'); rows.textContent = '';
+    var add = function (k, v) { var r = document.createElement('div'); r.className = 'tr'; var a = document.createElement('span'); a.textContent = k; var b = document.createElement('span'); b.textContent = v; r.appendChild(a); r.appendChild(b); rows.appendChild(r); };
+    if (d.t.discount > 0) add('Discount', '\u2212' + money(d.t.discount, true));
+    if (gst) add('Taxable value', money(d.t.taxable, true));
+    if (gst && !d.inter) { add('CGST', money(d.t.cgst, true)); add('SGST', money(d.t.sgst, true)); }
+    if (gst && d.inter) add('IGST', money(d.t.igst, true));
+    if (d.t.roundOff) add('Round off', (d.t.roundOff > 0 ? '+' : '') + money(d.t.roundOff, true));
+    document.getElementById('grand').textContent = money(d.t.grandTotal);
+    document.getElementById('words').textContent = d.t.grandTotal ? M.amountInWords(d.t.grandTotal) : '';
+    var e = f.elements;
+    e.s_gstin.setAttribute('aria-invalid', String(!!e.s_gstin.value.trim() && !M.isValidGstin(e.s_gstin.value)));
+    e.b_gstin.setAttribute('aria-invalid', String(!!e.b_gstin.value.trim() && !M.isValidGstin(e.b_gstin.value)));
+    return d;
+  }
+
+  function saveShop() {
+    var e = f.elements, s = {};
+    ['s_name', 's_gstin', 's_state', 's_address', 's_phone', 's_upi'].forEach(function (k) { s[k] = e[k].value; });
+    try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (x) {}
+  }
+  function nextNumber(n) { var m = /^(.*?)(\d+)$/.exec(n || ''); return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, '0') : n; }
+
+  function ready() {
+    var d = update(), p = problem(d);
+    document.getElementById('problem').textContent = p;
+    if (p) return null;
+    saveShop();
+    d.lines = d.lines.filter(function (l, i) { return d.inputs[i].name && d.inputs[i].qty > 0; });
+    return d;
+  }
+
+  f.addEventListener('input', function () { update(); document.getElementById('problem').textContent = ''; });
+  f.addEventListener('change', update);
+  document.getElementById('add').addEventListener('click', function () { var n = addItem(); n.querySelector('[data-k=name]').focus(); update(); });
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = ready(); if (!d) return;
+    var html = M.invoiceHtml(d.inv, d.lines, 'a4');
+    var frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(frame);
+    var doc = frame.contentDocument; doc.open(); doc.write(html); doc.close();
+    setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+    setTimeout(function () { frame.remove(); }, 60000);
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  });
+  document.getElementById('wa').addEventListener('click', function () {
+    var d = ready(); if (!d) return;
+    var phone = (d.inv.buyer_phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    window.open('https://wa.me/' + (/^[6-9]\d{9}$/.test(phone) ? '91' + phone : '') + '?text=' + encodeURIComponent(M.invoiceText(d.inv, d.lines)), '_blank', 'noopener');
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    var e = f.elements;
+    ['b_name', 'b_phone', 'b_gstin', 'b_address'].forEach(function (k) { e[k].value = ''; });
+    e.b_state.value = ''; e.number.value = nextNumber(e.number.value); e.date.value = todayIST();
+    box.textContent = ''; addItem(); update();
+  });
+
+  // Start: shop details from this browser only.
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (x) {}
+  Object.keys(saved).forEach(function (k) { if (f.elements[k]) f.elements[k].value = saved[k]; });
+  f.elements.date.value = todayIST();
+  f.elements.number.value = 'INV/' + M.financialYear(new Date()) + '/0001';
+  if (saved.s_name && !saved.s_gstin) f.elements.kind.value = 'non_gst';
+  // From the HSN finder: /gst-bill-maker/?hsn=3917&item=PVC pipes
+  var from = new URLSearchParams(location.search), fh = (from.get('hsn') || '').replace(/\D/g, '').slice(0, 8);
+  addItem(fh ? { hsn: fh, name: (from.get('item') || '').slice(0, 120) } : null);
+  update();
+
+  // Page visit count only (no bill details), same as the other pages.
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var q = new URLSearchParams(location.search), ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+  if (ref === location.hostname) ref = '';
+  function track(kind) {
+    if (/^(localhost|127\.)/.test(location.hostname)) return;
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (q.get('utm_source') || '').slice(0, 80) || null,
+        utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
+  document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+})();
+</script>
+<script src="/journey.js"></script>
+</body>
+</html>

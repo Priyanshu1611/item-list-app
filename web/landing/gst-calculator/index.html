@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GST calculator: add or remove GST, CGST SGST IGST · GST कैलकुलेटर · MyDukanBook</title>
+<meta name="description" content="Free GST calculator. Add GST to a price or remove GST from an inclusive price, with CGST, SGST or IGST worked out. मुफ़्त GST कैलकुलेटर, हिन्दी और English।">
+<link rel="canonical" href="https://mydukanbook.pages.dev/gst-calculator/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Free GST calculator: add or remove GST">
+<meta property="og:description" content="Free GST calculator. Add GST to a price or remove GST from an inclusive price, with CGST, SGST or IGST worked out. मुफ़्त GST कैलकुलेटर, हिन्दी और English।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/gst-calculator/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 28px 0 8px; }
+.intro { color: var(--ink-soft); margin: 0 0 6px; max-width: 46em; }
+.private { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 6px 0 20px; }
+.layout { display: grid; gap: 18px; align-items: start; }
+.panel { background: var(--surface); border-radius: 14px; padding: 18px; }
+.panel h2 { font-size: 19px; margin: 0 0 12px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label small { font-weight: 400; }
+label { display: grid; gap: 3px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+input, select { font: 400 16px/1.3 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"] { border-color: var(--lena); }
+.err { color: var(--lena); font-size: 13px; font-weight: 600; min-height: 0; }
+.seg { display: flex; background: var(--sunk); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; text-align: center; padding: 9px 6px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+.seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); }
+.item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: repeat(6, 1fr); align-items: end; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item .name { grid-column: 1 / 5; } .item .hsn { grid-column: 5 / 7; }
+.item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: span 2; }
+.item .incl { grid-column: 1 / 5; display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 15px; }
+.item .incl input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.item .line { grid-column: 5 / 7; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
+.item .rm { grid-column: 1 / -1; justify-self: start; }
+.totals { position: sticky; top: 12px; border-top: 6px solid var(--mint); }
+.tr { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.grand { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; font-weight: 700; }
+.grand b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.words { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.actions { display: grid; gap: 8px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi { margin: 26px 0; background: var(--surface); border-radius: 14px; padding: 18px; }
+.hi h2 { margin: 0 0 6px; font-size: 22px; }
+.hi p { margin: 0; color: var(--ink-soft); }
+.faq { margin: 0 0 30px; }
+.faq h2 { font-size: 24px; }
+details { background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+footer { border-top: 1px solid var(--line); padding: 20px 0; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.made { text-align: center; color: var(--faint); font-size: 14px; margin: 0 0 18px; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 1.6fr 1fr; }
+  .item { grid-template-columns: 2.6fr 1.1fr 0.8fr 1.1fr 1.1fr 0.8fr 1fr; }
+  .item .name, .item .hsn, .item .qty, .item .unit, .item .rate, .item .disc, .item .gst { grid-column: auto; }
+  .item .incl { grid-column: 1 / 5; } .item .line { grid-column: 5 / 8; }
+}
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } .top .login { display: none; } }
+[hidden] { display: none !important; }
+
+.lbl { display:block; font-size:14px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { font:600 16px/1 Mukta,sans-serif; min-height:44px; min-width:64px; padding:0 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
+.chip[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+.small { color:var(--muted); font-size:14px; margin:0 0 18px; }
+@media (min-width: 900px) { .layout { grid-template-columns: 1.3fr 1fr; } }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I add GST to a price?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Add GST, type the price before tax and pick the rate. For example, ₹1,000 at 18% becomes ₹1,180: ₹90 CGST and ₹90 SGST, or ₹180 IGST for another state."}}, {"@type": "Question", "name": "How do I remove GST from a price that already includes it?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Remove GST. For example, ₹1,180 at 18% is ₹1,000 before tax plus ₹180 GST."}}, {"@type": "Question", "name": "When is it CGST and SGST, and when IGST?", "acceptedAnswer": {"@type": "Answer", "text": "Within your own state, the tax is split equally into CGST and SGST. When you sell to a customer in another state, it is IGST."}}, {"@type": "Question", "name": "Which GST rate applies to my item?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the item's HSN code. Find the code with our HSN finder, then check the current rate on the official CBIC rate finder. Rates changed from 22 September 2025."}}]}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <a class="btn small login" href="/gst-bill-maker/">GST bill maker</a>
+  <a class="btn small primary" href="/app?utm_source=gst-calculator&amp;utm_campaign=madewith">Start free</a>
+</div></header>
+<main class="wrap">
+  <h1>GST calculator</h1>
+  <p class="intro">Add GST to a price, or take GST out of a price that already includes it. See CGST and SGST, or IGST for another state, worked out to the paisa.</p>
+  <span class="private">Runs in your browser. Nothing you type is sent to us.</span>
+  <form id="c" class="layout" novalidate>
+    <section class="panel">
+      <div class="fields">
+        <div class="full seg" role="radiogroup" aria-label="Calculation">
+          <label><input type="radio" name="mode" value="add" checked><span>Add GST</span></label>
+          <label><input type="radio" name="mode" value="remove"><span>Remove GST</span></label>
+        </div>
+        <label class="full"><span id="amt-l">Price before GST (₹)</span><input name="amount" inputmode="decimal" value="1000" autocomplete="off"></label>
+        <div class="full"><span class="lbl">GST rate</span><div class="chips" id="rates" role="radiogroup" aria-label="GST rate"></div></div>
+        <div class="full seg" role="radiogroup" aria-label="Customer">
+          <label><input type="radio" name="where" value="same" checked><span>Same state</span></label>
+          <label><input type="radio" name="where" value="other"><span>Other state</span></label>
+        </div>
+      </div>
+    </section>
+    <aside class="panel totals" aria-live="polite">
+      <div id="rows"></div>
+      <div class="grand"><span>Total</span><b id="grand">₹0</b></div>
+      <p class="words" id="words"></p>
+      <a class="btn dark" style="width:100%" href="/gst-bill-maker/">Make a GST bill</a>
+      <div class="cta"><p>Save bills and keep every customer's udhaar khata.</p><a class="btn primary" style="width:100%" href="/app?utm_source=gst-calculator&amp;utm_campaign=madewith">Save bills and keep khata: Start free</a></div>
+    </aside>
+  </form>
+  <section class="hi" lang="hi">
+    <h2>GST कैलकुलेटर</h2>
+    <p>किसी भी दाम में GST जोड़िए, या GST वाले दाम से GST निकालिए। अपने राज्य में CGST और SGST, दूसरे राज्य के लिए IGST, पैसे तक सही। उदाहरण: ₹1,000 पर 18% GST से कुल ₹1,180 (₹90 CGST + ₹90 SGST)। फिर <a href="/gst-bill-maker/">मुफ़्त GST बिल बनाइए</a>।</p>
+  </section>
+<section class="faq"><h2>Questions</h2><details><summary>How do I add GST to a price?</summary><p>Choose Add GST, type the price before tax and pick the rate. For example, ₹1,000 at 18% becomes ₹1,180: ₹90 CGST and ₹90 SGST, or ₹180 IGST for another state.</p></details><details><summary>How do I remove GST from a price that already includes it?</summary><p>Choose Remove GST. For example, ₹1,180 at 18% is ₹1,000 before tax plus ₹180 GST.</p></details><details><summary>When is it CGST and SGST, and when IGST?</summary><p>Within your own state, the tax is split equally into CGST and SGST. When you sell to a customer in another state, it is IGST.</p></details><details><summary>Which GST rate applies to my item?</summary><p>It depends on the item&#x27;s HSN code. Find the code with our HSN finder, then check the current rate on the official CBIC rate finder. Rates changed from 22 September 2025.</p></details></section>
+  <section class="embed panel" style="margin-top:22px">
+    <h2>Add this free GST calculator to your website</h2>
+    <p class="intro">Paste this on your blog, CA site or shop page. It stays free, and it loads only the calculator.</p>
+    <label class="full"><span>Embed code</span>
+      <textarea id="embed-code" readonly rows="3" style="font:400 13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--sunk);border:1.5px solid transparent;border-radius:8px;padding:10px;width:100%;resize:vertical" onclick="this.select()">&lt;iframe src="https://mydukanbook.pages.dev/embed/gst-calculator/" title="GST calculator" width="100%" height="520" loading="lazy" style="border:1px solid #D8DFDA;border-radius:12px;max-width:440px"&gt;&lt;/iframe&gt;</textarea>
+    </label>
+    <button type="button" class="btn small" id="embed-copy">Copy code</button>
+    <a class="btn small" href="/embed/gst-calculator/" target="_blank" rel="noopener">Preview</a>
+  </section>
+  <p class="small">The rate for your item depends on its HSN code. Check it on the <a href="https://cbic-gst.gov.in/gst-goods-services-rates.html" rel="noopener">CBIC GST rate finder</a> or with your CA. Find a code with the <a href="/hsn-code-finder/">HSN code finder</a>.</p>
+  <p class="made">Made free with <a href="/?utm_source=gst-calculator&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · mydukanbook.pages.dev · <a href="/gst-bill-maker/">Free GST bill maker</a> · <a href="/gst-calculator/">GST calculator</a> · <a href="/hsn-code-finder/">HSN code finder</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+<script src="/gst-bill-maker/engine.js"></script>
+<script>
+(function () {
+  var M = window.MDB, f = document.getElementById('c'), box = document.getElementById('rates'), rate = 18;
+  f.addEventListener('submit', function (e) { e.preventDefault(); });
+  [5, 18, 40, 0, 0.25, 3, 12, 28].forEach(function (r) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r + '%'; b.setAttribute('role', 'radio');
+    b.addEventListener('click', function () { rate = r; update(); }); b.dataset.r = r; box.appendChild(b);
+  });
+  var money = function (n) { return M.rupees(n, { paise: 'always' }); };
+  function update() {
+    var add = f.elements.mode.value === 'add', other = f.elements.where.value === 'other';
+    document.getElementById('amt-l').textContent = add ? 'Price before GST (₹)' : 'Price including GST (₹)';
+    box.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.dataset.r) === rate)); });
+    var a = Number(String(f.elements.amount.value).replace(/,/g, '')); if (!Number.isFinite(a) || a < 0) a = 0;
+    a = Math.min(a, 1e9);
+    var r = M.computeBill([{ qty: 1, rate: a, gstRate: rate, priceIncludesGst: !add }], 'gst', other).lines[0];
+    var rows = document.getElementById('rows'); rows.textContent = '';
+    var row = function (k, v) { var d = document.createElement('div'); d.className = 'tr'; var x = document.createElement('span'); x.textContent = k; var y = document.createElement('span'); y.textContent = v; d.appendChild(x); d.appendChild(y); rows.appendChild(d); };
+    row('Price before GST', money(r.taxable));
+    if (other) row('IGST ' + rate + '%', money(r.igst)); else { row('CGST ' + rate / 2 + '%', money(r.cgst)); row('SGST ' + rate / 2 + '%', money(r.sgst)); }
+    row('Total GST', money(r.cgst + r.sgst + r.igst));
+    document.getElementById('grand').textContent = money(r.total);
+    document.getElementById('words').textContent = r.total ? M.amountInWords(r.total) : '';
+  }
+  f.addEventListener('input', update); f.addEventListener('change', update);
+  update();
+
+  // Page visit count only, same as the other pages. Nothing you type is sent.
+  if (!/^(localhost|127\.)/.test(location.hostname)) {
+    var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks', qs = new URLSearchParams(location.search), ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+    if (ref === location.hostname) ref = '';
+    var track = function (kind) {
+      fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (qs.get('utm_source') || '').slice(0, 80) || null,
+          utm_medium: (qs.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (qs.get('utm_campaign') || '').slice(0, 80) || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+    };
+    document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+    track('visit');
+  }
+})();
+</script>
+<script>
+(function(){var b=document.getElementById('embed-copy');if(!b)return;b.addEventListener('click',function(){var t=document.getElementById('embed-code');t.select();try{navigator.clipboard.writeText(t.value);b.textContent='Copied';setTimeout(function(){b.textContent='Copy code';},1500);}catch(e){document.execCommand('copy');}});})();
+</script>
+<script src="/journey.js"></script>
+</body>
+</html>

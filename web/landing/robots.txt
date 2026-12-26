@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /app
+Disallow: /pay/
+Sitemap: https://mydukanbook.pages.dev/sitemap.xml

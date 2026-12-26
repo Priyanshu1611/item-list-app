@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "price-list-app",
+    "name": "MyDukanBook",
     "slug": "price-list-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,28 +11,37 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F4F6F3"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pricelist.app"
+      "bundleIdentifier": "com.mydukanbook.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#FFFFFF"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.pricelist.app"
+      "package": "com.mydukanbook.app",
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "PriceList",
-      "shortName": "PriceList",
-      "description": "Manage your shop inventory",
-      "themeColor": "#2563EB",
-      "backgroundColor": "#ffffff",
+      "name": "MyDukanBook",
+      "shortName": "MyDukanBook",
+      "description": "GST and non-GST bills, khata and price list for your shop",
+      "themeColor": "#16202B",
+      "backgroundColor": "#F4F6F3",
       "output": "single-page"
     },
     "plugins": [
@@ -41,11 +50,17 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow PriceList to save item images to your photo library.",
-          "savePhotosPermission": "Allow PriceList to save item images.",
+          "photosPermission": "Allow MyDukanBook to save item images to your photo library.",
+          "savePhotosPermission": "Allow MyDukanBook to save item images.",
           "isAccessMediaLocationEnabled": true
         }
-      ]
-    ]
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cd71d539-2ddc-45b7-a8a7-5f8ae8fffc31"
+      }
+    }
   }
 }

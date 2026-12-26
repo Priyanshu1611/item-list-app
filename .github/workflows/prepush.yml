@@ -1,0 +1,65 @@
+name: prepush
+
+# Runs the full pre-push gate on every push and PR: type check, boundary checks,
+# unit tests, a production web build, and the browser e2e that screenshots every
+# key screen on a phone and a laptop. No secrets — it uses a throwaway local
+# Postgres and a downloaded PostgREST, exactly like scripts/prepush.sh locally.
+
+on:
+  push:
+    branches: ['claude/**', 'release/**', 'main']
+  pull_request:
+
+jobs:
+  prepush:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'   # the test runner uses node --test glob support (Node 21+)
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright + Chromium
+        run: |
+          # tests/e2e/smoke.mjs does require('playwright'); the dev container has it
+          # preinstalled globally, so add the same version here (not saved to package.json).
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Install PostgREST
+        run: |
+          TAG=v12.2.12
+          curl -fsSL -o /tmp/postgrest.tar.xz \
+            "https://github.com/PostgREST/postgrest/releases/download/${TAG}/postgrest-${TAG}-linux-static-x86-64.tar.xz"
+          tar -xJf /tmp/postgrest.tar.xz -C "$HOME"
+          echo "POSTGREST=$HOME/postgrest" >> "$GITHUB_ENV"
+
+      - name: Start local Postgres on /tmp:54329
+        run: |
+          PGBIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          "$PGBIN/initdb" -D "$HOME/pgdata" -U postgres --auth=trust
+          "$PGBIN/pg_ctl" -D "$HOME/pgdata" \
+            -o "-c listen_addresses=localhost -p 54329 -c unix_socket_directories=/tmp" -w start
+          # wait until it accepts connections
+          for i in $(seq 1 30); do
+            psql -h /tmp -p 54329 -U postgres -d postgres -tAc 'select 1' && break || sleep 1
+          done
+
+      - name: Pre-push checks (type, boundaries, unit, build, browser e2e)
+        run: bash scripts/prepush.sh
+        env:
+          SHOTS: ${{ github.workspace }}/shots
+          PREPUSH_STRICT: '1'
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: shots/
+          if-no-files-found: ignore
