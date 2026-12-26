@@ -27,9 +27,11 @@ export const INVENTORY_LIVE = true;
 
 /**
  * DELIVERY_CHALLAN_LIVE: the delivery-challan flow needs the create_challan /
- * mark_challan_billed RPCs and the challans table (migration 025). Keep this
- * false until migration 025 is applied to production (it's filed for the batch
- * in dev-notes/pending-migrations.md); until then create_challan would error.
- * Flip to true in the same change that confirms 025 is live.
+ * mark_challan_billed RPCs and the challans table (migration 025), plus the
+ * journey_events 'demo_open' kind (migration 024). Live as of 2026-12-26:
+ * migrations 024 and 025 are applied to production (challans table, both RPCs,
+ * counter kind 'challan') and verified, and this flow is turned on in the same
+ * change that confirmed they're live, so prod code never ran against a schema
+ * without these objects.
  */
-export const DELIVERY_CHALLAN_LIVE = false;
+export const DELIVERY_CHALLAN_LIVE = true;

@@ -573,6 +573,43 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await ctx.close();
 }
 
+// 13. Delivery challan (migrations 024/025): save a challan (no bill, no khata), turn it into a bill once.
+{
+  const sql = (q) => execFileSync('psql', ['-h', '/tmp', '-p', '54329', '-U', 'postgres', '-d', 't', '-qtAc', q]).toString().trim();
+  const { ctx, page } = await open('owner', PHONE);
+  const bills0 = sql(`select count(*) from invoices`), led0 = sql(`select count(*) from ledger_entries`);
+  await page.getByTestId('home-new-bill').click();
+  await page.getByTestId('bill-search').fill('basm');
+  await page.getByTestId('bill-search').press('Enter');
+  await page.getByTestId('pick-customer').click();
+  await page.getByText('Ramesh Patil').first().click();
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('save-challan').click();
+  await page.getByTestId('challan-number').waitFor();
+  const cno = await text(page, 'challan-number');
+  expect(/^DC\/\d\d-\d\d\/0001$/.test(cno), `challan numbered ${cno}`);
+  expect((await text(page, 'challan-status')) === 'Open', 'new challan is open');
+  expect(sql(`select count(*) from invoices`) === bills0 && sql(`select count(*) from ledger_entries`) === led0, 'challan made no bill and no khata entry');
+  const cTotal = await text(page, 'challan-total');
+  await shot(page, 'phone-24-challan');
+  await page.getByTestId('challan-make-bill').click();
+  await page.getByTestId('from-challan').waitFor();
+  expect((await text(page, 'bill-total-bar')) === cTotal, `bill from challan starts with the same total ${cTotal}`);
+  await shot(page, 'phone-25-bill-from-challan');
+  await page.getByTestId('review-bill').click();
+  await page.getByTestId('save-bill').click();
+  await page.getByTestId('bill-number').waitFor();
+  const bno = await text(page, 'bill-number');
+  expect(sql(`select status || ' ' || coalesce(invoice_number, '') from challans where number = '${cno}'`) === `billed ${bno}`, `challan marked billed as ${bno}`);
+  expect(sql(`select count(*) from invoices i join challans c on i.client_ref = c.id where c.number = '${cno}'`) === '1', 'one bill from the challan');
+  // The challan list shows it, marked billed.
+  await page.getByTestId('tab-bills').click();
+  await page.getByTestId('view-challans').click();
+  await page.getByTestId(`challan-${cno}`).waitFor({ timeout: 8000 });
+  await shot(page, 'phone-26-challans');
+  await ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
 process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);
