@@ -539,6 +539,18 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await ctx.close();
 }
 
+// 11b. Hindi-first: a visitor arriving with ?lang=hi (or a WhatsApp link) sees the app in Hindi.
+{
+  const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`[login-hi] pageerror: ${e.message}`));
+  await page.goto(BASE + '/app?lang=hi');
+  await page.getByTestId('login-email-send').waitFor({ timeout: 20000 });
+  const sendLabel = await text(page, 'login-email-send');
+  expect(sendLabel.includes('ईमेल'), `?lang=hi shows the sign-in screen in Hindi (${sendLabel})`);
+  await ctx.close();
+}
+
 // 12. Demo shop (no session): try it, add items, see a live total, get back to sign-in.
 {
   const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });

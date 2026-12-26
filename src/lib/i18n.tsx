@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { getPref, setPref } from './prefs';
 
 const en = {
@@ -35,7 +36,7 @@ const en = {
   inapp_title: 'Open in Chrome or Safari for Google',
   inapp_body: 'Google sign-in does not work inside Instagram, WhatsApp or other apps. Open this page in your phone\u2019s browser, or just use email sign-in below — it works right here.',
   copy_link: 'Copy link', link_copied: 'Link copied',
-  trust_free: 'Free to use', trust_nocard: 'No card needed', trust_private: 'Private to your shop', trust_delete: 'Delete anytime',
+  trust_free: 'Free to use', trust_nocard: 'No card needed', trust_private: 'Private to your shop', trust_delete: 'Delete on request',
 
   try_demo: 'Try a demo shop — no sign-up', demo_title: 'Demo shop',
   demo_banner: 'This is a demo shop. Bills here aren\'t saved.', demo_save_cta: 'Save your shop — free',
@@ -206,7 +207,7 @@ const hi: Record<Key, string> = {
   inapp_title: 'Google के लिए Chrome या Safari में खोलिए',
   inapp_body: 'Instagram, WhatsApp या दूसरे ऐप के अंदर Google साइन-इन नहीं चलता। इस पेज को अपने फ़ोन के ब्राउज़र में खोलिए, या नीचे ईमेल से साइन-इन कीजिए — यह यहीं चल जाता है।',
   copy_link: 'लिंक कॉपी करें', link_copied: 'लिंक कॉपी हुआ',
-  trust_free: 'मुफ़्त', trust_nocard: 'कार्ड की ज़रूरत नहीं', trust_private: 'सिर्फ़ आपकी दुकान तक', trust_delete: 'कभी भी डिलीट करें',
+  trust_free: 'मुफ़्त', trust_nocard: 'कार्ड की ज़रूरत नहीं', trust_private: 'सिर्फ़ आपकी दुकान तक', trust_delete: 'कहने पर डिलीट',
 
   try_demo: 'डेमो दुकान आज़माएँ — साइन-अप के बिना', demo_title: 'डेमो दुकान',
   demo_banner: 'यह डेमो दुकान है। यहाँ बने बिल सेव नहीं होते।', demo_save_cta: 'अपनी दुकान सेव करें — फ़्री',
@@ -353,8 +354,23 @@ export function translate(lang: Lang, key: Key, vars?: Record<string, string | n
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 const Ctx = createContext<{ lang: Lang; t: T; setLang: (l: Lang) => void }>({ lang: 'en', t: (k, v) => translate('en', k, v), setLang: () => {} });
 
+/** First guess when no language has been picked yet: Hindi for Hindi phones and WhatsApp/Instagram links. */
+function resolveInitialLang(): Lang {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return 'en';
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const explicit = q.get('lang');
+    if (explicit === 'hi' || explicit === 'en') return explicit;
+    const utm = (q.get('utm_source') || '').toLowerCase();
+    if (['whatsapp', 'wa', 'ig', 'instagram'].includes(utm)) return 'hi';
+    const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+    if (nav.startsWith('hi')) return 'hi';
+  } catch {}
+  return 'en';
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('en');
+  const [lang, setLangState] = useState<Lang>(resolveInitialLang);
   useEffect(() => { getPref('lang').then((l) => { if (l === 'hi' || l === 'en') setLangState(l); }); }, []);
   const setLang = useCallback((l: Lang) => { setLangState(l); setPref('lang', l); }, []);
   const t = useCallback<T>((key, vars) => translate(lang, key, vars), [lang]);

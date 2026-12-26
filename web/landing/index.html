@@ -101,9 +101,13 @@ p { margin: 0; }
 .hero p.lead { font-size: 19px; color: var(--ink-soft); margin: 18px 0 28px; max-width: 34em; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .fine { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.trustline { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 14px 0 0; }
+.trustline li { font-weight: 600; font-size: 15px; line-height: 1.4; color: var(--ink); background: var(--brand-wash); border: 1px solid var(--mint); border-radius: 999px; padding: 4px 12px; }
+.trustline li::before { content: "✓"; color: var(--brand); margin-right: 6px; }
 .shots { position: relative; justify-self: center; width: min(100%, 420px); padding-bottom: 20px; }
 .phone { width: 74%; border: 9px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 48px -24px rgba(11,46,34,.45); }
 .phone img { border-radius: 21px; }
+@media (max-width: 759px) { .shots { width: min(100%, 320px); } }
 .receipt { position: absolute; right: 0; bottom: 0; width: 46%; background: #fff; border: 1px solid var(--line); box-shadow: 0 16px 32px -18px rgba(11,46,34,.5); }
 .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(-45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x, linear-gradient(45deg, transparent 6px, #fff 0) 0 0/12px 8px repeat-x; }
 
@@ -239,6 +243,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
           <a class="btn ghost" href="#demo" data-t="book">Book a free demo</a>
         </div>
         <p class="fine" data-t="fine">Sign in with Google. No card needed.</p>
+        <ul class="trustline">
+          <li data-t="ts_1">Free to use</li>
+          <li data-t="ts_2">No card needed</li>
+          <li data-t="ts_3">Your data is private to your shop</li>
+          <li data-t="ts_4">Delete on request</li>
+        </ul>
         <button type="button" class="dl dl-hero" data-dl hidden><svg style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg><span><span data-t="dl">Download app</span><small data-t="dl_sub">Free. Opens like an app from your home screen.</small></span></button>
       </div>
       <div class="shots">
@@ -252,7 +262,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     <div class="wrap"><span data-t="for">Made for every business</span></div>
   </div>
 
-  <section class="block" id="features">
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-t="st_h">Start in five minutes</h2></div>
+      <ol class="steps">
+        <li><b data-t="st_1">Sign in with Google</b><span class="muted" data-t="st_1p">On your phone or the shop computer.</span></li>
+        <li><b data-t="st_2">Add your shop</b><span class="muted" data-t="st_2p">Name, address and GSTIN if you have one.</span></li>
+        <li><b data-t="st_3">Make your first bill</b><span class="muted" data-t="st_3p">Add items as you sell them. No long setup.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="features" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
         <h2 data-t="f_h">Everything the counter needs, nothing it doesn't</h2>
@@ -297,17 +318,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
         </div>
         <div class="pic lap-wrap"><img class="lap" loading="lazy" src="/img/en-laptop-bill.jpg" data-src-hi="/img/hi-laptop-bill.jpg" width="1366" height="768" alt="Making a bill on the shop computer"></div>
       </div>
-    </div>
-  </section>
-
-  <section class="block" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head"><h2 data-t="st_h">Start in five minutes</h2></div>
-      <ol class="steps">
-        <li><b data-t="st_1">Sign in with Google</b><span class="muted" data-t="st_1p">On your phone or the shop computer.</span></li>
-        <li><b data-t="st_2">Add your shop</b><span class="muted" data-t="st_2p">Name, address and GSTIN if you have one.</span></li>
-        <li><b data-t="st_3">Make your first bill</b><span class="muted" data-t="st_3p">Add items as you sell them. No long setup.</span></li>
-      </ol>
     </div>
   </section>
 
@@ -416,7 +426,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
 </nav>
 
 <dialog id="dl-steps" aria-labelledby="dl-h">
-  <h2 id="dl-h" data-t="st_h">Add MyDukanBook to your phone</h2>
+  <h2 id="dl-h" data-t="dl_h">Add MyDukanBook to your phone</h2>
   <ol class="ios" hidden><li data-t="st_ios1" data-html>Tap <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M12 2.5 7.8 6.7l1.4 1.4L11 6.3V15h2V6.3l1.8 1.8 1.4-1.4L12 2.5ZM5 10v10.5A1.5 1.5 0 0 0 6.5 22h11a1.5 1.5 0 0 0 1.5-1.5V10h-4v2h2v8H7v-8h2v-2H5Z"/></svg> <b>Share</b> in Safari's bar below</li><li data-t="st_ios2" data-html>Tap <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h14V5H5Zm6 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8Z"/></svg> <b>Add to Home Screen</b>, then <b>Add</b></li></ol>
   <ol class="iosx" hidden><li data-t="st_iosx1" data-html>Open this page in <b>Safari</b>: tap the <b>⋯</b> or <b>Share</b> button and choose <b>Open in Safari</b></li><li data-t="st_iosx2" data-html>Tap <b>Download app</b> again there</li></ol>
   <ol class="and" hidden><li data-t="st_and1" data-html>Tap the <b>⋮</b> menu at the top right</li><li data-t="st_and2" data-html>Choose <b>Install app</b> or <b>Add to Home screen</b></li><li data-t="st_and3" data-html>Tap <b>Install</b></li></ol>
@@ -433,6 +443,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     h1: 'दुकान के GST बिल और खाता, आपके फ़ोन पर।',
     lead: 'सेकंडों में GST या सादा बिल बनाइए और WhatsApp पर भेजिए। हर उधार अपने आप ग्राहक या ठेकेदार के खाते में चढ़ जाता है, तो हमेशा पता रहता है किससे कितना लेना है।',
     start: 'मुफ़्त शुरू करें', fine: 'Google से साइन इन करें। कार्ड नहीं चाहिए।',
+    ts_1: 'मुफ़्त', ts_2: 'कार्ड की ज़रूरत नहीं', ts_3: 'आपका डेटा सिर्फ़ आपकी दुकान तक', ts_4: 'कहने पर डिलीट',
     'for': 'हर कारोबार के लिए', t1: 'हार्डवेयर', t2: 'इलेक्ट्रिकल', t3: 'सैनिटरी और प्लंबिंग', t4: 'पेंट', t5: 'बिल्डिंग मटीरियल', t6: 'किराना और जनरल स्टोर',
     f_h: 'काउंटर पर जो चाहिए, बस वही', f_p: 'बिल बुक, उधार की डायरी और रेट लिस्ट, एक ही ऐप में। वैसे ही चलता है जैसे दुकान चलती है।',
     b_h: 'GST और बिना GST के बिल', b_p: 'सामान चुनिए, मात्रा बदलिए, छूट दीजिए, हो गया। शेल्फ़ के दाम से CGST और SGST, या दूसरे राज्य के लिए IGST, ऐप ख़ुद निकालता है।',
@@ -457,7 +468,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     d_name: 'आपका नाम', d_shop: 'दुकान का नाम', d_phone: 'मोबाइल नंबर', d_email: 'ईमेल', d_city: 'शहर या कस्बा', d_q: 'आपका सवाल', d_optional: '(ज़रूरी नहीं)', d_type: 'दुकान का प्रकार', d_pick: 'चुनें', d_other: 'अन्य',
     d_opt: 'हाँ, MyDukanBook से टिप्स, अपडेट और ऑफ़र ईमेल पर भेजें। मैं कभी भी अनसब्सक्राइब कर सकता हूँ।', d_send: 'डेमो माँगें',
     e_name: 'अपना नाम लिखें।', e_phone: '10 अंकों का मोबाइल नंबर लिखें।', e_email: 'सही ईमेल लिखें।', e_fail: 'भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।', ok: 'धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।', sending: 'भेज रहे हैं…',
-    privacy: 'प्राइवेसी', terms: 'शर्तें', hw_link: 'हार्डवेयर दुकान बिलिंग', bm_link: 'मुफ़्त GST बिल मेकर', calc_link: 'GST कैलकुलेटर', hsn_link: 'HSN कोड खोजें', dl: 'ऐप डाउनलोड करें', dl_s: 'ऐप', dl_sub: 'मुफ़्त। होम स्क्रीन से ऐप की तरह खुलेगा।', dl_open: 'ऐप खोलें', st_h: 'MyDukanBook को फ़ोन में जोड़ें', st_ios1: 'Safari की नीचे वाली पट्टी में <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M12 2.5 7.8 6.7l1.4 1.4L11 6.3V15h2V6.3l1.8 1.8 1.4-1.4L12 2.5ZM5 10v10.5A1.5 1.5 0 0 0 6.5 22h11a1.5 1.5 0 0 0 1.5-1.5V10h-4v2h2v8H7v-8h2v-2H5Z"/></svg> <b>शेयर</b> दबाएँ', st_ios2: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h14V5H5Zm6 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8Z"/></svg> <b>Add to Home Screen</b> दबाएँ, फिर <b>Add</b>', st_iosx1: 'यह पेज <b>Safari</b> में खोलें: <b>⋯</b> या <b>शेयर</b> बटन दबाकर <b>Open in Safari</b> चुनें', st_iosx2: 'वहाँ फिर से <b>ऐप डाउनलोड करें</b> दबाएँ', st_and1: 'ऊपर दाईं ओर <b>⋮</b> मेन्यू दबाएँ', st_and2: '<b>Install app</b> या <b>Add to Home screen</b> चुनें', st_and3: '<b>Install</b> दबाएँ', st_pc1: 'Chrome या Edge में पता बार के दाईं ओर <b>इंस्टॉल</b> आइकन दबाएँ', st_pc2: 'या मेन्यू में <b>Install MyDukanBook</b> चुनें', st_ok: 'ठीक है', st_open: 'अभी वेब पर खोलें',
+    privacy: 'प्राइवेसी', terms: 'शर्तें', hw_link: 'हार्डवेयर दुकान बिलिंग', bm_link: 'मुफ़्त GST बिल मेकर', calc_link: 'GST कैलकुलेटर', hsn_link: 'HSN कोड खोजें', dl: 'ऐप डाउनलोड करें', dl_s: 'ऐप', dl_sub: 'मुफ़्त। होम स्क्रीन से ऐप की तरह खुलेगा।', dl_open: 'ऐप खोलें', dl_h: 'MyDukanBook को फ़ोन में जोड़ें', st_ios1: 'Safari की नीचे वाली पट्टी में <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M12 2.5 7.8 6.7l1.4 1.4L11 6.3V15h2V6.3l1.8 1.8 1.4-1.4L12 2.5ZM5 10v10.5A1.5 1.5 0 0 0 6.5 22h11a1.5 1.5 0 0 0 1.5-1.5V10h-4v2h2v8H7v-8h2v-2H5Z"/></svg> <b>शेयर</b> दबाएँ', st_ios2: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0E7A4F" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h14V5H5Zm6 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8Z"/></svg> <b>Add to Home Screen</b> दबाएँ, फिर <b>Add</b>', st_iosx1: 'यह पेज <b>Safari</b> में खोलें: <b>⋯</b> या <b>शेयर</b> बटन दबाकर <b>Open in Safari</b> चुनें', st_iosx2: 'वहाँ फिर से <b>ऐप डाउनलोड करें</b> दबाएँ', st_and1: 'ऊपर दाईं ओर <b>⋮</b> मेन्यू दबाएँ', st_and2: '<b>Install app</b> या <b>Add to Home screen</b> चुनें', st_and3: '<b>Install</b> दबाएँ', st_pc1: 'Chrome या Edge में पता बार के दाईं ओर <b>इंस्टॉल</b> आइकन दबाएँ', st_pc2: 'या मेन्यू में <b>Install MyDukanBook</b> चुनें', st_ok: 'ठीक है', st_open: 'अभी वेब पर खोलें',
     c_h: 'आज के बिल MyDukanBook पर बनाइए', c_p: 'लॉन्च के दौरान मुफ़्त, बिल की कोई सीमा नहीं। अगले ग्राहक से शुरू कीजिए।'
   };
   var nodes = document.querySelectorAll('[data-t]'), en = {
@@ -477,9 +488,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     imgs.forEach(function (i) { i.src = i.getAttribute('data-src-' + lang); });
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
   }
-  // Same key the app uses, so the language picked here carries into the app.
+  // Language: an explicit ?lang wins; then the saved choice; then WhatsApp/Instagram
+  // links and Hindi phones default to Hindi. pl.lang is the same key the app reads, so
+  // a deliberate choice (explicit ?lang, or a WhatsApp/IG arrival) carries into the app.
   var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
-  var lang = saved === 'hi' || saved === 'en' ? saved : (/^hi\b/i.test(navigator.language || '') ? 'hi' : 'en');
+  var lq = new URLSearchParams(location.search);
+  var explicit = lq.get('lang'), utmSrc = (lq.get('utm_source') || '').toLowerCase();
+  var lang, persist = false;
+  if (explicit === 'hi' || explicit === 'en') { lang = explicit; persist = true; }
+  else if (saved === 'hi' || saved === 'en') { lang = saved; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { lang = 'hi'; persist = true; }
+  else { lang = /^hi\b/i.test(navigator.language || '') ? 'hi' : 'en'; }
+  if (persist) { try { localStorage.setItem('pl.lang', lang); } catch (e) {} }
   apply(lang);
 
   // Demo requests go into the demo_requests table, which the public can add to but not read.
