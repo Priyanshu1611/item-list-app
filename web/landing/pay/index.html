@@ -68,32 +68,47 @@ footer a { color: #56665F; }
         utm_source: (q.get('utm_source') || '').slice(0, 80) || null, utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null,
         utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: 'en', mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
   }
-  var pa = (q.get('pa') || '').trim();
-  var pn = (q.get('pn') || '').trim().slice(0, 60);
-  var am = (q.get('am') || '').trim();
   var tn = (q.get('tn') || '').trim().slice(0, 60);
-  var okVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/.test(pa);
-  var okAm = am === '' || (/^\d{1,8}(\.\d{1,2})?$/.test(am) && Number(am) > 0);
-  if (!okVpa || !okAm) { document.getElementById('bad').hidden = false; return; }
-  var p = new URLSearchParams();
-  p.set('pa', pa); if (pn) p.set('pn', pn); if (am) p.set('am', Number(am).toFixed(2)); p.set('cu', 'INR'); if (tn) p.set('tn', tn);
-  var uri = 'upi://pay?' + p.toString().replace(/\+/g, '%20');
-  document.getElementById('pn').textContent = pn || pa;
-  document.getElementById('pa').textContent = pa;
-  document.getElementById('am').textContent = am ? '₹' + Number(am).toLocaleString('en-IN', { minimumFractionDigits: Number(am) % 1 ? 2 : 0, maximumFractionDigits: 2 }) : '';
-  document.getElementById('tn').textContent = tn;
-  document.getElementById('go').setAttribute('href', uri);
-  document.getElementById('go').textContent = am ? 'Pay ₹' + Number(am).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' with UPI app' : 'Pay with UPI app';
-  var copy = document.getElementById('copy');
-  copy.addEventListener('click', function () {
-    var done = function () { copy.textContent = 'Copied: ' + pa; };
-    if (navigator.clipboard) navigator.clipboard.writeText(pa).then(done, done); else done();
-  });
-  try {
-    var qr = qrcode(0, 'M'); qr.addData(uri); qr.make();
-    document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
-  } catch (e) { document.getElementById('qr').hidden = true; document.getElementById('qrhelp').hidden = true; }
-  document.getElementById('ok').hidden = false;
+  function bad() { document.getElementById('bad').hidden = false; }
+  function render(pa, pn, am) {
+    var okVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/.test(pa);
+    var okAm = am === '' || (/^\d{1,8}(\.\d{1,2})?$/.test(am) && Number(am) > 0);
+    if (!okVpa || !okAm) { bad(); return; }
+    var p = new URLSearchParams();
+    p.set('pa', pa); if (pn) p.set('pn', pn); if (am) p.set('am', Number(am).toFixed(2)); p.set('cu', 'INR'); if (tn) p.set('tn', tn);
+    var uri = 'upi://pay?' + p.toString().replace(/\+/g, '%20');
+    document.getElementById('pn').textContent = pn || pa;
+    document.getElementById('pa').textContent = pa;
+    document.getElementById('am').textContent = am ? '₹' + Number(am).toLocaleString('en-IN', { minimumFractionDigits: Number(am) % 1 ? 2 : 0, maximumFractionDigits: 2 }) : '';
+    document.getElementById('tn').textContent = tn;
+    document.getElementById('go').setAttribute('href', uri);
+    document.getElementById('go').textContent = am ? 'Pay ₹' + Number(am).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' with UPI app' : 'Pay with UPI app';
+    var copy = document.getElementById('copy');
+    copy.addEventListener('click', function () {
+      var done = function () { copy.textContent = 'Copied: ' + pa; };
+      if (navigator.clipboard) navigator.clipboard.writeText(pa).then(done, done); else done();
+    });
+    try {
+      var qr = qrcode(0, 'M'); qr.addData(uri); qr.make();
+      document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+    } catch (e) { document.getElementById('qr').hidden = true; document.getElementById('qrhelp').hidden = true; }
+    document.getElementById('ok').hidden = false;
+  }
+
+  // Service orders (?svc=google_maps|shop_setup): the payee UPI is NOT in this link.
+  // It is read at runtime from app_config, so it never lives in page HTML or the URL.
+  var SVC = { google_maps: '499', shop_setup: '299' };
+  var svc = (q.get('svc') || '').trim();
+  if (svc) {
+    if (!SVC[svc]) { bad(); return; }
+    var CKEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/app_config?select=value&key=eq.services_upi', { headers: { apikey: CKEY, Authorization: 'Bearer ' + CKEY } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { var vpa = (rows && rows[0] && rows[0].value || '').trim(); if (vpa) render(vpa, 'MyDukanBook', SVC[svc]); else bad(); })
+      .catch(bad);
+    return;
+  }
+  render((q.get('pa') || '').trim(), (q.get('pn') || '').trim().slice(0, 60), (q.get('am') || '').trim());
 })();
 </script>
 <script src="/journey.js"></script>

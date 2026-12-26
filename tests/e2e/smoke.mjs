@@ -432,6 +432,16 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await pp.goto(BASE + '/pay/?pa=<script>&am=5');
   expect(await pp.locator('#bad').isVisible(), 'pay page refuses a bad UPI ID');
   await pctx.close();
+  // Service pay link (?svc=...): the payee UPI is read from app_config at runtime, never in the link.
+  const sctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  await sctx.route('**/rest/v1/app_config**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ value: 'teststore@upi' }]) }));
+  const sp = await sctx.newPage();
+  sp.on('pageerror', (e) => problems.push(`[pay-svc] pageerror: ${e.message}`));
+  await sp.goto(BASE + '/pay/?svc=google_maps&tn=Order%207');
+  await sp.locator('#go').waitFor();
+  const shref = await sp.locator('#go').getAttribute('href');
+  expect(shref.startsWith('upi://pay?pa=teststore%40upi') && shref.includes('pn=MyDukanBook') && shref.includes('am=499.00') && shref.includes('tn=Order%207'), `service pay link builds the UPI from config: ${shref}`);
+  await sctx.close();
   // Laptop: estimate screens
   const w = await open('owner', LAPTOP);
   await w.page.getByTestId('tab-bills').click().catch(() => {});
