@@ -10,6 +10,7 @@ import type { Role } from '../shop/api';
 import { Item, listItems, isLowStock, isOutOfStock } from './api';
 import { stockToCsv } from './itemsCsv';
 import { StockSheet } from './StockSheet';
+import { InventorySetupSheet } from './InventorySetupSheet';
 
 type Filter = 'all' | 'low' | 'out';
 
@@ -21,6 +22,7 @@ export function InventoryScreen({ shopId, role, onBack }: { shopId: string; role
   const { data, loading, error, reload, refreshing } = useQuery(`stock:items:${shopId}:${role}`, () => listItems(shopId, role));
   const [filter, setFilter] = useState<Filter>('all');
   const [sel, setSel] = useState<Item | null>(null);
+  const [setup, setSetup] = useState(false);
 
   const tracked = useMemo(() => (data ?? []).filter((i) => i.track_stock), [data]);
   const summary = useMemo(() => {
@@ -47,7 +49,12 @@ export function InventoryScreen({ shopId, role, onBack }: { shopId: string; role
       actions={tracked.length ? <Button title={t('export_excel')} icon="file-download-outline" size={wide ? 'md' : 'sm'} variant="secondary" onPress={exportCsv} testID="stock-export" /> : null}>
       {error ? <ErrorBox message={friendlyError(error)} onRetry={reload} retryLabel={t('retry')} /> : null}
       {loading && !data ? <Loading label={t('loading')} /> : !tracked.length ? (
-        <Empty icon="package-variant" title={t('inv_empty')} body={t('inv_empty_body')} />
+        (data?.length ? (
+          <Empty icon="package-variant" title={t('inv_empty')} body={t('inv_empty_body')}
+            action={{ title: t('inv_track_all'), onPress: () => setSetup(true) }} />
+        ) : (
+          <Empty icon="package-variant" title={t('inv_no_items')} body={t('inv_no_items_body')} />
+        ))
       ) : (
         <View style={{ gap: space.lg }}>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -75,6 +82,7 @@ export function InventoryScreen({ shopId, role, onBack }: { shopId: string; role
         </View>
       )}
       <StockSheet item={sel ? (data ?? []).find((i) => i.id === sel.id) ?? sel : null} onClose={() => setSel(null)} onChanged={reload} />
+      <InventorySetupSheet visible={setup} items={data ?? []} onClose={() => setSetup(false)} onDone={() => { setSetup(false); reload(); }} />
     </Screen>
   );
 }

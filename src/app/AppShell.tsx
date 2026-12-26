@@ -65,7 +65,7 @@ function Screens({ route }: { route: Route }) {
 
   switch (route.name) {
     case 'home':
-      return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} onPlans={() => nav.push({ name: 'upgrade' })} />;
+      return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} onPlans={() => nav.push({ name: 'upgrade' })} onInventory={inventory} />;
     case 'bills':
       return <BillsScreen shopId={s.shopId} onNew={() => newBill()} onOpen={(b) => openBill(b.id)} onGstReport={gst} onOpenEstimate={(e) => nav.push({ name: 'estimate', params: { id: e.id } })} />;
     case 'newbill':

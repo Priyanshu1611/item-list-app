@@ -213,6 +213,18 @@ const PHONE = { width: 375, height: 812 }, LAPTOP = { width: 1366, height: 768 }
   expect(sql(`select stock_qty::int::text from items where name = 'Aashirvaad Atta 10kg'`) === '100', 'receiving 100 updates stock_qty');
   expect(Number(sql(`select count(*) from stock_movements sm join items i on sm.item_id = i.id where i.name = 'Aashirvaad Atta 10kg'`)) >= 1, 'a stock movement was recorded');
   await shot(page, 'laptop-10e-stock-sheet');
+  await page.getByTestId('sheet-close').last().click();
+  await page.waitForTimeout(400);
+
+  // Discoverability: the Today/Home screen shows a stock shortcut card that opens Inventory.
+  // Reload lands on the default Home route (session persists in localStorage).
+  await page.reload();
+  await page.getByTestId('rail-new-bill').waitFor({ timeout: 20000 });
+  await page.getByTestId('home-stock').waitFor({ timeout: 8000 });
+  await shot(page, 'laptop-10f-home-stock');
+  await page.getByTestId('home-stock').click();
+  await page.getByTestId('stock-Aashirvaad Atta 10kg').waitFor({ timeout: 8000 });
+  expect(true, 'Home stock card opens the Inventory dashboard');
   await ctx.close();
 }
 

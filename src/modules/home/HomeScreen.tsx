@@ -1,13 +1,15 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Screen, Group, Divider, Txt, Button, useLayout, color as C, space, radius } from '../../ui';
+import { Screen, Group, Divider, Row, Txt, Button, useLayout, color as C, space, radius } from '../../ui';
 import { useT } from '../../lib/i18n';
 import { useQuery, invalidate } from '../../lib/query';
 import { rupees, todayIST } from '../../lib/format';
+import { INVENTORY_LIVE } from '../../lib/features';
 import type { Shop } from '../shop/api';
 import { listBills, Invoice } from '../billing/api';
 import { BillRow } from '../billing/BillsScreen';
 import { listBalances, manualReceipts } from '../ledger/api';
+import { listItems, isLowStock, isOutOfStock } from '../catalog/api';
 import { PlanMeter } from '../plan/PlanMeter';
 import { InstallButton } from '../install/InstallButton';
 
@@ -15,8 +17,8 @@ import { InstallButton } from '../install/InstallButton';
  * The one screen that reads both billing and khata. It only calls their public APIs;
  * neither module knows about the other.
  */
-export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, onKhata, onShopDetails, onPlans }: {
-  shop: Shop; isAdmin: boolean; onNewBill: () => void; onOpenBill: (inv: Invoice) => void; onAllBills: () => void; onKhata: () => void; onShopDetails: () => void; onPlans: () => void;
+export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, onKhata, onShopDetails, onPlans, onInventory }: {
+  shop: Shop; isAdmin: boolean; onNewBill: () => void; onOpenBill: (inv: Invoice) => void; onAllBills: () => void; onKhata: () => void; onShopDetails: () => void; onPlans: () => void; onInventory?: () => void;
 }) {
   const t = useT();
   const { wide } = useLayout();
@@ -24,6 +26,10 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
   const bills = useQuery(`home:bills:${shop.id}:${today}`, () => listBills(shop.id, { from: today, to: today, limit: 200 }));
   const khata = useQuery(`home:khata:${shop.id}`, () => listBalances(shop.id));
   const got = useQuery(`home:got:${shop.id}:${today}`, () => manualReceipts(shop.id, today));
+  const stock = useQuery(INVENTORY_LIVE ? `home:stock:${shop.id}` : null, () => listItems(shop.id, isAdmin ? 'admin' : 'staff'));
+  const tracked = (stock.data ?? []).filter((i) => i.track_stock);
+  const stockOut = tracked.filter(isOutOfStock).length;
+  const stockLow = tracked.filter((i) => isLowStock(i) && !isOutOfStock(i)).length;
 
   const issued = (bills.data ?? []).filter((b) => b.status === 'issued');
   const sales = issued.reduce((s, b) => s + b.grand_total, 0);
@@ -57,6 +63,15 @@ export function HomeScreen({ shop, isAdmin, onNewBill, onOpenBill, onAllBills, o
         {stat(t('home_got_today'), received, undefined, C.mila)}
         {stat(t('home_to_collect'), toCollect, owing.length === 1 ? t('home_from_1') : t('home_from_n', { n: owing.length }), C.lena, onKhata, 'home-collect')}
       </View>
+      {INVENTORY_LIVE && onInventory && tracked.length ? (
+        <Group>
+          <Row icon="warehouse" title={t('inv_title')}
+            subtitle={stockLow || stockOut ? t('home_stock_sub', { low: stockLow, out: stockOut }) : t('home_stock_ok')}
+            rightText={stockOut ? String(stockOut) : stockLow ? String(stockLow) : undefined}
+            rightColor={stockOut || stockLow ? C.lena : C.ink}
+            onPress={onInventory} chevron testID="home-stock" />
+        </Group>
+      ) : null}
       <PlanMeter shopId={shop.id} onUpgrade={onPlans} />
       <Group title={t('recent_bills')} right={issued.length ? <Button title={t('see_all')} variant="ghost" size="sm" onPress={onAllBills} /> : undefined}>
         {(bills.data ?? []).length === 0 ? (

@@ -28,7 +28,7 @@ export function ItemFormScreen({ shopId, item, onDone }: { shopId: string; item?
   const [hsn, setHsn] = useState(item?.hsn ?? '');
   const [unit, setUnit] = useState(item?.unit ?? 'pcs');
   const [incl, setIncl] = useState(item?.price_includes_gst ?? true);
-  const [trackStock, setTrackStock] = useState(item?.track_stock ?? false);
+  const [trackStock, setTrackStock] = useState(item?.track_stock ?? true);
   const [reorder, setReorder] = useState(item?.reorder_level != null ? String(item.reorder_level) : '');
   const [image, setImage] = useState<string | null>(item?.image_path ?? null);
   const [newImage, setNewImage] = useState<string | null>(null);
