@@ -12,8 +12,8 @@ export interface Invoice {
   gross_total: number; discount_total: number; taxable_total: number; cgst_total: number; sgst_total: number; igst_total: number;
   round_off: number; grand_total: number; paid_amount: number; payment_mode: PayMode | null; notes: string | null;
   status: 'issued' | 'cancelled'; cancel_reason: string | null; created_at: string;
-  /** Set only when an estimate is shown or printed through the bill layout. */
-  doc?: 'estimate';
+  /** Set only when an estimate or delivery challan is shown or printed through the bill layout. */
+  doc?: 'estimate' | 'challan';
 }
 
 export interface InvoiceLine {

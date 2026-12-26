@@ -12,6 +12,8 @@ import { NewBillScreen } from '../modules/billing/NewBillScreen';
 import { BillDetailScreen } from '../modules/billing/BillDetailScreen';
 import { EstimateDetailScreen } from '../modules/billing/EstimateDetailScreen';
 import { getEstimate } from '../modules/billing/estimates';
+import { ChallanDetailScreen } from '../modules/billing/ChallanDetailScreen';
+import { getChallan } from '../modules/billing/challans';
 import { GstSummaryScreen } from '../modules/billing/GstSummaryScreen';
 import { KhataScreen } from '../modules/ledger/KhataScreen';
 import { PartyKhataScreen } from '../modules/ledger/PartyKhataScreen';
@@ -38,7 +40,7 @@ const TABS: { tab: Tab; label: Key; icon: IconName; on: IconName }[] = [
 // from Today highlights Bills/Khata, not Today. (newbill hides the tab bar.)
 const SECTION: Record<string, Tab> = {
   home: 'home',
-  bills: 'bills', bill: 'bills', estimate: 'bills', gst: 'bills',
+  bills: 'bills', bill: 'bills', estimate: 'bills', challan: 'bills', gst: 'bills',
   khata: 'khata', party: 'khata', newpurchase: 'khata',
   items: 'items', item: 'items', inventory: 'items',
   shop: 'shop', reports: 'shop', upgrade: 'shop',
@@ -67,11 +69,13 @@ function Screens({ route }: { route: Route }) {
     case 'home':
       return <HomeScreen shop={s.shop} isAdmin={isAdmin} onNewBill={() => newBill()} onOpenBill={(b) => openBill(b.id)} onAllBills={() => nav.go('bills')} onKhata={() => nav.go('khata')} onShopDetails={() => nav.go('shop')} onPlans={() => nav.push({ name: 'upgrade' })} onInventory={inventory} />;
     case 'bills':
-      return <BillsScreen shopId={s.shopId} onNew={() => newBill()} onOpen={(b) => openBill(b.id)} onGstReport={gst} onOpenEstimate={(e) => nav.push({ name: 'estimate', params: { id: e.id } })} />;
+      return <BillsScreen shopId={s.shopId} onNew={() => newBill()} onOpen={(b) => openBill(b.id)} onGstReport={gst} onOpenEstimate={(e) => nav.push({ name: 'estimate', params: { id: e.id } })} onOpenChallan={(c) => nav.push({ name: 'challan', params: { id: c.id } })} />;
     case 'newbill':
-      return <NewBillRoute partyId={p.partyId} estimateId={p.estimateId} />;
+      return <NewBillRoute partyId={p.partyId} estimateId={p.estimateId} challanId={p.challanId} />;
     case 'estimate':
       return <EstimateDetailScreen estimateId={p.id} onBack={nav.back} onOpenBill={openBill} onMakeBill={(id) => nav.push({ name: 'newbill', params: { estimateId: id } })} />;
+    case 'challan':
+      return <ChallanDetailScreen challanId={p.id} onBack={nav.back} onOpenBill={openBill} onMakeBill={(id) => nav.push({ name: 'newbill', params: { challanId: id } })} />;
     case 'bill':
       return <BillDetailScreen billId={p.id} isAdmin={isAdmin} onBack={nav.back} onOpenParty={openParty} />;
     case 'gst':
@@ -109,18 +113,20 @@ function NewPurchaseRoute({ supplierId }: { supplierId?: string }) {
     onBack={nav.canGoBack ? nav.back : undefined} onSaved={(id) => nav.replace({ name: 'party', params: { id } })} />;
 }
 
-function NewBillRoute({ partyId, estimateId }: { partyId?: string; estimateId?: string }) {
+function NewBillRoute({ partyId, estimateId, challanId }: { partyId?: string; estimateId?: string; challanId?: string }) {
   const s = useShop();
   const nav = useNav();
   const est = useQuery(estimateId ? `estimates:detail:${estimateId}` : null, () => getEstimate(estimateId!));
-  const pid = partyId ?? est.data?.party_id ?? undefined;
+  const chl = useQuery(challanId ? `challans:detail:${challanId}` : null, () => getChallan(challanId!));
+  const pid = partyId ?? est.data?.party_id ?? chl.data?.party_id ?? undefined;
   const party = useQuery(pid ? `parties:one:${pid}` : null, () => getParty(pid!));
-  if ((estimateId && !est.data && !est.error) || (pid && party.loading)) return null;
+  if ((estimateId && !est.data && !est.error) || (challanId && !chl.data && !chl.error) || (pid && party.loading)) return null;
   return (
-    <NewBillScreen key={`${pid ?? 'none'}:${estimateId ?? ''}`} shop={s.shop} role={s.role} initialParty={party.data ?? null} onBack={nav.canGoBack ? nav.back : undefined}
-      fromEstimate={est.data ?? null}
+    <NewBillScreen key={`${pid ?? 'none'}:${estimateId ?? ''}:${challanId ?? ''}`} shop={s.shop} role={s.role} initialParty={party.data ?? null} onBack={nav.canGoBack ? nav.back : undefined}
+      fromEstimate={est.data ?? null} fromChallan={chl.data ?? null}
       onSaved={(inv) => nav.replace({ name: 'bill', params: { id: inv.id } })} onOpenSettings={() => nav.go('shop')} onLimit={() => nav.push({ name: 'upgrade' })}
-      onEstimateSaved={(e) => nav.replace({ name: 'estimate', params: { id: e.id } })} />
+      onEstimateSaved={(e) => nav.replace({ name: 'estimate', params: { id: e.id } })}
+      onChallanSaved={(c) => nav.replace({ name: 'challan', params: { id: c.id } })} />
   );
 }
 

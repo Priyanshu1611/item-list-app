@@ -16,21 +16,24 @@ import { StatePicker } from '../parties/StatePicker';
 import { BillKind, GST_RATES, computeBill, isInterState } from './gst';
 import { createBill, Invoice, PayMode } from './api';
 import { createEstimate, markEstimateBilled, Estimate } from './estimates';
+import { createChallan, markChallanBilled, Challan } from './challans';
 import { VoiceBillSheet } from './VoiceBillSheet';
 import { VoiceLine } from './voiceBill';
-import { VOICE_BILL_LIVE } from '../../lib/features';
+import { VOICE_BILL_LIVE, DELIVERY_CHALLAN_LIVE } from '../../lib/features';
 
 interface Draft { key: string; item_id: string | null; name: string; hsn: string | null; unit: string; qty: string; rate: string; disc: string; gst: number; incl: boolean }
 type PaidChoice = 'full' | 'udhaar' | 'part';
 
 const n = (s: string) => { const v = parseAmount(s); return v === null || Number.isNaN(v) ? 0 : v; };
 
-export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onLimit, initialParty, fromEstimate, onEstimateSaved }: {
+export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onLimit, initialParty, fromEstimate, onEstimateSaved, fromChallan, onChallanSaved }: {
   shop: Shop; role: Role; onBack?: () => void; onSaved: (inv: Invoice) => void; onOpenSettings: () => void;
   /** Called when the shop's plan does not allow another bill this month. */
   onLimit?: () => void; initialParty?: Party | null;
   /** Start from a saved estimate: same customer, items and rates. The bill is made once per estimate. */
   fromEstimate?: Estimate | null; onEstimateSaved?: (e: Estimate) => void;
+  /** Start from a saved delivery challan: same customer, items and rates. The bill is made once per challan. */
+  fromChallan?: Challan | null; onChallanSaved?: (c: Challan) => void;
 }) {
   const t = useT();
   const toast = useToast();
@@ -39,14 +42,16 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   const { data: items } = useQuery(`items:${shop.id}:${role}`, () => listItems(shop.id, role));
 
   const est = fromEstimate ?? null;
-  const [kind, setKind] = useState<BillKind>(est ? est.kind : shop.gstin ? 'gst' : 'non_gst');
+  const chl = fromChallan ?? null;
+  const src = est ?? chl; // a saved estimate or challan we're turning into a bill (prefills the form)
+  const [kind, setKind] = useState<BillKind>(src ? src.kind : shop.gstin ? 'gst' : 'non_gst');
   const [party, setParty] = useState<Party | null>(initialParty ?? null);
   const [picking, setPicking] = useState(false);
-  const [buyer, setBuyer] = useState(est && !est.party_id
-    ? { name: est.buyer_name ?? '', phone: est.buyer_phone ?? '', gstin: est.buyer_gstin ?? '', address: est.buyer_address ?? '', state_code: est.buyer_state_code }
+  const [buyer, setBuyer] = useState(src && !src.party_id
+    ? { name: src.buyer_name ?? '', phone: src.buyer_phone ?? '', gstin: src.buyer_gstin ?? '', address: src.buyer_address ?? '', state_code: src.buyer_state_code }
     : { name: '', phone: '', gstin: '', address: '', state_code: null as string | null });
   const [showBuyer, setShowBuyer] = useState(false);
-  const [lines, setLines] = useState<Draft[]>(() => (est ? est.lines.map((l) => ({
+  const [lines, setLines] = useState<Draft[]>(() => (src ? src.lines.map((l) => ({
     key: uuid(), item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: String(l.qty), rate: String(l.rate),
     disc: l.discount_percent ? String(l.discount_percent) : '', gst: l.gst_rate, incl: l.price_includes_gst,
   })) : []));
@@ -55,14 +60,16 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
   const [paidText, setPaidText] = useState('');
   const [mode, setMode] = useState<PayMode>('cash');
   const [date] = useState(todayIST());
-  const [notes, setNotes] = useState(est?.notes ?? '');
+  const [notes, setNotes] = useState(src?.notes ?? '');
   const [review, setReview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  // A bill from an estimate uses the estimate's id, so it can only ever be made once.
-  const ref = useRef(est ? est.id : uuid());
+  // A bill from an estimate or challan uses that doc's id, so it can only ever be made once.
+  const ref = useRef(src ? src.id : uuid());
   const estRef = useRef(uuid());
+  const challanRef = useRef(uuid());
   const [savingEst, setSavingEst] = useState(false);
+  const [savingChl, setSavingChl] = useState(false);
   const [voice, setVoice] = useState(false);
   const searchRef = useRef<TextInput>(null);
 
@@ -136,7 +143,8 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
         lines: lines.map((l) => ({ item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: n(l.qty), rate: n(l.rate), discount_percent: n(l.disc), gst_rate: l.gst, price_includes_gst: l.incl })),
       });
       if (est) { try { await markEstimateBilled(est.id); } catch { /* the bill is saved; the estimate link can be redone */ } }
-      invalidate('bills', 'home', 'khata', 'gst', 'plan', 'estimates');
+      if (chl) { try { await markChallanBilled(chl.id); } catch { /* the bill is saved; the challan link can be redone */ } }
+      invalidate('bills', 'home', 'khata', 'gst', 'plan', 'estimates', 'challans');
       ref.current = uuid();
       setReview(false);
       toast.ok(t('bill_saved', { no: inv.number }));
@@ -164,6 +172,25 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
       toast.ok(t('est_saved', { no: e.number }));
       onEstimateSaved?.(e);
     } catch (e) { setError(friendlyError(e)); } finally { setSavingEst(false); }
+  };
+
+  const saveChallan = async () => {
+    const p = !lines.length ? t('empty_bill') : lines.some((l) => !(n(l.qty) > 0)) ? t('qty') + ' > 0' : buyer.gstin.trim() && !isValidGstin(buyer.gstin) ? t('gstin_bad') : null;
+    if (p) { setError(p); return; }
+    setSavingChl(true); setError('');
+    try {
+      const c = await createChallan({
+        client_ref: challanRef.current, kind: kind === 'gst' && !shop.gstin ? 'non_gst' : kind, challan_date: date, party_id: party?.id ?? null,
+        buyer: { name: buyer.name.trim() || undefined, phone: buyer.phone.trim() || undefined, gstin: buyer.gstin.trim().toUpperCase() || undefined, address: buyer.address.trim() || undefined, state_code: buyer.state_code ?? undefined },
+        notes: notes.trim() || undefined,
+        lines: lines.map((l) => ({ item_id: l.item_id, name: l.name, hsn: l.hsn, unit: l.unit, qty: n(l.qty), rate: n(l.rate), discount_percent: n(l.disc), gst_rate: l.gst, price_includes_gst: l.incl })),
+      });
+      invalidate('challans');
+      challanRef.current = uuid();
+      setReview(false);
+      toast.ok(t('challan_saved', { no: c.number }));
+      onChallanSaved?.(c);
+    } catch (e) { setError(friendlyError(e)); } finally { setSavingChl(false); }
   };
 
   const clear = async () => {
@@ -286,13 +313,18 @@ export function NewBillScreen({ shop, role, onBack, onSaved, onOpenSettings, onL
 
   const saveButton = (
     <View style={{ gap: space.sm }}>
-      <Button title={t('save_bill')} variant="primary" size="lg" full loading={saving} onPress={save} testID="save-bill" disabled={!lines.length || savingEst} />
-      {!est && onEstimateSaved ? <Button title={t('est_save')} icon="file-document-outline" variant="secondary" full loading={savingEst} onPress={saveEstimate} testID="save-estimate" disabled={!lines.length || saving} /> : null}
+      <Button title={t('save_bill')} variant="primary" size="lg" full loading={saving} onPress={save} testID="save-bill" disabled={!lines.length || savingEst || savingChl} />
+      {!src && onEstimateSaved ? <Button title={t('est_save')} icon="file-document-outline" variant="secondary" full loading={savingEst} onPress={saveEstimate} testID="save-estimate" disabled={!lines.length || saving || savingChl} /> : null}
+      {!src && DELIVERY_CHALLAN_LIVE && onChallanSaved ? <Button title={t('challan_save')} icon="truck-outline" variant="secondary" full loading={savingChl} onPress={saveChallan} testID="save-challan" disabled={!lines.length || saving || savingEst} /> : null}
     </View>
   );
   const estBanner = est ? (
     <View style={{ backgroundColor: C.brandWash, borderRadius: radius.md, padding: space.md }} testID="from-estimate">
       <Txt v="smallStrong" c={C.brandDeep}>{t('est_from', { no: est.number })}</Txt>
+    </View>
+  ) : chl ? (
+    <View style={{ backgroundColor: C.brandWash, borderRadius: radius.md, padding: space.md }} testID="from-challan">
+      <Txt v="smallStrong" c={C.brandDeep}>{t('challan_from', { no: chl.number })}</Txt>
     </View>
   ) : null;
   const errorText = error ? <Txt v="smallStrong" c={C.lena} accessibilityLiveRegion="polite" testID="bill-error">{error}</Txt> : null;

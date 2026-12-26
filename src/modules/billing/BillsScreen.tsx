@@ -7,26 +7,35 @@ import { friendlyError } from '../../lib/errors';
 import { rupees, shortDate, todayIST, monthRange } from '../../lib/format';
 import { Invoice, listBills } from './api';
 import { Estimate, listEstimates } from './estimates';
+import { Challan, listChallans } from './challans';
+import { DELIVERY_CHALLAN_LIVE } from '../../lib/features';
 
 type Range = 'today' | 'month' | 'all';
+type BillsView = 'bills' | 'estimates' | 'challans';
 
-export function BillsScreen({ shopId, onNew, onOpen, onGstReport, onOpenEstimate }: { shopId: string; onNew: () => void; onOpen: (inv: Invoice) => void; onGstReport?: () => void; onOpenEstimate?: (e: Estimate) => void }) {
+export function BillsScreen({ shopId, onNew, onOpen, onGstReport, onOpenEstimate, onOpenChallan }: { shopId: string; onNew: () => void; onOpen: (inv: Invoice) => void; onGstReport?: () => void; onOpenEstimate?: (e: Estimate) => void; onOpenChallan?: (c: Challan) => void }) {
   const t = useT();
   const { wide } = useLayout();
-  const [view, setView] = useState<'bills' | 'estimates'>('bills');
+  const [view, setView] = useState<BillsView>('bills');
   const [range, setRange] = useState<Range>('month');
   const [q, setQ] = useState('');
   const today = todayIST();
   const f = range === 'today' ? { from: today, to: today } : range === 'month' ? monthRange(today) : {};
   const { data, loading, error, reload, refreshing } = useQuery(`bills:${shopId}:${range}:${q.trim()}`, () => listBills(shopId, { ...f, search: q, limit: 200 }));
-  const toggle = onOpenEstimate ? (
-    <Segmented label={t('bills_title')} value={view} onChange={(v) => { setView(v); setQ(''); }}
-      options={[{ value: 'bills', label: t('est_tab_bills'), testID: 'view-bills' }, { value: 'estimates', label: t('est_list'), testID: 'view-estimates' }]} />
+  const showChallans = DELIVERY_CHALLAN_LIVE && !!onOpenChallan;
+  const toggleOpts = [
+    { value: 'bills' as BillsView, label: t('est_tab_bills'), testID: 'view-bills' },
+    ...(onOpenEstimate ? [{ value: 'estimates' as BillsView, label: t('est_list'), testID: 'view-estimates' }] : []),
+    ...(showChallans ? [{ value: 'challans' as BillsView, label: t('challan_list'), testID: 'view-challans' }] : []),
+  ];
+  const toggle = toggleOpts.length > 1 ? (
+    <Segmented label={t('bills_title')} value={view} onChange={(v) => { setView(v); setQ(''); }} options={toggleOpts} />
   ) : null;
 
   const total = useMemo(() => (data ?? []).filter((b) => b.status === 'issued').reduce((s, b) => s + b.grand_total, 0), [data]);
   const count = (data ?? []).filter((b) => b.status === 'issued').length;
   if (view === 'estimates' && onOpenEstimate) return <EstimatesList shopId={shopId} toggle={toggle} onNew={onNew} onOpen={onOpenEstimate} />;
+  if (view === 'challans' && onOpenChallan) return <ChallansList shopId={shopId} toggle={toggle} onNew={onNew} onOpen={onOpenChallan} />;
 
   return (
     <Screen title={t('bills_title')} onRefresh={reload} refreshing={refreshing}
@@ -88,6 +97,36 @@ function EstimatesList({ shopId, toggle, onNew, onOpen }: { shopId: string; togg
                 rightText={rupees(e.grand_total)} rightColor={C.ink}
                 rightSub={e.status === 'billed' ? t('est_billed', { no: e.invoice_number ?? '' }) : t('est_open')}
                 accessibilityLabel={`${e.buyer_name || t('walk_in')}, ${e.number}, ${rupees(e.grand_total)}`} />
+            </View>
+          ))}
+        </Group>
+      )}
+    </Screen>
+  );
+}
+
+function ChallansList({ shopId, toggle, onNew, onOpen }: { shopId: string; toggle: React.ReactNode; onNew: () => void; onOpen: (c: Challan) => void }) {
+  const t = useT();
+  const { wide } = useLayout();
+  const [q, setQ] = useState('');
+  const { data, loading, error, reload, refreshing } = useQuery(`challans:${shopId}:${q.trim()}`, () => listChallans(shopId, q));
+  return (
+    <Screen title={t('challan_list')} onRefresh={reload} refreshing={refreshing}
+      actions={<Button title={t('new_bill')} icon="plus" size={wide ? 'md' : 'sm'} onPress={onNew} testID="bills-new" />}>
+      {toggle}
+      <Field label={t('search')} value={q} onChangeText={setQ} placeholder={t('challan_search')} compact returnKeyType="search" testID="challan-search" />
+      {error ? <ErrorBox message={friendlyError(error)} onRetry={reload} retryLabel={t('retry')} /> : null}
+      {loading && !data ? <Loading label={t('loading')} /> : data && data.length === 0 ? (
+        <Empty icon="truck-outline" title={t('challan_none')} body={t('challan_none_body')} action={{ title: t('new_bill'), onPress: onNew }} />
+      ) : (
+        <Group>
+          {(data ?? []).map((c, i) => (
+            <View key={c.id}>
+              {i > 0 ? <Divider inset={space.lg} /> : null}
+              <Row testID={`challan-${c.number}`} title={c.buyer_name || t('walk_in')} subtitle={[c.number, shortDate(c.challan_date)].join('  ·  ')} onPress={() => onOpen(c)} chevron
+                rightText={rupees(c.grand_total)} rightColor={C.ink}
+                rightSub={c.status === 'billed' ? t('challan_billed', { no: c.invoice_number ?? '' }) : t('challan_open')}
+                accessibilityLabel={`${c.buyer_name || t('walk_in')}, ${c.number}, ${rupees(c.grand_total)}`} />
             </View>
           ))}
         </Group>

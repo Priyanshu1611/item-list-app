@@ -95,3 +95,34 @@ test('inclusive shelf price stays the line total (₹350 never becomes ₹349.99
     assert.equal(computeLine({ qty: 1, rate: p, gstRate: g }, 'gst', true).total, p);
   }
 });
+
+// Delivery challan prints as a non-tax-invoice document (migration 025 / DELIVERY_CHALLAN).
+import { invoiceTitle, invoiceHtml, invoiceText } from '../../src/modules/billing/invoiceHtml.ts';
+
+const challanFixture = () => {
+  const seller = { name: 'Demo Traders', trade_name: 'Demo Traders', gstin: '09ABCDE1234F1Z5', state_code: '09', address: 'Lucknow', phone: '9999999999', upi_id: 'demo@upi', footer: null };
+  const inv: any = {
+    id: 'c1', business_id: 'b1', kind: 'gst', number: 'DC/26-27/0001', invoice_date: '2026-12-26', fy: '26-27',
+    party_id: null, seller, buyer_name: 'Ramesh', buyer_phone: null, buyer_gstin: null, buyer_address: null, buyer_state_code: '09',
+    place_of_supply: '09', is_inter_state: false, line_count: 1,
+    gross_total: 1180, discount_total: 0, taxable_total: 1000, cgst_total: 90, sgst_total: 90, igst_total: 0,
+    round_off: 0, grand_total: 1180, paid_amount: 0, payment_mode: null, notes: null, status: 'issued', cancel_reason: null,
+    created_at: '2026-12-26T00:00:00Z', doc: 'challan',
+  };
+  const lines: any = [{ id: 'l1', line_no: 1, item_id: null, name: 'Cement bag', hsn: '2523', unit: 'bag', qty: 10, rate: 118, price_includes_gst: true, discount_percent: 0, gst_rate: 18, gross: 1180, discount: 0, taxable_value: 1000, cgst: 90, sgst: 90, igst: 0, line_total: 1180 }];
+  return { inv, lines };
+};
+
+test('delivery challan prints as a challan, not a tax invoice', () => {
+  const { inv, lines } = challanFixture();
+  assert.equal(invoiceTitle(inv), 'Delivery Challan');
+  const html = invoiceHtml(inv, lines, 'a4');
+  assert.match(html, /Delivery Challan/);
+  assert.match(html, /Delivery challan, not a tax invoice/);
+  assert.match(html, /Challan no\./);
+  assert.ok(!/Scan to pay/.test(html), 'a challan shows no UPI pay QR');
+  assert.ok(!/Balance due/.test(html), 'a challan shows no balance due');
+  const text = invoiceText(inv, lines);
+  assert.match(text, /Delivery Challan DC\/26-27\/0001/);
+  assert.match(text, /Delivery challan, not a tax invoice/);
+});

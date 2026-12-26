@@ -24,3 +24,12 @@ export const VOICE_BILL_LIVE = false;
  * against a schema without these objects.
  */
 export const INVENTORY_LIVE = true;
+
+/**
+ * DELIVERY_CHALLAN_LIVE: the delivery-challan flow needs the create_challan /
+ * mark_challan_billed RPCs and the challans table (migration 025). Keep this
+ * false until migration 025 is applied to production (it's filed for the batch
+ * in dev-notes/pending-migrations.md); until then create_challan would error.
+ * Flip to true in the same change that confirms 025 is live.
+ */
+export const DELIVERY_CHALLAN_LIVE = false;

@@ -5,7 +5,7 @@
  */
 import { SITE } from './upi';
 
-export type MadeWithSource = 'bill' | 'estimate' | 'reminder' | 'ratelist';
+export type MadeWithSource = 'bill' | 'estimate' | 'challan' | 'reminder' | 'ratelist';
 
 export const madeWithUrl = (source: MadeWithSource, medium: 'whatsapp' | 'print' = 'whatsapp') =>
   `${SITE}/?utm_source=${source}&utm_medium=${medium}&utm_campaign=madewith`;
