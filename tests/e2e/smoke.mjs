@@ -509,6 +509,36 @@ for (const [name, vp] of [['tablet', TABLET], ['desktop', DESK]]) {
   await ctx.close();
 }
 
+// 10. Login screen (no session): Google + email fallback + trust line all render.
+{
+  const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`[login] pageerror: ${e.message}`));
+  await page.goto(BASE + '/app');
+  await page.getByTestId('google-sign-in').waitFor({ timeout: 20000 });
+  await page.getByTestId('login-email').waitFor();
+  await page.getByTestId('login-email-send').waitFor();
+  await page.getByTestId('login-trust').waitFor();
+  expect(true, 'login screen shows Google, email sign-in and the trust line');
+  await shot(page, 'phone-21-login');
+  await ctx.close();
+}
+
+// 11. Inside an in-app browser (Instagram UA): show the open-in-browser banner + copy link.
+{
+  const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Instagram 300.0.0.0' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`[login-inapp] pageerror: ${e.message}`));
+  await page.goto(BASE + '/app');
+  await page.getByTestId('login-inapp').waitFor({ timeout: 20000 });
+  await page.getByTestId('login-copy-link').waitFor();
+  // Email sign-in stays available as the in-app fallback.
+  await page.getByTestId('login-email-send').waitFor();
+  expect(true, 'in-app browser shows the open-in-Chrome banner, copy link and email fallback');
+  await shot(page, 'phone-22-login-inapp');
+  await ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join('\n') : '\nAll browser checks passed');
 process.exit(problems.some((p) => p.startsWith('FAIL') || p.includes('pageerror')) ? 1 : 0);

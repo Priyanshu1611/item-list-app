@@ -5,6 +5,20 @@ import { supabase } from '../../lib/supabase';
 
 WebBrowser.maybeCompleteAuthSession();
 
+/** Email sign-in (magic link). Works inside Instagram/WhatsApp webviews because the
+ *  link in the email opens in the phone's real browser, sidestepping Google's
+ *  embedded-webview block. Free on Supabase; creates the account on first use. */
+export async function signInWithEmailLink(email: string) {
+  const redirectTo = Platform.OS === 'web'
+    ? `${window.location.origin}/app`
+    : AuthSession.makeRedirectUri({ native: 'pricelist://' });
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { emailRedirectTo: redirectTo, shouldCreateUser: true },
+  });
+  if (error) throw error;
+}
+
 export async function signInWithGoogle() {
   // On web, come back to the app on whichever address it is open on (localhost,
   // the Vercel URL, or a custom domain later). The site's root is the public home
