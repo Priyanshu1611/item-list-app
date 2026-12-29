@@ -134,6 +134,60 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `services page sends nothing offline (${sent.join(', ')})`);
   await ctx.close();
 }
+// Udhaar khata (/udhaar-khata): Hindi-first ledger, balance maths, printable statement, sends nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[udhaar] pageerror ${e.message}`));
+  await page.goto(BASE + '/udhaar-khata/');
+  await page.locator('#rows .rowline').first().waitFor();
+  expect((await page.evaluate(() => document.documentElement.lang)) === 'hi', 'udhaar: defaults to Hindi');
+  expect((await page.locator('h1').innerText()).trim().length > 0, 'udhaar: Hindi heading renders');
+  await page.fill('#party', 'Ramesh Kumar');
+  await page.locator('#rows .rowline').nth(0).locator('[data-k=amt]').fill('1000');
+  await page.click('#add');
+  const r1 = page.locator('#rows .rowline').nth(1);
+  await r1.locator('.got').check();
+  await r1.locator('[data-k=amt]').fill('300');
+  expect((await page.textContent('#balamt')).includes('700'), 'udhaar: 1000 gave − 300 got leaves ₹700');
+  expect((await page.textContent('#ballbl')).trim().length > 0, 'udhaar: balance label shows who gets the money');
+  await page.click('#print'); // opens a hidden print iframe; must not throw
+  await page.waitForTimeout(400);
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'udhaar: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-25-udhaar.png`, fullPage: true });
+  expect(sent.length === 0, `udhaar page sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
+// GST invoice format (/gst-invoice-format): Hindi-first, reuses the bill engine, A4 + thermal, sends nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[invoice-format] pageerror ${e.message}`));
+  await page.goto(BASE + '/gst-invoice-format/');
+  await page.locator('#items .item').first().waitFor();
+  expect((await page.evaluate(() => document.documentElement.lang)) === 'hi', 'invoice-format: defaults to Hindi');
+  expect((await page.locator('#a4').isVisible()) && (await page.locator('#thermal').isVisible()), 'invoice-format: has A4 and thermal buttons');
+  await page.fill('[name=s_name]', 'Sharma Traders');
+  await page.fill('[name=s_gstin]', '27AAPFS1234K1ZW');
+  await page.selectOption('[name=s_state]', '27');
+  const irow = page.locator('#items .item').nth(0);
+  await irow.locator('[data-k=name]').fill('Basmati Rice 5kg');
+  await irow.locator('[data-k=rate]').fill('350');
+  await irow.locator('[data-k=gst]').selectOption('5');
+  // Inclusive price: line total equals the shelf price, like the app.
+  expect((await page.textContent('#grand')) === '₹350', 'invoice-format: inclusive 350 at 5% totals ₹350');
+  await page.click('#a4'); await page.waitForTimeout(300);
+  await page.click('#thermal'); await page.waitForTimeout(300);
+  expect((await page.textContent('#problem')).trim() === '', 'invoice-format: a valid invoice shows no problem');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'invoice-format: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-26-invoice-format.png`, fullPage: true });
+  expect(sent.length === 0, `invoice-format page sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
 process.exit(problems.length ? 1 : 0);

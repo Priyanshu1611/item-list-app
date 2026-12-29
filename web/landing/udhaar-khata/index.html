@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>उधार खाता ऑनलाइन · मुफ़्त उधार बही · Udhaar Khata · MyDukanBook</title>
+<meta name="description" content="मुफ़्त ऑनलाइन उधार खाता बनाइए। ग्राहक का लेन-देन जोड़िए, बकाया अपने आप, और स्टेटमेंट प्रिंट कीजिए। बिना साइन-अप, सब आपके फ़ोन पर। Free online udhaar ledger with a printable statement, no sign-up.">
+<link rel="canonical" href="https://mydukanbook.pages.dev/udhaar-khata/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="उधार खाता ऑनलाइन · मुफ़्त · MyDukanBook">
+<meta property="og:description" content="ग्राहक का उधार जोड़िए, बकाया अपने आप निकलता है, स्टेटमेंट प्रिंट कीजिए। बिना साइन-अप।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/udhaar-khata/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; max-width: 1100px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+.btn.full { width: 100%; }
+h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 26px 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.intro { color: var(--ink-soft); margin: 0 0 16px; max-width: 46em; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 16px; background: var(--brand-wash); color: var(--brand-deep); border-radius: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; margin: 0 0 20px; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 0 0 18px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+input, select { font: 400 16px/1.35 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; min-height: 46px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+h2 { font-size: 20px; margin: 0 0 12px; font-weight: 700; }
+.rowline { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; align-items: end; }
+.rowline:first-of-type { border-top: 0; padding-top: 0; }
+.rowline .full { grid-column: 1 / -1; }
+.rowline .rm { grid-column: 1 / -1; justify-self: start; }
+.seg { display: flex; background: var(--sunk); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; text-align: center; padding: 10px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.seg .gave:checked + span { background: #fff; color: var(--lena); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg .got:checked + span { background: #fff; color: var(--mila); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.bal { border-top: 6px solid var(--mint); text-align: center; }
+.bal .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.bal .lbl { color: var(--muted); font-size: 15px; }
+.bal .get { color: var(--mila); } .bal .give { color: var(--lena); }
+.actions { display: grid; gap: 8px; margin-top: 14px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi2 { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+.hi2 h2 { font-size: 21px; margin: 0 0 6px; } .hi2 p { margin: 0; color: var(--ink-soft); }
+.faq h2 { font-size: 23px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+.made { color: var(--muted); font-size: 14px; margin: 20px 0; text-align: center; }
+footer { border-top: 1px solid var(--line); margin-top: 20px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; height: auto; padding: 18px 16px; color: var(--muted); font-size: 14px; max-width: 1100px; }
+@media (min-width: 740px) { .rowline { grid-template-columns: 1.1fr 1fr 2fr auto; } .rowline .full { grid-column: auto; } .rowline .rm { grid-column: auto; align-self: center; } }
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"क्या यह उधार खाता मुफ़्त है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। कोई साइन-अप नहीं और कोई शुल्क नहीं। खाता आपके ब्राउज़र में बनता है।"}},
+{"@type":"Question","name":"क्या मेरा डेटा कहीं भेजा जाता है?","acceptedAnswer":{"@type":"Answer","text":"नहीं। ग्राहक और लेन-देन की जानकारी आपके फ़ोन या कंप्यूटर पर ही रहती है। हम सिर्फ़ पेज विज़िट गिनते हैं, कोई लेन-देन नहीं।"}},
+{"@type":"Question","name":"क्या यह हर ग्राहक का खाता रखता है?","acceptedAnswer":{"@type":"Answer","text":"यह पेज एक बार में एक ग्राहक का खाता और स्टेटमेंट बनाता है। हर ग्राहक का उधार अपने आप रखने और रिमाइंडर भेजने के लिए मुफ़्त MyDukanBook ऐप इस्तेमाल कीजिए।"}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="intro" data-t="intro"></p>
+  <div class="trust">
+    <span>✓ <span data-t="t_free"></span></span>
+    <span>✓ <span data-t="t_device"></span></span>
+    <span>✓ <span data-t="t_print"></span></span>
+  </div>
+
+  <div class="panel">
+    <div class="fields">
+      <label class="full"><span data-t="f_shop"></span><input id="shop" maxlength="80" autocomplete="organization" data-ph="ph_shop"></label>
+      <label class="full"><span data-t="f_party"></span><input id="party" maxlength="80" data-ph="ph_party"></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 data-t="h_entries"></h2>
+    <div id="rows"></div>
+    <button type="button" class="btn small" id="add" data-t="add"></button>
+  </div>
+
+  <div class="panel bal" aria-live="polite">
+    <p class="lbl" id="ballbl"></p>
+    <div class="big" id="balamt">₹0</div>
+    <p class="lbl" id="balwords"></p>
+    <div class="actions">
+      <button type="button" class="btn dark full" id="print" data-t="print"></button>
+      <button type="button" class="btn link" id="clear" data-t="clear"></button>
+    </div>
+    <div class="cta">
+      <p data-t="cta_p"></p>
+      <a class="btn primary full" href="/app?utm_source=udhaar&amp;utm_campaign=madewith" data-t="cta_a"></a>
+    </div>
+  </div>
+
+  <section class="hi2">
+    <h2 data-t="about_h"></h2>
+    <p data-t="about_p"></p>
+  </section>
+
+  <section class="faq">
+    <h2 data-t="faq_h"></h2>
+    <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+    <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+    <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+  </section>
+
+  <p class="made"><span data-t="made_q"></span> <a href="/?utm_source=udhaar&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · <a href="/gst-bill-maker/" data-t="l_bill"></a> · <a href="/gst-invoice-format/" data-t="l_format"></a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+
+<template id="row-t">
+  <div class="rowline">
+    <label><span class="l-date"></span><input data-k="date" type="date"></label>
+    <div class="full seg" role="radiogroup">
+      <label><input type="radio" class="gave" data-k="gave" checked><span class="l-gave"></span></label>
+      <label><input type="radio" class="got" data-k="got"><span class="l-got"></span></label>
+    </div>
+    <label><span class="l-amt"></span><input data-k="amt" inputmode="decimal" placeholder="0"></label>
+    <label class="full"><span class="l-note"></span><input data-k="note" maxlength="60"></label>
+    <button type="button" class="btn link rm"></button>
+  </div>
+</template>
+
+<script src="/gst-bill-maker/engine.js"></script>
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var en = {
+    h1: 'Free online udhaar khata',
+    intro: 'Keep a customer\u2019s udhaar (credit) account in your browser. Add what you gave and what you got, the balance works out by itself, and you can print a clean statement. No sign-up.',
+    t_free: 'Free, no sign-up', t_device: 'Stays on your device', t_print: 'Printable statement',
+    f_shop: 'Your shop name (for the statement)', f_party: 'Customer name',
+    ph_shop: 'e.g. Sharma Hardware', ph_party: 'e.g. Ramesh Kumar',
+    h_entries: 'Entries', add: '+ Add entry',
+    gave: 'You gave (udhaar)', got: 'You got (payment)', amt: 'Amount \u20b9', note: 'Note', date: 'Date', remove: 'Remove',
+    bal_get: 'You will get', bal_give: 'You will give', bal_zero: 'All settled',
+    print: 'Print statement', clear: 'Start new',
+    cta_p: 'Keep every customer\u2019s udhaar automatically and send WhatsApp reminders.',
+    cta_a: 'Keep khata for all customers: Start free',
+    about_h: 'What is an udhaar khata?',
+    about_p: 'An udhaar khata is the running credit account between you and a customer \u2014 the goods you give on credit and the payments you get back. This free tool adds up both sides so you always know who owes how much, and prints a statement you can hand over or send on WhatsApp.',
+    faq_h: 'Questions',
+    q1: 'Is this udhaar khata really free?', a1: 'Yes. There is no sign-up and no charge. The account is made in your browser.',
+    q2: 'Is my data sent anywhere?', a2: 'No. Customer and entry details stay on your device. We only count page visits, with no entry details.',
+    q3: 'Does it keep every customer\u2019s khata?', a3: 'This page makes one customer\u2019s account and statement at a time. To keep every customer\u2019s udhaar automatically and send reminders, use the free MyDukanBook app.',
+    made_q: 'Made free with', l_bill: 'GST bill maker', l_format: 'GST invoice format',
+    st_title: 'Udhaar Statement', st_shop: 'Shop', st_party: 'Customer', st_date: 'Date', st_detail: 'Detail',
+    st_gave: 'Gave', st_got: 'Got', st_bal: 'Balance', st_closing: 'Closing balance', st_get: 'to get', st_give: 'to give', st_settled: 'settled',
+    st_made: 'Made free with MyDukanBook \u00b7 mydukanbook.pages.dev'
+  };
+  var hi = {
+    h1: 'मुफ़्त ऑनलाइन उधार खाता',
+    intro: 'ग्राहक का उधार खाता अपने ब्राउज़र में रखिए। आपने क्या दिया और क्या मिला जोड़िए, बकाया अपने आप निकलता है, और साफ़ स्टेटमेंट प्रिंट कीजिए। बिना साइन-अप।',
+    t_free: 'मुफ़्त, बिना साइन-अप', t_device: 'आपके फ़ोन पर ही', t_print: 'स्टेटमेंट प्रिंट करें',
+    f_shop: 'आपकी दुकान का नाम (स्टेटमेंट के लिए)', f_party: 'ग्राहक का नाम',
+    ph_shop: 'जैसे शर्मा हार्डवेयर', ph_party: 'जैसे रमेश कुमार',
+    h_entries: 'लेन-देन', add: '+ लेन-देन जोड़ें',
+    gave: 'आपने दिया (उधार)', got: 'आपको मिला (भुगतान)', amt: 'रकम \u20b9', note: 'नोट', date: 'तारीख़', remove: 'हटाएँ',
+    bal_get: 'आपको मिलने हैं', bal_give: 'आपको देने हैं', bal_zero: 'हिसाब बराबर',
+    print: 'स्टेटमेंट प्रिंट करें', clear: 'नया शुरू करें',
+    cta_p: 'हर ग्राहक का उधार अपने आप रखिए और WhatsApp पर रिमाइंडर भेजिए।',
+    cta_a: 'हर ग्राहक का खाता रखें: मुफ़्त शुरू करें',
+    about_h: 'उधार खाता क्या है?',
+    about_p: 'उधार खाता आपके और ग्राहक के बीच चलता हुआ हिसाब है \u2014 उधार में दिया माल और वापस मिला भुगतान। यह मुफ़्त टूल दोनों तरफ़ जोड़ देता है ताकि किसका कितना बकाया है हमेशा पता रहे, और एक स्टेटमेंट प्रिंट करता है जिसे आप दे सकते हैं या WhatsApp पर भेज सकते हैं।',
+    faq_h: 'सवाल',
+    q1: 'क्या यह उधार खाता सच में मुफ़्त है?', a1: 'हाँ। कोई साइन-अप नहीं और कोई शुल्क नहीं। खाता आपके ब्राउज़र में बनता है।',
+    q2: 'क्या मेरा डेटा कहीं भेजा जाता है?', a2: 'नहीं। ग्राहक और लेन-देन की जानकारी आपके फ़ोन पर ही रहती है। हम सिर्फ़ पेज विज़िट गिनते हैं।',
+    q3: 'क्या यह हर ग्राहक का खाता रखता है?', a3: 'यह पेज एक बार में एक ग्राहक का खाता और स्टेटमेंट बनाता है। हर ग्राहक का उधार अपने आप रखने और रिमाइंडर भेजने के लिए मुफ़्त MyDukanBook ऐप इस्तेमाल कीजिए।',
+    made_q: 'मुफ़्त बनाया', l_bill: 'GST बिल मेकर', l_format: 'GST इनवॉइस फ़ॉर्मेट',
+    st_title: 'उधार स्टेटमेंट', st_shop: 'दुकान', st_party: 'ग्राहक', st_date: 'तारीख़', st_detail: 'विवरण',
+    st_gave: 'दिया', st_got: 'मिला', st_bal: 'बकाया', st_closing: 'कुल बकाया', st_get: 'लेने हैं', st_give: 'देने हैं', st_settled: 'बराबर',
+    st_made: 'मुफ़्त बनाया MyDukanBook से \u00b7 mydukanbook.pages.dev'
+  };
+  var dict = hi, lang = 'hi';
+  var M = window.MDB || null;
+  function money(n, paise) {
+    if (M && M.rupees) return M.rupees(n, { paise: paise ? 'always' : 'auto' });
+    var x = Math.round(Math.abs(n) * 100) / 100, s = (paise ? x.toFixed(2) : String(x));
+    var p = s.split('.'), d = p[0]; var last3 = d.slice(-3), rest = d.slice(0, -3);
+    if (rest) last3 = rest.replace(/\B(?=(\d\d)+(?!\d))/g, ',') + ',' + last3;
+    return '\u20b9' + last3 + (p[1] ? '.' + p[1] : '');
+  }
+  function words(n) { return (M && M.amountInWords) ? M.amountInWords(n) : ''; }
+  function num(v) { var n = Number(String(v || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n >= 0 ? n : 0; }
+  function todayIST() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); }
+
+  var box = document.getElementById('rows'), tpl = document.getElementById('row-t');
+  function labelRow(node) {
+    node.querySelector('.l-date').textContent = dict.date;
+    node.querySelector('.l-gave').textContent = dict.gave;
+    node.querySelector('.l-got').textContent = dict.got;
+    node.querySelector('.l-amt').textContent = dict.amt;
+    node.querySelector('.l-note').textContent = dict.note;
+    node.querySelector('.rm').textContent = dict.remove;
+    var n = 'dir-' + Math.random().toString(36).slice(2);
+    node.querySelector('.gave').name = n; node.querySelector('.got').name = n;
+  }
+  function addRow() {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    node.querySelector('[data-k=date]').value = todayIST();
+    labelRow(node);
+    node.querySelector('.rm').addEventListener('click', function () { node.remove(); if (!box.children.length) addRow(); update(); });
+    box.appendChild(node);
+    return node;
+  }
+  function readRows() {
+    return [].map.call(box.children, function (row) {
+      var q = function (k) { return row.querySelector('[data-k=' + k + ']'); };
+      return { date: q('date').value || todayIST(), gave: q('gave').checked, amt: num(q('amt').value), note: q('note').value.trim() };
+    });
+  }
+  function balance() {
+    return readRows().reduce(function (s, r) { return s + (r.gave ? r.amt : -r.amt); }, 0);
+  }
+  function update() {
+    var b = balance(), lbl = document.getElementById('ballbl'), amt = document.getElementById('balamt'), w = document.getElementById('balwords');
+    amt.textContent = money(Math.abs(b));
+    if (Math.abs(b) < 0.005) { lbl.textContent = dict.bal_zero; amt.className = 'big'; w.textContent = ''; }
+    else if (b > 0) { lbl.textContent = dict.bal_get; amt.className = 'big get'; w.textContent = words(Math.abs(b)); }
+    else { lbl.textContent = dict.bal_give; amt.className = 'big give'; w.textContent = words(Math.abs(b)); }
+  }
+
+  function statement() {
+    var shop = (document.getElementById('shop').value.trim()) || dict.st_shop;
+    var party = (document.getElementById('party').value.trim()) || dict.st_party;
+    var rows = readRows(), run = 0, esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+    var trs = rows.map(function (r) {
+      run += r.gave ? r.amt : -r.amt;
+      return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.note || (r.gave ? dict.st_gave : dict.st_got)) + '</td><td class="r">' + (r.gave ? money(r.amt, true).slice(1) : '') + '</td><td class="r">' + (!r.gave ? money(r.amt, true).slice(1) : '') + '</td><td class="r">' + money(Math.abs(run), true) + '</td></tr>';
+    }).join('');
+    var closing = Math.abs(run), tag = run > 0.005 ? dict.st_get : (run < -0.005 ? dict.st_give : dict.st_settled);
+    return '<!DOCTYPE html><html lang="' + lang + '"><head><meta charset="utf-8"><title>' + esc(dict.st_title) + '</title><style>'
+      + 'body{font-family:"Mukta","Noto Sans Devanagari","Segoe UI",Arial,sans-serif;color:#16202B;font-size:13px;margin:16px;line-height:1.4}'
+      + 'h1{font-size:20px;margin:0 0 2px} .muted{color:#5D6773} .r{text-align:right}'
+      + 'table{width:100%;border-collapse:collapse;margin-top:10px} th,td{padding:4px 6px;border-bottom:1px solid #D8DFDA;text-align:left}'
+      + 'th{font-size:11px;border-bottom:1px solid #16202B} .r{text-align:right} tfoot td{font-weight:700;border-top:2px solid #16202B;border-bottom:0;font-size:15px}'
+      + '.made{margin-top:14px;text-align:center;color:#87938D;font-size:10px}@page{size:A4;margin:12mm}</style></head><body>'
+      + '<h1>' + esc(shop) + '</h1><div class="muted">' + esc(dict.st_title) + ' \u00b7 ' + esc(dict.st_party) + ': <b>' + esc(party) + '</b> \u00b7 ' + esc(dict.st_date) + ': ' + esc(todayIST()) + '</div>'
+      + '<table><thead><tr><th>' + esc(dict.st_date) + '</th><th>' + esc(dict.st_detail) + '</th><th class="r">' + esc(dict.st_gave) + '</th><th class="r">' + esc(dict.st_got) + '</th><th class="r">' + esc(dict.st_bal) + '</th></tr></thead>'
+      + '<tbody>' + trs + '</tbody>'
+      + '<tfoot><tr><td colspan="4">' + esc(dict.st_closing) + ' (' + esc(tag) + ')</td><td class="r">' + money(closing, true) + '</td></tr></tfoot></table>'
+      + (words(closing) ? '<div class="muted" style="margin-top:6px">' + esc(words(closing)) + '</div>' : '')
+      + '<div class="made">' + esc(dict.st_made) + '</div></body></html>';
+  }
+
+  function apply(l) {
+    lang = (l === 'en') ? 'en' : 'hi'; dict = (lang === 'en') ? en : hi;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (dict[k] != null) el.textContent = dict[k]; });
+    document.querySelectorAll('[data-ph]').forEach(function (el) { var k = el.getAttribute('data-ph'); if (dict[k] != null) el.setAttribute('placeholder', dict[k]); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    [].forEach.call(box.children, labelRow);
+    update();
+  }
+
+  var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var explicit = q.get('lang'), utmSrc = (q.get('utm_source') || '').toLowerCase();
+  var start, persist = false;
+  if (explicit === 'hi' || explicit === 'en') { start = explicit; persist = true; }
+  else if (saved === 'hi' || saved === 'en') { start = saved; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { start = 'hi'; persist = true; }
+  else { start = 'hi'; }
+  if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+
+  var SHOP = 'mdb.udhaar.shop';
+  try { var sh = localStorage.getItem(SHOP); if (sh) document.getElementById('shop').value = sh; } catch (e) {}
+  addRow();
+  apply(start);
+  update();
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); try { localStorage.setItem('pl.lang', lang); } catch (e) {} });
+  });
+  document.getElementById('add').addEventListener('click', function () { var n = addRow(); n.querySelector('[data-k=amt]').focus(); update(); });
+  box.addEventListener('input', update);
+  box.addEventListener('change', update);
+  document.getElementById('shop').addEventListener('change', function () { try { localStorage.setItem(SHOP, document.getElementById('shop').value); } catch (e) {} });
+  document.getElementById('clear').addEventListener('click', function () {
+    document.getElementById('party').value = ''; box.textContent = ''; addRow(); apply(lang); update();
+  });
+  document.getElementById('print').addEventListener('click', function () {
+    var frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(frame);
+    var doc = frame.contentDocument; doc.open(); doc.write(statement()); doc.close();
+    setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+    setTimeout(function () { frame.remove(); }, 60000);
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  });
+
+  // Page visit count only (no entry details), same as the other pages.
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+  if (ref === location.hostname) ref = '';
+  function track(kind) {
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (q.get('utm_source') || '').slice(0, 80) || null,
+        utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: lang, mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
+  document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+})();
+</script>
+</body>
+</html>
