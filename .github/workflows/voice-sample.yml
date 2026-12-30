@@ -27,17 +27,10 @@ jobs:
       - name: Python deps
         run: |
           python -m pip install --upgrade pip
-          # Pin torch across ALL installs: parler-tts's deps (descript-audiotools)
-          # otherwise upgrade torch to a version where torch.jit.script is gone,
-          # and pull a full CUDA stack. A constraints file holds it at 2.4.1 (CPU).
-          printf 'torch==2.4.1\ntorchaudio==2.4.1\n' > /tmp/pip-constraints.txt
-          export PIP_CONSTRAINT=/tmp/pip-constraints.txt
-          pip install torch==2.4.1 torchaudio==2.4.1 \
-            --index-url https://download.pytorch.org/whl/cpu \
-            --extra-index-url https://pypi.org/simple
-          pip install "transformers==4.46.1" sentencepiece soundfile protobuf
-          pip install git+https://github.com/huggingface/parler-tts.git \
-            --extra-index-url https://download.pytorch.org/whl/cpu
+          # CPU-only torch; MMS-TTS (VitsModel) ships with transformers, so no
+          # gated model and no heavy extra deps.
+          pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.46.1" "numpy<2" soundfile scipy protobuf
       - name: Render samples
         run: python scripts/voice-sample/render_samples.py
       - name: Upload audio
