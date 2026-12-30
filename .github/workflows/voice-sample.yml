@@ -27,10 +27,17 @@ jobs:
       - name: Python deps
         run: |
           python -m pip install --upgrade pip
-          # CPU-only torch to keep the install small and avoid CUDA wheels.
-          pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          # Pin torch across ALL installs: parler-tts's deps (descript-audiotools)
+          # otherwise upgrade torch to a version where torch.jit.script is gone,
+          # and pull a full CUDA stack. A constraints file holds it at 2.4.1 (CPU).
+          printf 'torch==2.4.1\ntorchaudio==2.4.1\n' > /tmp/pip-constraints.txt
+          export PIP_CONSTRAINT=/tmp/pip-constraints.txt
+          pip install torch==2.4.1 torchaudio==2.4.1 \
+            --index-url https://download.pytorch.org/whl/cpu \
+            --extra-index-url https://pypi.org/simple
           pip install "transformers==4.46.1" sentencepiece soundfile protobuf
-          pip install git+https://github.com/huggingface/parler-tts.git
+          pip install git+https://github.com/huggingface/parler-tts.git \
+            --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Render samples
         run: python scripts/voice-sample/render_samples.py
       - name: Upload audio
