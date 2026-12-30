@@ -6,6 +6,11 @@
 name: voice-sample
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-yy8esu]
+    paths:
+      - 'scripts/voice-sample/**'
+      - '.github/workflows/voice-sample.yml'
 permissions:
   contents: read
 jobs:
