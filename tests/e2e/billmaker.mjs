@@ -203,6 +203,14 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   await page.click('#play'); // starts the scripted call; reveals the first bubble synchronously
   await page.waitForTimeout(1200);
   expect((await page.locator('#log .row.agent .bub').count()) >= 1, 'call-demo: playing reveals the first agent line');
+  // Live test call: the reply classifier understands typed replies in the browser.
+  expect((await page.evaluate(() => !!(window.MDBAgent && window.MDBAgent.classifyReply))), 'call-demo: agent engine loaded');
+  const sayReply = async (t) => { await page.fill('#reply', t); await page.click('#send'); await page.waitForTimeout(120); return page.locator('#livelog .outcome').last().getAttribute('data-intent'); };
+  expect((await sayReply('kal de dunga')) === 'promise_date', 'call-demo: "kal de dunga" classified as a promised date');
+  expect((await sayReply('maine to de diya')) === 'dispute', 'call-demo: "maine de diya" classified as a dispute');
+  expect((await sayReply('band karo')) === 'stop', 'call-demo: "band karo" classified as opt-out');
+  expect((await page.locator('#livelog .row.agent').count()) >= 3, 'call-demo: agent replied to each live reply');
+  expect(!(await page.evaluate(() => { const c = document.getElementById('livecard'); return c.scrollLeft > 0 || document.getElementById('livelog').getBoundingClientRect().left < 0; })), 'call-demo: live card does not overflow sideways');
   expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'call-demo: no sideways scroll on phone');
   await page.screenshot({ path: `${OUT}/phone-27-call-demo.png`, fullPage: true });
   expect(sent.length === 0, `call-demo page sends nothing offline (${sent.join(', ')})`);

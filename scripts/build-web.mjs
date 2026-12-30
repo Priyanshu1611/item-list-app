@@ -3,6 +3,7 @@
 import { cpSync, renameSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildEngine } from './gst-engine.mjs';
+import { buildAgentEngine } from './agent-engine.mjs';
 
 const DIST = process.argv[2] ?? 'dist';
 if (!existsSync(join(DIST, 'index.html'))) throw new Error(`${DIST}/index.html missing: run expo export first`);
@@ -67,6 +68,8 @@ for (const w of ['400Regular', '600SemiBold', '700Bold']) {
 cpSync('node_modules/qrcode-generator/qrcode.js', join(DIST, 'pay', 'qrcode.js'));
 // The free GST bill maker (/gst-bill-maker) runs the app's own bill code in the browser.
 buildEngine(join(DIST, 'gst-bill-maker', 'engine.js'));
+// The "Test call" page classifies replies with the app's own calling rules.
+buildAgentEngine(join(DIST, 'udhaar-call-demo', 'agent.js'));
 
 // Cloudflare Pages already serves app.html at /app (it drops .html), so only deeper paths
 // need a rule; pointing /app at /app.html would loop. Vercel reads vercel.json instead.

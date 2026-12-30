@@ -50,7 +50,7 @@ h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 26px 0 8px; f
 .log { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
 .row { display: flex; }
 .row.cust { justify-content: flex-end; }
-.bub { max-width: 82%; padding: 10px 13px; border-radius: 14px; }
+.bub { max-width: 82%; width: fit-content; padding: 10px 13px; border-radius: 14px; }
 .row.agent .bub { background: var(--sunk); border-bottom-left-radius: 4px; }
 .row.cust .bub { background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
 .bub .hi { font-weight: 600; }
@@ -59,6 +59,14 @@ h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 26px 0 8px; f
 .row.cust .who-tag { text-align: right; }
 .controls { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
 .hint { color: var(--faint); font-size: 13px; text-align: center; margin: 2px 0 0; }
+.replyrow { display: flex; gap: 8px; min-width: 0; }
+.replyrow input { flex: 1; min-width: 0; font: 400 16px/1.35 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 10px; padding: 10px 12px; min-height: 48px; }
+.replyrow input:focus { border-color: var(--ink); outline: none; background: #fff; }
+.replyrow .btn { min-height: 48px; padding: 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { border: 1px solid var(--line); background: var(--sunk); color: var(--ink-soft); border-radius: 999px; padding: 7px 12px; font: 600 13px/1 Mukta, sans-serif; cursor: pointer; }
+.chip:hover { background: #fff; }
+.outcome { align-self: flex-start; background: var(--brand-wash); color: var(--brand-deep); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; margin-top: -4px; }
 .cta { margin: 16px 0; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
 .cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
 .hi2 { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
@@ -108,6 +116,23 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
     </div>
   </div>
 
+  <div class="phone" id="livecard">
+    <div class="callbar">
+      <div class="av">MD</div>
+      <div><div class="who" data-t="live_h"></div><div class="sub" data-t="live_sub"></div></div>
+    </div>
+    <div class="log" id="livelog" aria-live="polite"></div>
+    <div class="controls">
+      <div class="replyrow">
+        <input id="reply" data-ph="live_ph" autocomplete="off" aria-label="reply">
+        <button type="button" class="btn" id="mic" hidden aria-label="speak">🎤</button>
+        <button type="button" class="btn primary" id="send" data-t="live_send"></button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="hint" data-t="live_hint"></p>
+    </div>
+  </div>
+
   <div class="cta">
     <p data-t="cta_p"></p>
     <a class="btn primary full" href="/app?utm_source=calldemo&amp;utm_campaign=madewith" data-t="cta_a"></a>
@@ -133,6 +158,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
 </main>
 <footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
 
+<script src="agent.js"></script>
 <script src="/journey.js"></script>
 <script>
 (function () {
@@ -146,6 +172,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
     agent: 'Assistant', cust: 'Customer',
     cta_p: 'Let the app remind every customer for you \u2014 free.',
     cta_a: 'Set up reminders: Start free',
+    live_h: 'Live test call', live_sub: 'Reply as the customer \u2014 the agent understands',
+    live_ph: 'Type the customer\u2019s reply\u2026', live_send: 'Send',
+    live_hint: 'Type or tap an example \u2014 or use the mic in Chrome. Nothing is sent to a server.',
+    r_pay_today: 'Great, thank you! It will show on the shop as soon as it arrives.',
+    r_promise: 'Okay, by {d}. I\u2019ve sent the UPI link to your WhatsApp.',
+    r_dispute: 'No problem, I\u2019ll let the shop know \u2014 they\u2019ll talk to you.',
+    r_busy: 'Sure, I\u2019ll call again a little later. Thank you.',
+    r_stop: 'Okay, you won\u2019t get these reminder calls anymore. Thank you.',
+    r_unclear: 'Sorry, I didn\u2019t catch that \u2014 could you say it again?',
+    out_pay_today: 'Noted on khata: paying today', out_promise: 'Noted on khata: will pay by {d}',
+    out_dispute: 'Handed to the shop: disputed', out_busy: 'Noted: call back later',
+    out_stop: 'Opted out: no more reminder calls', out_unclear: 'Asked again',
     how_h: 'How it works',
     how1: 'You keep each customer\u2019s udhaar in the free app.',
     how2: 'When a balance is due, the app can place a short, polite reminder call in Hindi.',
@@ -166,6 +204,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
     agent: 'असिस्टेंट', cust: 'ग्राहक',
     cta_p: 'ऐप से हर ग्राहक को अपने आप याद दिलाइए \u2014 मुफ़्त।',
     cta_a: 'रिमाइंडर सेट करें: मुफ़्त शुरू करें',
+    live_h: 'लाइव टेस्ट कॉल', live_sub: 'ग्राहक बनकर जवाब दीजिए \u2014 असिस्टेंट समझ लेगी',
+    live_ph: 'ग्राहक का जवाब टाइप कीजिए\u2026', live_send: 'भेजें',
+    live_hint: 'टाइप कीजिए या कोई उदाहरण दबाइए \u2014 या Chrome में माइक इस्तेमाल कीजिए। कुछ भी सर्वर पर नहीं जाता।',
+    r_pay_today: 'बहुत बढ़िया, धन्यवाद! जैसे ही भुगतान आएगा, दुकान पर दिख जाएगा।',
+    r_promise: 'ठीक है, {d} तक। यूपीआई लिंक आपके व्हाट्सऐप पर भेज दिया है।',
+    r_dispute: 'कोई बात नहीं, मैं दुकान को बता देती हूँ \u2014 वे आपसे बात कर लेंगे।',
+    r_busy: 'ठीक है, मैं थोड़ी देर बाद फिर कॉल कर लूँगी। धन्यवाद।',
+    r_stop: 'ठीक है, अब से आपको यह रिमाइंडर कॉल नहीं आएगी। धन्यवाद।',
+    r_unclear: 'माफ़ कीजिए, समझ नहीं आया \u2014 कृपया फिर से बताइए।',
+    out_pay_today: 'खाते में नोट: आज भुगतान', out_promise: 'खाते में नोट: {d} तक देंगे',
+    out_dispute: 'दुकान को सौंपा: विवाद', out_busy: 'नोट: बाद में कॉल करें',
+    out_stop: 'ऑप्ट आउट: अब रिमाइंडर नहीं', out_unclear: 'दोबारा पूछा',
     how_h: 'यह कैसे काम करता है',
     how1: 'हर ग्राहक का उधार आप मुफ़्त ऐप में रखते हैं।',
     how2: 'जब बकाया होता है, ऐप एक छोटी, विनम्र हिंदी रिमाइंडर कॉल कर सकता है।',
@@ -247,6 +297,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     playBtn.textContent = playing ? dict.playing : (revealed ? dict.replay : dict.play);
     renderLog();
+    if (chipsBox) renderChips();
   }
 
   var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
@@ -258,6 +309,67 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space
   else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { start = 'hi'; persist = true; }
   else { start = 'hi'; }
   if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+
+  // --- Live test call: the agent classifies a typed or spoken reply ---
+  var AG = window.MDBAgent || null;
+  var reply = document.getElementById('reply'), sendBtn = document.getElementById('send'),
+      liveLog = document.getElementById('livelog'), micBtn = document.getElementById('mic'),
+      chipsBox = document.getElementById('chips');
+  var MONTHS = { hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्तूबर', 'नवंबर', 'दिसंबर'],
+                 en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+  var CHIPS = { hi: ['कल दे दूँगा', 'आज भेजता हूँ', '5 तारीख को', 'मैंने दे दिया', 'बाद में बात करो', 'बंद करो'],
+                en: ['kal de dunga', 'aaj bhej raha hoon', '5 tareekh ko', 'maine de diya', 'baad mein', 'band karo'] };
+  function fmtDate(iso) { var p = (iso || '').split('-'); if (p.length < 3) return iso; return parseInt(p[2], 10) + ' ' + MONTHS[lang][parseInt(p[1], 10) - 1]; }
+  function tomorrowISO() { return new Date(Date.now() + (5.5 + 24) * 3600e3).toISOString().slice(0, 10); }
+  function liveBubble(who, text) {
+    var row = document.createElement('div'); row.className = 'row ' + who;
+    var bub = document.createElement('div'); bub.className = 'bub';
+    var tag = document.createElement('p'); tag.className = 'who-tag'; tag.textContent = who === 'cust' ? dict.cust : dict.agent;
+    var h = document.createElement('div'); h.className = 'hi'; h.textContent = text;
+    bub.appendChild(tag); bub.appendChild(h); row.appendChild(bub); liveLog.appendChild(row);
+    liveLog.scrollTop = liveLog.scrollHeight;
+  }
+  function respond(text) {
+    if (!AG || !text || !text.trim()) return;
+    liveBubble('cust', text.trim());
+    var r = AG.classifyReply(text, new Date()), rt, ot, clip = null;
+    if (r.intent === 'promise_date') { var d = fmtDate(r.date); rt = dict.r_promise.replace('{d}', d); ot = dict.out_promise.replace('{d}', d); if (r.date === tomorrowISO()) clip = 'audio/mms_hin_04_confirm_date.mp3'; }
+    else if (r.intent === 'pay_today') { rt = dict.r_pay_today; ot = dict.out_pay_today; clip = 'audio/mms_hin_06_pay_today.mp3'; }
+    else if (r.intent === 'dispute') { rt = dict.r_dispute; ot = dict.out_dispute; clip = 'audio/mms_hin_07_dispute.mp3'; }
+    else if (r.intent === 'stop') { rt = dict.r_stop; ot = dict.out_stop; clip = 'audio/mms_hin_08_optout.mp3'; }
+    else if (r.intent === 'busy') { rt = dict.r_busy; ot = dict.out_busy; }
+    else { rt = dict.r_unclear; ot = dict.out_unclear; }
+    liveBubble('agent', rt);
+    var out = document.createElement('div'); out.className = 'outcome'; out.textContent = ot;
+    out.setAttribute('data-intent', r.intent); liveLog.appendChild(out); liveLog.scrollTop = liveLog.scrollHeight;
+    if (clip) { try { new Audio(clip).play().catch(function () {}); } catch (e) {} }
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  }
+  function renderChips() {
+    chipsBox.textContent = '';
+    CHIPS[lang].forEach(function (txt) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = txt;
+      b.addEventListener('click', function () { respond(txt); });
+      chipsBox.appendChild(b);
+    });
+  }
+  function sendReply() { var t = reply.value; reply.value = ''; respond(t); }
+  sendBtn.addEventListener('click', sendReply);
+  reply.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendReply(); } });
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && micBtn) {
+    micBtn.hidden = false;
+    micBtn.addEventListener('click', function () {
+      try {
+        var rec = new SR(); rec.lang = (lang === 'hi') ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+        micBtn.textContent = '…';
+        rec.onresult = function (ev) { respond(ev.results[0][0].transcript); };
+        rec.onend = function () { micBtn.textContent = '🎤'; };
+        rec.onerror = function () { micBtn.textContent = '🎤'; };
+        rec.start();
+      } catch (e) { micBtn.textContent = '🎤'; }
+    });
+  }
 
   apply(start);
   document.querySelectorAll('.lang button').forEach(function (b) {
