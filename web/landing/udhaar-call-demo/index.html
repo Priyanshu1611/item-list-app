@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI उधार रिमाइंडर कॉल · सुनिए डेमो · MyDukanBook</title>
+<meta name="description" content="सुनिए MyDukanBook की AI रिमाइंडर कॉल का डेमो — दुकान की तरफ़ से ग्राहक को उधार याद दिलाने वाली विनम्र, अपने आप होने वाली हिंदी कॉल। Hear a demo of MyDukanBook's automatic Hindi udhaar-reminder call.">
+<link rel="canonical" href="https://mydukanbook.pages.dev/udhaar-call-demo/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="AI उधार रिमाइंडर कॉल · डेमो · MyDukanBook">
+<meta property="og:description" content="दुकान की तरफ़ से ग्राहक को उधार याद दिलाने वाली विनम्र हिंदी AI कॉल। सुनिए डेमो।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/udhaar-call-demo/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; max-width: 1100px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.full { width: 100%; }
+.btn[disabled] { opacity: .6; cursor: default; }
+h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 26px 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.intro { color: var(--ink-soft); margin: 0 0 16px; max-width: 46em; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 16px; background: var(--brand-wash); color: var(--brand-deep); border-radius: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; margin: 0 0 20px; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+/* phone-call card */
+.phone { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0; margin: 0 0 18px; overflow: hidden; }
+.callbar { background: var(--brand-deep); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+.callbar .av { width: 42px; height: 42px; border-radius: 999px; background: var(--mint); color: var(--brand-deep); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+.callbar .who { font-weight: 700; font-size: 17px; }
+.callbar .sub { font-size: 13px; color: #CDE8D8; }
+.log { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
+.row { display: flex; }
+.row.cust { justify-content: flex-end; }
+.bub { max-width: 82%; padding: 10px 13px; border-radius: 14px; }
+.row.agent .bub { background: var(--sunk); border-bottom-left-radius: 4px; }
+.row.cust .bub { background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.bub .hi { font-weight: 600; }
+.bub .en { font-size: 13px; opacity: .72; margin-top: 2px; }
+.who-tag { font-size: 12px; color: var(--faint); margin: 0 0 2px; }
+.row.cust .who-tag { text-align: right; }
+.controls { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.hint { color: var(--faint); font-size: 13px; text-align: center; margin: 2px 0 0; }
+.cta { margin: 16px 0; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi2 { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+.hi2 h2 { font-size: 21px; margin: 0 0 10px; } .hi2 ol { margin: 0; padding-left: 20px; color: var(--ink-soft); } .hi2 li { margin: 4px 0; }
+.faq h2 { font-size: 23px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+.made { color: var(--muted); font-size: 14px; margin: 20px 0; text-align: center; }
+footer { border-top: 1px solid var(--line); margin-top: 20px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; height: auto; padding: 18px 16px; color: var(--muted); font-size: 14px; max-width: 1100px; }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"क्या यह रिमाइंडर कॉल सच में अपने आप होती है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। दुकानदार एक बार सेट कर देता है, फिर AI आवाज़ ग्राहक को विनम्रता से उधार याद दिलाती है। दुकानदार को खुद फ़ोन नहीं करना पड़ता।"}},
+{"@type":"Question","name":"क्या कॉल में धमकी या दबाव होता है?","acceptedAnswer":{"@type":"Answer","text":"नहीं। कॉल विनम्र है और बताती है कि यह दुकान की ओर से एक ऑटोमैटिक रिमाइंडर है। कोई धमकी नहीं, और कोई भी विवाद दुकान को सौंप दिया जाता है।"}},
+{"@type":"Question","name":"क्या ग्राहक का डेटा सुरक्षित है?","acceptedAnswer":{"@type":"Answer","text":"कॉल सिर्फ़ रकम और तारीख़ याद दिलाती है। रिकॉर्डिंग डिफ़ॉल्ट रूप से नहीं रखी जाती, सिर्फ़ नतीजा (जैसे कब देंगे) खाते में नोट होता है।"}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="intro" data-t="intro"></p>
+  <div class="trust">
+    <span>✓ <span data-t="t_auto"></span></span>
+    <span>✓ <span data-t="t_polite"></span></span>
+    <span>✓ <span data-t="t_hindi"></span></span>
+  </div>
+
+  <div class="phone">
+    <div class="callbar">
+      <div class="av">MD</div>
+      <div><div class="who" data-t="caller"></div><div class="sub" data-t="callsub"></div></div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="controls">
+      <button type="button" class="btn primary full" id="play"></button>
+      <p class="hint" data-t="hint"></p>
+    </div>
+  </div>
+
+  <div class="cta">
+    <p data-t="cta_p"></p>
+    <a class="btn primary full" href="/app?utm_source=calldemo&amp;utm_campaign=madewith" data-t="cta_a"></a>
+  </div>
+
+  <section class="hi2">
+    <h2 data-t="how_h"></h2>
+    <ol>
+      <li data-t="how1"></li>
+      <li data-t="how2"></li>
+      <li data-t="how3"></li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2 data-t="faq_h"></h2>
+    <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+    <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+    <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+  </section>
+
+  <p class="made"><span data-t="made_q"></span> <a href="/?utm_source=calldemo&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · <a href="/udhaar-khata/" data-t="l_khata"></a> · <a href="/gst-bill-maker/" data-t="l_bill"></a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var en = {
+    h1: 'Hear the AI udhaar-reminder call',
+    intro: 'This is a demo of the automatic reminder call MyDukanBook can make for a shop \u2014 a polite Hindi voice that reminds a customer of their pending udhaar, so the shopkeeper never has to make the awkward call themselves. Press play.',
+    t_auto: 'Fully automatic', t_polite: 'Polite, no threats', t_hindi: 'Natural Hindi',
+    caller: 'MyDukanBook Assistant', callsub: 'Reminder call for Sharma Traders',
+    play: '\u25b6  Play the call', playing: 'Playing\u2026', replay: '\u25b6  Play again',
+    hint: 'A sample call. Amount and names are examples \u2014 no real customer.',
+    agent: 'Assistant', cust: 'Customer',
+    cta_p: 'Let the app remind every customer for you \u2014 free.',
+    cta_a: 'Set up reminders: Start free',
+    how_h: 'How it works',
+    how1: 'You keep each customer\u2019s udhaar in the free app.',
+    how2: 'When a balance is due, the app can place a short, polite reminder call in Hindi.',
+    how3: 'What the customer says (pay today, a date, or a dispute) is noted on their khata \u2014 the shop records the money.',
+    faq_h: 'Questions',
+    q1: 'Is the reminder call really automatic?', a1: 'Yes. The shopkeeper sets it once, then the AI voice reminds the customer politely. No need to make the call yourself.',
+    q2: 'Does the call threaten or pressure anyone?', a2: 'No. It is polite and says it is an automatic reminder from the shop. No threats, and any dispute is handed back to the shop.',
+    q3: 'Is the customer\u2019s data safe?', a3: 'The call only reminds of the amount and date. Recordings are not kept by default \u2014 only the outcome (like a promised date) is noted on the khata.',
+    made_q: 'Made free with', l_khata: 'Udhaar khata', l_bill: 'GST bill maker'
+  };
+  var hi = {
+    h1: 'सुनिए AI उधार रिमाइंडर कॉल',
+    intro: 'यह MyDukanBook की अपने आप होने वाली रिमाइंडर कॉल का डेमो है \u2014 एक विनम्र हिंदी आवाज़ जो ग्राहक को उसका बकाया उधार याद दिलाती है, ताकि दुकानदार को खुद यह मुश्किल फ़ोन न करना पड़े। प्ले दबाइए।',
+    t_auto: 'पूरी तरह अपने आप', t_polite: 'विनम्र, कोई धमकी नहीं', t_hindi: 'सहज हिंदी',
+    caller: 'MyDukanBook असिस्टेंट', callsub: 'शर्मा ट्रेडर्स के लिए रिमाइंडर कॉल',
+    play: '\u25b6  कॉल सुनें', playing: 'चल रही है\u2026', replay: '\u25b6  फिर से सुनें',
+    hint: 'एक नमूना कॉल। रकम और नाम सिर्फ़ उदाहरण हैं \u2014 कोई असली ग्राहक नहीं।',
+    agent: 'असिस्टेंट', cust: 'ग्राहक',
+    cta_p: 'ऐप से हर ग्राहक को अपने आप याद दिलाइए \u2014 मुफ़्त।',
+    cta_a: 'रिमाइंडर सेट करें: मुफ़्त शुरू करें',
+    how_h: 'यह कैसे काम करता है',
+    how1: 'हर ग्राहक का उधार आप मुफ़्त ऐप में रखते हैं।',
+    how2: 'जब बकाया होता है, ऐप एक छोटी, विनम्र हिंदी रिमाइंडर कॉल कर सकता है।',
+    how3: 'ग्राहक जो कहता है (आज देंगे, कोई तारीख़, या कोई विवाद) वह उसके खाते में नोट होता है \u2014 पैसा दुकान दर्ज करती है।',
+    faq_h: 'सवाल',
+    q1: 'क्या यह रिमाइंडर कॉल सच में अपने आप होती है?', a1: 'हाँ। दुकानदार एक बार सेट कर देता है, फिर AI आवाज़ ग्राहक को विनम्रता से याद दिलाती है। खुद फ़ोन नहीं करना पड़ता।',
+    q2: 'क्या कॉल में धमकी या दबाव होता है?', a2: 'नहीं। कॉल विनम्र है और बताती है कि यह दुकान की ओर से एक ऑटोमैटिक रिमाइंडर है। कोई धमकी नहीं, और कोई भी विवाद दुकान को सौंप दिया जाता है।',
+    q3: 'क्या ग्राहक का डेटा सुरक्षित है?', a3: 'कॉल सिर्फ़ रकम और तारीख़ याद दिलाती है। रिकॉर्डिंग डिफ़ॉल्ट रूप से नहीं रखी जाती \u2014 सिर्फ़ नतीजा खाते में नोट होता है।',
+    made_q: 'मुफ़्त बनाया', l_khata: 'उधार खाता', l_bill: 'GST बिल मेकर'
+  };
+
+  // The scripted call. Agent steps have audio; the customer reply is a shown
+  // stand-in (no audio) to keep the demo one-sided and honest.
+  var SEQ = [
+    { who: 'agent', audio: 'audio/mms_hin_01_greet.mp3',
+      hi: 'नमस्ते रमेश जी, मैं शर्मा ट्रेडर्स की तरफ़ से एक ऑटोमैटिक रिमाइंडर बोल रही हूँ।',
+      en: 'Namaste Ramesh ji, this is an automatic reminder from Sharma Traders.' },
+    { who: 'agent', audio: 'audio/mms_hin_02_amount.mp3',
+      hi: 'आपके खाते में एक हज़ार तीन सौ सत्तावन रुपये अभी बाक़ी हैं।',
+      en: '\u20b91,357 is currently pending on your account.' },
+    { who: 'agent', audio: 'audio/mms_hin_03_ask.mp3',
+      hi: 'क्या आप बता सकते हैं कि आप कब तक भुगतान भेज पाएँगे?',
+      en: 'Could you tell me by when you\u2019ll be able to pay?' },
+    { who: 'cust', audio: null,
+      hi: 'कल दे दूँगा।', en: 'I\u2019ll pay tomorrow.' },
+    { who: 'agent', audio: 'audio/mms_hin_04_confirm_date.mp3',
+      hi: 'ठीक है, कल तक। मैंने यूपीआई का लिंक आपके व्हाट्सऐप पर भेज दिया है।',
+      en: 'Okay, by tomorrow. I\u2019ve sent the UPI link to your WhatsApp.' },
+    { who: 'agent', audio: 'audio/mms_hin_05_close.mp3',
+      hi: 'आपके सहयोग के लिए धन्यवाद, आपका दिन शुभ हो।',
+      en: 'Thank you for your cooperation, have a good day.' }
+  ];
+
+  var dict = hi, lang = 'hi';
+  var log = document.getElementById('log'), playBtn = document.getElementById('play');
+  var revealed = 0, playing = false, audio = null;
+
+  function renderLog() {
+    log.textContent = '';
+    for (var i = 0; i < revealed; i++) {
+      var s = SEQ[i];
+      var row = document.createElement('div'); row.className = 'row ' + s.who;
+      var bub = document.createElement('div'); bub.className = 'bub';
+      var tag = document.createElement('p'); tag.className = 'who-tag'; tag.textContent = s.who === 'cust' ? dict.cust : dict.agent;
+      var hiEl = document.createElement('div'); hiEl.className = 'hi'; hiEl.textContent = s.hi;
+      var enEl = document.createElement('div'); enEl.className = 'en'; enEl.textContent = s.en;
+      bub.appendChild(tag); bub.appendChild(hiEl); bub.appendChild(enEl);
+      row.appendChild(bub); log.appendChild(row);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function finish() {
+    playing = false; playBtn.disabled = false; playBtn.textContent = dict.replay;
+  }
+  function step(i) {
+    if (i >= SEQ.length) { finish(); return; }
+    revealed = i + 1; renderLog();
+    var s = SEQ[i];
+    if (!s.audio) { setTimeout(function () { if (playing) step(i + 1); }, 1400); return; }
+    audio = new Audio(s.audio);
+    var advanced = false, go = function () { if (!advanced && playing) { advanced = true; step(i + 1); } };
+    audio.addEventListener('ended', go);
+    audio.addEventListener('error', function () { setTimeout(go, 600); });
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { setTimeout(go, 700); }); // headless/autoplay-blocked fallback
+  }
+  function playAll() {
+    if (playing) return;
+    playing = true; revealed = 0; playBtn.disabled = true; playBtn.textContent = dict.playing;
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+    step(0);
+  }
+
+  function apply(l) {
+    lang = (l === 'en') ? 'en' : 'hi'; dict = (lang === 'en') ? en : hi;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (dict[k] != null) el.textContent = dict[k]; });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    playBtn.textContent = playing ? dict.playing : (revealed ? dict.replay : dict.play);
+    renderLog();
+  }
+
+  var saved = null; try { saved = localStorage.getItem('pl.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var explicit = q.get('lang'), utmSrc = (q.get('utm_source') || '').toLowerCase();
+  var start, persist = false;
+  if (explicit === 'hi' || explicit === 'en') { start = explicit; persist = true; }
+  else if (saved === 'hi' || saved === 'en') { start = saved; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { start = 'hi'; persist = true; }
+  else { start = 'hi'; }
+  if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+
+  apply(start);
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); try { localStorage.setItem('pl.lang', lang); } catch (e) {} });
+  });
+  playBtn.addEventListener('click', playAll);
+
+  // Page visit count only (no customer data), same as the other pages.
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+  if (ref === location.hostname) ref = '';
+  fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+    headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ kind: 'visit', path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null,
+      utm_source: (q.get('utm_source') || '').slice(0, 80) || null, utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null,
+      utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: lang, mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+})();
+</script>
+</body>
+</html>

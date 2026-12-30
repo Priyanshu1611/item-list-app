@@ -188,6 +188,26 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `invoice-format page sends nothing offline (${sent.join(', ')})`);
   await ctx.close();
 }
+// Udhaar call demo (/udhaar-call-demo): Hindi-first, plays the scripted reminder call, sends nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[call-demo] pageerror ${e.message}`));
+  await page.goto(BASE + '/udhaar-call-demo/');
+  await page.locator('#play').waitFor();
+  expect((await page.evaluate(() => document.documentElement.lang)) === 'hi', 'call-demo: defaults to Hindi');
+  expect((await page.locator('h1').innerText()).trim().length > 0, 'call-demo: Hindi heading renders');
+  expect((await page.locator('#play').isVisible()), 'call-demo: has a play button');
+  await page.click('#play'); // starts the scripted call; reveals the first bubble synchronously
+  await page.waitForTimeout(1200);
+  expect((await page.locator('#log .row.agent .bub').count()) >= 1, 'call-demo: playing reveals the first agent line');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'call-demo: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-27-call-demo.png`, fullPage: true });
+  expect(sent.length === 0, `call-demo page sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll bill maker checks passed');
 process.exit(problems.length ? 1 : 0);
