@@ -1,0 +1,37 @@
+# Listening test for the udhaar calling agent (design doc build-order step 1).
+# Renders the fixed Hindi call lines in the free AI4Bharat Indic Parler-TTS
+# voices on a CPU runner, stitches a mock call, and uploads the audio as an
+# artifact for a go/no-go on voice quality. Run by hand (workflow_dispatch).
+# No customer data: all lines are fixed sample script, safe for the public repo.
+name: voice-sample
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Python deps
+        run: |
+          python -m pip install --upgrade pip
+          # CPU-only torch to keep the install small and avoid CUDA wheels.
+          pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.46.1" sentencepiece soundfile protobuf
+          pip install git+https://github.com/huggingface/parler-tts.git
+      - name: Render samples
+        run: python scripts/voice-sample/render_samples.py
+      - name: Upload audio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: voice-out/
+          if-no-files-found: warn
