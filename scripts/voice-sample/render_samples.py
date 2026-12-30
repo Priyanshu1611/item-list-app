@@ -116,3 +116,5 @@ if __name__ == "__main__":
     except Exception as e:  # noqa: BLE001
         print(f"FAILED: {e}", file=sys.stderr, flush=True)
         raise
+
+# trigger: render MMS samples and commit them back to the branch
