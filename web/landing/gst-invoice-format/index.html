@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GST इनवॉइस फ़ॉर्मेट · मुफ़्त डाउनलोड A4 और थर्मल · GST Invoice Format · MyDukanBook</title>
+<meta name="description" content="मुफ़्त GST इनवॉइस फ़ॉर्मेट भरिए और A4 या थर्मल (80mm) में डाउनलोड/प्रिंट कीजिए। CGST, SGST, IGST अपने आप। बिना साइन-अप। Free GST invoice format, download in A4 and thermal sizes.">
+<link rel="canonical" href="https://mydukanbook.pages.dev/gst-invoice-format/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="GST इनवॉइस फ़ॉर्मेट · मुफ़्त · MyDukanBook">
+<meta property="og:description" content="GST इनवॉइस भरिए और A4 या थर्मल में डाउनलोड कीजिए। CGST/SGST/IGST अपने आप। बिना साइन-अप।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/gst-invoice-format/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+.btn.full { width: 100%; }
+h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 26px 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.intro { color: var(--ink-soft); margin: 0 0 6px; max-width: 48em; }
+.private { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 6px 0 20px; }
+.layout { display: grid; gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.panel h2 { font-size: 19px; margin: 0 0 12px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label { display: grid; gap: 3px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+label .opt { font-weight: 400; color: var(--muted); }
+input, select { font: 400 16px/1.3 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"] { border-color: var(--lena); }
+.item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; align-items: end; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item .name { grid-column: 1 / -1; }
+.item .incl { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 15px; }
+.item .incl input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.item .line { grid-column: 1 / -1; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.item .rm { grid-column: 1 / -1; justify-self: start; }
+.totals { position: sticky; top: 12px; border-top: 6px solid var(--mint); }
+.grand { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 4px; font-weight: 700; }
+.grand b { font-size: 32px; font-variant-numeric: tabular-nums; }
+.words { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.actions { display: grid; gap: 8px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi2 { margin: 24px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.hi2 h2 { margin: 0 0 8px; font-size: 22px; }
+.hi2 ul { margin: 0; padding-left: 20px; color: var(--ink-soft); } .hi2 li { margin: 4px 0; }
+.faq h2 { font-size: 23px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+.made { text-align: center; color: var(--faint); font-size: 14px; margin: 18px 0; }
+footer { border-top: 1px solid var(--line); padding: 20px 0; font-size: 15px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.err { color: var(--lena); font-size: 14px; font-weight: 600; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 1.6fr 1fr; }
+  .item { grid-template-columns: 2.4fr 1.2fr 0.9fr 1.1fr 1.1fr; }
+  .item .name, .item .hsn, .item .qty, .item .rate, .item .gst { grid-column: auto; }
+  .item .incl { grid-column: 1 / -1; } .item .line { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"GST इनवॉइस में क्या-क्या होना चाहिए?","acceptedAnswer":{"@type":"Answer","text":"दुकान का नाम, पता और GSTIN; इनवॉइस नंबर और तारीख़; ग्राहक का नाम (और बड़े बिल पर पता व GSTIN); हर आइटम का नाम, HSN/SAC, मात्रा, रेट; टैक्स योग्य रकम; CGST+SGST या IGST; और कुल रकम। यह फ़ॉर्मेट यह सब अपने आप बनाता है।"}},
+{"@type":"Question","name":"क्या यह GST इनवॉइस फ़ॉर्मेट मुफ़्त है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। कोई साइन-अप नहीं और कोई शुल्क नहीं। इनवॉइस आपके ब्राउज़र में बनता है और आप उसे A4 या थर्मल (80mm) में प्रिंट या PDF सेव कर सकते हैं।"}},
+{"@type":"Question","name":"क्या मेरा डेटा कहीं भेजा जाता है?","acceptedAnswer":{"@type":"Answer","text":"नहीं। आपकी दुकान और इनवॉइस की जानकारी आपके फ़ोन या कंप्यूटर पर ही रहती है। हम सिर्फ़ पेज विज़िट गिनते हैं।"}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="intro" data-t="intro"></p>
+  <span class="private" data-t="private"></span>
+
+  <form id="f" class="layout" autocomplete="on" novalidate>
+    <div style="display:grid;gap:18px">
+      <section class="panel" aria-labelledby="h-shop">
+        <h2 id="h-shop" data-t="h_shop"></h2>
+        <div class="fields">
+          <label class="full"><span data-t="f_sname"></span><input name="s_name" maxlength="80" autocomplete="organization" data-ph="ph_sname"></label>
+          <label><span data-t="f_gstin"></span><input name="s_gstin" maxlength="15" autocapitalize="characters" placeholder="09ABCDE1234F1Z5"></label>
+          <label><span data-t="f_state"></span><select name="s_state"></select></label>
+          <label class="full"><span data-t="f_addr"></span><input name="s_address" maxlength="160" autocomplete="street-address"></label>
+          <label><span data-t="f_phone"></span><input name="s_phone" maxlength="15" inputmode="tel" autocomplete="tel"></label>
+          <label><span data-t="f_upi"></span> <span class="opt" data-t="opt"></span><input name="s_upi" maxlength="80" placeholder="shopname@upi" autocapitalize="none"></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-bill">
+        <h2 id="h-bill" data-t="h_bill"></h2>
+        <div class="fields">
+          <label><span data-t="f_number"></span><input name="number" maxlength="16"></label>
+          <label><span data-t="f_date"></span><input name="date" type="date"></label>
+          <label><span data-t="f_bname"></span> <span class="opt" data-t="opt"></span><input name="b_name" maxlength="80"></label>
+          <label><span data-t="f_bstate"></span> <span class="opt" data-t="opt"></span><select name="b_state"></select></label>
+          <label class="full"><span data-t="f_bgstin"></span> <span class="opt" data-t="opt"></span><input name="b_gstin" maxlength="15" autocapitalize="characters"></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-items">
+        <h2 id="h-items" data-t="h_items"></h2>
+        <div id="items"></div>
+        <button type="button" class="btn small" id="add" data-t="add"></button>
+      </section>
+    </div>
+
+    <aside class="panel totals" aria-live="polite">
+      <div class="grand"><span data-t="total"></span><b id="grand">₹0</b></div>
+      <p class="words" id="words"></p>
+      <p class="err" id="problem" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn dark" id="a4" data-t="dl_a4"></button>
+        <button type="button" class="btn" id="thermal" data-t="dl_thermal"></button>
+        <button type="button" class="btn link" id="clear" data-t="clear"></button>
+      </div>
+      <div class="cta">
+        <p data-t="cta_p"></p>
+        <a class="btn primary full" href="/app?utm_source=invoiceformat&amp;utm_campaign=madewith" data-t="cta_a"></a>
+      </div>
+    </aside>
+  </form>
+
+  <section class="hi2">
+    <h2 data-t="about_h"></h2>
+    <ul>
+      <li data-t="fmt_1"></li><li data-t="fmt_2"></li><li data-t="fmt_3"></li><li data-t="fmt_4"></li><li data-t="fmt_5"></li>
+    </ul>
+  </section>
+
+  <section class="faq">
+    <h2 data-t="faq_h"></h2>
+    <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+    <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+    <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+  </section>
+
+  <p class="made"><span data-t="made_q"></span> <a href="/?utm_source=invoiceformat&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · <a href="/gst-bill-maker/" data-t="l_bill"></a> · <a href="/udhaar-khata/" data-t="l_udhaar"></a> · <a href="/stock-register/" data-t="l_stock"></a> · <a href="/hsn-code-finder/" data-t="l_hsnfind"></a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+
+<template id="item-t">
+  <div class="item">
+    <label class="name"><span class="l-name"></span><input data-k="name" maxlength="120"></label>
+    <label class="hsn"><span class="l-hsn"></span><input data-k="hsn" maxlength="8" inputmode="numeric"></label>
+    <label class="qty"><span class="l-qty"></span><input data-k="qty" inputmode="decimal" value="1"></label>
+    <label class="rate"><span class="l-rate"></span><input data-k="rate" inputmode="decimal"></label>
+    <label class="gst"><span class="l-gst"></span><select data-k="gst"></select></label>
+    <label class="incl"><input type="checkbox" data-k="incl" checked> <span class="l-incl"></span></label>
+    <div class="line" data-k="total">₹0.00</div>
+    <button type="button" class="btn link rm"></button>
+  </div>
+</template>
+
+<script src="/pay/qrcode.js"></script>
+<script src="/gst-bill-maker/engine.js"></script>
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var en = {
+    h1: 'GST invoice format', intro: 'Fill a GST tax invoice and download or print it in A4 or thermal (80 mm) size. CGST and SGST, or IGST for another state, are worked out for you. No sign-up.',
+    private: 'Your details stay on this device. Nothing is sent to us.',
+    h_shop: 'Your shop', f_sname: 'Shop or business name', ph_sname: 'e.g. Sharma Hardware',
+    f_gstin: 'GSTIN', f_state: 'State', f_addr: 'Address', f_phone: 'Phone', f_upi: 'UPI ID', opt: '(optional)',
+    h_bill: 'Invoice', f_number: 'Invoice number', f_date: 'Date', f_bname: 'Customer name', f_bstate: 'Customer state', f_bgstin: 'Customer GSTIN',
+    h_items: 'Items', add: '+ Add item', l_name: 'Item', l_hsn: 'HSN/SAC', l_qty: 'Qty', l_rate: 'Rate \u20b9', l_gst: 'GST %', l_incl: 'Rate includes GST', remove: 'Remove',
+    total: 'Total', dl_a4: 'Download A4 (print / PDF)', dl_thermal: 'Download thermal 80mm', clear: 'Start new',
+    cta_p: 'Save invoices with their own numbering and keep every customer\u2019s udhaar khata.', cta_a: 'Save invoices and khata: Start free',
+    about_h: 'What a GST invoice format must include',
+    fmt_1: 'Shop name, address and GSTIN', fmt_2: 'Invoice number and date', fmt_3: 'Customer name (and address + GSTIN for bills of \u20b950,000 or more)',
+    fmt_4: 'Each item: name, HSN/SAC, quantity, rate', fmt_5: 'Taxable value, CGST + SGST or IGST, and the total',
+    faq_h: 'Questions',
+    q1: 'What should a GST invoice include?', a1: 'Shop name, address and GSTIN; invoice number and date; customer name (and address + GSTIN on large bills); each item\u2019s name, HSN/SAC, quantity and rate; taxable value; CGST+SGST or IGST; and the total. This format builds all of it.',
+    q2: 'Is this GST invoice format free?', a2: 'Yes. No sign-up, no charge. The invoice is made in your browser and you can print or save it as a PDF in A4 or thermal (80 mm) size.',
+    q3: 'Is my data sent anywhere?', a3: 'No. Your shop and invoice details stay on your device. We only count page visits.',
+    made_q: 'Made free with', l_bill: 'GST bill maker', l_stock: 'Stock register', l_udhaar: 'Udhaar khata', l_hsnfind: 'HSN code finder',
+    e_name: 'Write your shop name.', e_gstin: 'Add a valid GSTIN, or use the plain GST bill maker.', e_state: 'Choose your shop\u2019s state.', e_bgstin: 'The customer\u2019s GSTIN does not look right.', e_items: 'Add at least one item with a quantity.', e_upi: 'The UPI ID should look like name@bank.'
+  };
+  var hi = {
+    h1: 'GST इनवॉइस फ़ॉर्मेट', intro: 'GST टैक्स इनवॉइस भरिए और उसे A4 या थर्मल (80mm) साइज़ में डाउनलोड या प्रिंट कीजिए। CGST और SGST, या दूसरे राज्य के लिए IGST अपने आप निकलता है। बिना साइन-अप।',
+    private: 'आपकी जानकारी इसी डिवाइस पर रहती है। हमें कुछ नहीं भेजा जाता।',
+    h_shop: 'आपकी दुकान', f_sname: 'दुकान या व्यापार का नाम', ph_sname: 'जैसे शर्मा हार्डवेयर',
+    f_gstin: 'GSTIN', f_state: 'राज्य', f_addr: 'पता', f_phone: 'फ़ोन', f_upi: 'UPI ID', opt: '(वैकल्पिक)',
+    h_bill: 'इनवॉइस', f_number: 'इनवॉइस नंबर', f_date: 'तारीख़', f_bname: 'ग्राहक का नाम', f_bstate: 'ग्राहक का राज्य', f_bgstin: 'ग्राहक का GSTIN',
+    h_items: 'आइटम', add: '+ आइटम जोड़ें', l_name: 'आइटम', l_hsn: 'HSN/SAC', l_qty: 'मात्रा', l_rate: 'रेट \u20b9', l_gst: 'GST %', l_incl: 'रेट में GST शामिल', remove: 'हटाएँ',
+    total: 'कुल', dl_a4: 'A4 डाउनलोड (प्रिंट / PDF)', dl_thermal: 'थर्मल 80mm डाउनलोड', clear: 'नया शुरू करें',
+    cta_p: 'इनवॉइस अपनी नंबरिंग के साथ सेव कीजिए और हर ग्राहक का उधार खाता रखिए।', cta_a: 'इनवॉइस और खाता सेव करें: मुफ़्त शुरू करें',
+    about_h: 'GST इनवॉइस फ़ॉर्मेट में क्या होना चाहिए',
+    fmt_1: 'दुकान का नाम, पता और GSTIN', fmt_2: 'इनवॉइस नंबर और तारीख़', fmt_3: 'ग्राहक का नाम (और \u20b950,000 या ज़्यादा के बिल पर पता व GSTIN)',
+    fmt_4: 'हर आइटम: नाम, HSN/SAC, मात्रा, रेट', fmt_5: 'टैक्स योग्य रकम, CGST + SGST या IGST, और कुल',
+    faq_h: 'सवाल',
+    q1: 'GST इनवॉइस में क्या-क्या होना चाहिए?', a1: 'दुकान का नाम, पता और GSTIN; इनवॉइस नंबर और तारीख़; ग्राहक का नाम (बड़े बिल पर पता व GSTIN); हर आइटम का नाम, HSN/SAC, मात्रा, रेट; टैक्स योग्य रकम; CGST+SGST या IGST; और कुल। यह फ़ॉर्मेट यह सब बनाता है।',
+    q2: 'क्या यह GST इनवॉइस फ़ॉर्मेट मुफ़्त है?', a2: 'हाँ। कोई साइन-अप नहीं, कोई शुल्क नहीं। इनवॉइस आपके ब्राउज़र में बनता है और आप उसे A4 या थर्मल (80mm) में प्रिंट या PDF सेव कर सकते हैं।',
+    q3: 'क्या मेरा डेटा कहीं भेजा जाता है?', a3: 'नहीं। आपकी दुकान और इनवॉइस की जानकारी आपके डिवाइस पर ही रहती है। हम सिर्फ़ पेज विज़िट गिनते हैं।',
+    made_q: 'मुफ़्त बनाया', l_bill: 'GST बिल मेकर', l_stock: 'स्टॉक रजिस्टर', l_udhaar: 'उधार खाता', l_hsnfind: 'HSN कोड फ़ाइंडर',
+    e_name: 'दुकान का नाम लिखिए।', e_gstin: 'सही GSTIN डालिए, या सादा GST बिल मेकर इस्तेमाल कीजिए।', e_state: 'अपनी दुकान का राज्य चुनिए।', e_bgstin: 'ग्राहक का GSTIN सही नहीं लग रहा।', e_items: 'कम से कम एक आइटम मात्रा के साथ जोड़िए।', e_upi: 'UPI ID name@bank जैसा होना चाहिए।'
+  };
+  var dict = hi, lang = 'hi';
+  var M = window.MDB, f = document.getElementById('f'), box = document.getElementById('items'), tpl = document.getElementById('item-t');
+  var STORE = 'mdb.invoiceformat.shop';
+  var num = function (v) { var n = Number(String(v || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  var money = function (n, always) { return M.rupees(n, { paise: always ? 'always' : 'auto' }); };
+  function todayIST() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); }
+
+  ['s_state', 'b_state'].forEach(function (n) {
+    var s = f.elements[n]; s.appendChild(new Option('', ''));
+    M.GST_STATES.forEach(function (st) { s.appendChild(new Option(st.name + ' (' + st.code + ')', st.code)); });
+  });
+
+  function labelItem(node) {
+    node.querySelector('.l-name').textContent = dict.l_name;
+    node.querySelector('.l-hsn').textContent = dict.l_hsn;
+    node.querySelector('.l-qty').textContent = dict.l_qty;
+    node.querySelector('.l-rate').textContent = dict.l_rate;
+    node.querySelector('.l-gst').textContent = dict.l_gst;
+    node.querySelector('.l-incl').textContent = dict.l_incl;
+    node.querySelector('.rm').textContent = dict.remove;
+  }
+  function addItem() {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    var g = node.querySelector('[data-k=gst]');
+    M.GST_RATES.forEach(function (r) { g.appendChild(new Option(r + '%', String(r))); });
+    g.value = '18';
+    labelItem(node);
+    node.querySelector('.rm').addEventListener('click', function () { node.remove(); if (!box.children.length) addItem(); update(); });
+    box.appendChild(node);
+    return node;
+  }
+
+  function read() {
+    var e = f.elements, sState = e.s_state.value || null;
+    var bGstin = e.b_gstin.value.trim().toUpperCase();
+    var bState = e.b_state.value || (bGstin.length >= 2 && /^\d\d/.test(bGstin) ? bGstin.slice(0, 2) : '');
+    var pos = bState || sState, inter = M.isInterState('gst', sState, pos);
+    var inputs = [];
+    [].forEach.call(box.children, function (row) {
+      var q = function (k) { return row.querySelector('[data-k=' + k + ']'); };
+      inputs.push({ name: q('name').value.trim(), hsn: q('hsn').value.trim(), qty: num(q('qty').value), rate: num(q('rate').value), gst: Number(q('gst').value), incl: q('incl').checked });
+    });
+    var t = M.computeBill(inputs.map(function (l) { return { qty: l.qty, rate: l.rate, discountPercent: 0, gstRate: l.gst, priceIncludesGst: l.incl }; }), 'gst', inter);
+    var lines = inputs.map(function (l, i) {
+      var r = t.lines[i];
+      return { id: String(i), line_no: i + 1, item_id: null, name: l.name || 'Item ' + (i + 1), hsn: l.hsn || null, unit: 'pcs', qty: l.qty, rate: l.rate,
+        price_includes_gst: l.incl, discount_percent: 0, gst_rate: l.gst, gross: r.gross, discount: r.discount, taxable_value: r.taxable,
+        cgst: r.cgst, sgst: r.sgst, igst: r.igst, line_total: r.total };
+    });
+    var inv = {
+      id: 'local', business_id: 'local', kind: 'gst', number: e.number.value.trim() || 'INV/1', invoice_date: e.date.value || todayIST(), fy: '',
+      party_id: null, seller: { name: e.s_name.value.trim() || 'My shop', trade_name: e.s_name.value.trim() || 'My shop', gstin: e.s_gstin.value.trim().toUpperCase() || null,
+        state_code: sState, address: e.s_address.value.trim() || null, phone: e.s_phone.value.trim() || null, upi_id: e.s_upi.value.trim() || null, footer: null },
+      buyer_name: e.b_name.value.trim() || null, buyer_phone: null, buyer_gstin: bGstin || null, buyer_address: null,
+      buyer_state_code: bState || null, place_of_supply: pos, is_inter_state: inter, line_count: lines.length,
+      gross_total: t.gross, discount_total: t.discount, taxable_total: t.taxable, cgst_total: t.cgst, sgst_total: t.sgst, igst_total: t.igst,
+      round_off: t.roundOff, grand_total: t.grandTotal, paid_amount: 0, payment_mode: null, notes: null, status: 'issued', cancel_reason: null, created_at: ''
+    };
+    return { inv: inv, lines: lines, inputs: inputs, t: t };
+  }
+
+  function problem(d) {
+    var e = f.elements;
+    if (!e.s_name.value.trim()) return dict.e_name;
+    if (!e.s_gstin.value.trim() || !M.isValidGstin(e.s_gstin.value)) return dict.e_gstin;
+    if (!e.s_state.value) return dict.e_state;
+    if (e.b_gstin.value.trim() && !M.isValidGstin(e.b_gstin.value)) return dict.e_bgstin;
+    if (e.s_upi.value.trim() && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/.test(e.s_upi.value.trim())) return dict.e_upi;
+    if (!d.inputs.some(function (l) { return l.name && l.qty > 0; })) return dict.e_items;
+    return '';
+  }
+
+  function update() {
+    var d = read();
+    [].forEach.call(box.children, function (row, i) { row.querySelector('[data-k=total]').textContent = money(d.t.lines[i].total, true); });
+    document.getElementById('grand').textContent = money(d.t.grandTotal);
+    document.getElementById('words').textContent = d.t.grandTotal ? M.amountInWords(d.t.grandTotal) : '';
+    var e = f.elements;
+    e.s_gstin.setAttribute('aria-invalid', String(!!e.s_gstin.value.trim() && !M.isValidGstin(e.s_gstin.value)));
+    e.b_gstin.setAttribute('aria-invalid', String(!!e.b_gstin.value.trim() && !M.isValidGstin(e.b_gstin.value)));
+    return d;
+  }
+  function saveShop() { var e = f.elements, s = {}; ['s_name', 's_gstin', 's_state', 's_address', 's_phone', 's_upi'].forEach(function (k) { s[k] = e[k].value; }); try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (x) {} }
+  function ready() {
+    var d = update(), p = problem(d);
+    document.getElementById('problem').textContent = p;
+    if (p) return null;
+    saveShop();
+    d.lines = d.lines.filter(function (l, i) { return d.inputs[i].name && d.inputs[i].qty > 0; });
+    d.inv.line_count = d.lines.length;
+    return d;
+  }
+  function printSize(size) {
+    var d = ready(); if (!d) return;
+    var html = M.invoiceHtml(d.inv, d.lines, size);
+    var frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(frame);
+    var doc = frame.contentDocument; doc.open(); doc.write(html); doc.close();
+    setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+    setTimeout(function () { frame.remove(); }, 60000);
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  }
+
+  function apply(l) {
+    lang = (l === 'en') ? 'en' : 'hi'; dict = (lang === 'en') ? en : hi;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (dict[k] != null) el.textContent = dict[k]; });
+    document.querySelectorAll('[data-ph]').forEach(function (el) { var k = el.getAttribute('data-ph'); if (dict[k] != null) el.setAttribute('placeholder', dict[k]); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    [].forEach.call(box.children, labelItem);
+  }
+
+  var saved2 = null; try { saved2 = localStorage.getItem('pl.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var explicit = q.get('lang'), utmSrc = (q.get('utm_source') || '').toLowerCase();
+  var start, persist = false;
+  if (explicit === 'hi' || explicit === 'en') { start = explicit; persist = true; }
+  else if (saved2 === 'hi' || saved2 === 'en') { start = saved2; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { start = 'hi'; persist = true; }
+  else { start = 'hi'; }
+  if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (x) {}
+  Object.keys(saved).forEach(function (k) { if (f.elements[k]) f.elements[k].value = saved[k]; });
+  f.elements.date.value = todayIST();
+  f.elements.number.value = 'INV/' + M.financialYear(new Date()) + '/0001';
+  addItem();
+  apply(start);
+  update();
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); update(); try { localStorage.setItem('pl.lang', lang); } catch (e) {} });
+  });
+  f.addEventListener('input', function () { update(); document.getElementById('problem').textContent = ''; });
+  f.addEventListener('change', update);
+  document.getElementById('add').addEventListener('click', function () { var n = addItem(); n.querySelector('[data-k=name]').focus(); update(); });
+  document.getElementById('a4').addEventListener('click', function () { printSize('a4'); });
+  document.getElementById('thermal').addEventListener('click', function () { printSize('80mm'); });
+  document.getElementById('clear').addEventListener('click', function () {
+    var e = f.elements; ['b_name', 'b_gstin'].forEach(function (k) { e[k].value = ''; }); e.b_state.value = '';
+    box.textContent = ''; addItem(); apply(lang); update();
+  });
+
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+  if (ref === location.hostname) ref = '';
+  function track(kind) {
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (q.get('utm_source') || '').slice(0, 80) || null,
+        utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: lang, mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
+  document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+})();
+</script>
+</body>
+</html>

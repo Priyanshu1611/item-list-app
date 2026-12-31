@@ -1,0 +1,55 @@
+# Listening test for the udhaar calling agent (design doc build-order step 1).
+# Renders the fixed Hindi call lines in the free AI4Bharat Indic Parler-TTS
+# voices on a CPU runner, stitches a mock call, and uploads the audio as an
+# artifact for a go/no-go on voice quality. Run by hand (workflow_dispatch).
+# No customer data: all lines are fixed sample script, safe for the public repo.
+name: voice-sample
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-yy8esu]
+    paths:
+      - 'scripts/voice-sample/**'
+      - '.github/workflows/voice-sample.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Python deps
+        run: |
+          python -m pip install --upgrade pip
+          # CPU-only torch; MMS-TTS (VitsModel) ships with transformers, so no
+          # gated model and no heavy extra deps.
+          pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.46.1" "numpy<2" soundfile scipy protobuf
+      - name: Render samples
+        run: python scripts/voice-sample/render_samples.py
+      - name: Upload audio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: voice-out/
+          if-no-files-found: warn
+      # Artifact storage (Azure blob) is unreachable from the cloud dev env, so
+      # also commit the PII-free sample mp3s back to the branch for retrieval.
+      # [skip ci] stops this commit from re-triggering any workflow (no loop).
+      - name: Commit samples to the branch
+        if: success()
+        run: |
+          mkdir -p scripts/voice-sample/samples
+          cp voice-out/*.mp3 scripts/voice-sample/samples/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/voice-sample/samples
+          git commit -m "voice: rendered MMS Hindi samples [skip ci]" || { echo "nothing to commit"; exit 0; }
+          git push origin HEAD:claude/project-thread-yy8esu

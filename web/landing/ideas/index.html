@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suggest a feature · MyDukanBook ideas board</title>
+<meta name="description" content="Tell us what MyDukanBook should build next, and upvote the ideas you want most. No sign-up needed. अपने सुझाव दीजिए और दूसरों को वोट कीजिए।">
+<link rel="canonical" href="https://mydukanbook.pages.dev/ideas/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Suggest a feature · MyDukanBook">
+<meta property="og:description" content="Tell us what MyDukanBook should build next, and upvote the ideas you want most. No sign-up needed.">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/ideas/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; max-width: 1100px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn:disabled { opacity: .55; cursor: default; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 28px 0 8px; }
+.intro { color: var(--ink-soft); margin: 0 0 18px; max-width: 46em; }
+.panel { background: var(--surface); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+.panel h2 { font-size: 20px; margin: 0 0 12px; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+label .opt { font-weight: 400; color: var(--muted); }
+input, textarea { font: 400 16px/1.35 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; min-height: 46px; width: 100%; }
+textarea { resize: vertical; min-height: 64px; }
+input:focus, textarea:focus { border-color: var(--ink); outline: none; background: #fff; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--lena); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msg { font-size: 14px; font-weight: 600; min-height: 1.2em; margin: 4px 0 0; }
+.msg.err { color: var(--lena); } .msg.ok { color: var(--brand-deep); }
+.list { list-style: none; margin: 0; padding: 0; }
+.idea { display: flex; align-items: flex-start; gap: 14px; border-top: 1px solid var(--line); padding: 14px 0; }
+.idea:first-child { border-top: 0; }
+.vote { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 4px; background: var(--surface); cursor: pointer; font: inherit; color: var(--ink); }
+.vote:hover { border-color: var(--brand); }
+.vote[aria-pressed="true"] { background: var(--brand-wash); border-color: var(--brand); color: var(--brand-deep); }
+.vote .up { font-size: 18px; line-height: 1; }
+.vote .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.idea .body { flex: 1; }
+.idea .t { font-weight: 600; }
+.idea .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.pin { display: inline-block; background: var(--brand-wash); color: var(--brand-deep); font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.made { color: var(--muted); font-size: 14px; margin: 22px 0; }
+footer { border-top: 1px solid var(--line); margin-top: 20px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; height: auto; padding: 18px 16px; color: var(--muted); font-size: 14px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <a class="btn small primary" href="/app?utm_source=ideas&amp;utm_campaign=ideas">Start free</a>
+</div></header>
+<main class="wrap">
+  <h1>Suggest a feature</h1>
+  <p class="intro">Tell us what MyDukanBook should build next, and upvote the ideas you want most. No sign-up needed. <span lang="hi">अपना सुझाव दीजिए और दूसरों के सुझावों को वोट कीजिए।</span></p>
+
+  <section class="panel">
+    <h2>Your idea</h2>
+    <form id="f" novalidate>
+      <label>What should we build? <span class="opt">(required)</span>
+        <textarea id="title" maxlength="140" rows="2" placeholder="e.g. Let me import my item list from Excel" autocomplete="off"></textarea>
+      </label>
+      <label>Your name <span class="opt">(optional)</span>
+        <input id="name" maxlength="40" autocomplete="off">
+      </label>
+      <label>Shop name <span class="opt">(optional)</span>
+        <input id="shop" maxlength="60" autocomplete="off">
+      </label>
+      <label class="hp" aria-hidden="true"><span>Leave this empty</span><input id="website" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="btn primary" id="send">Post idea</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>What others want</h2>
+    <ul class="list" id="list"><li class="idea"><div class="body"><div class="t">Loading ideas…</div></div></li></ul>
+  </section>
+
+  <p class="made">Made free with <a href="/?utm_source=ideas&amp;utm_medium=web&amp;utm_campaign=ideas">MyDukanBook</a> · <a href="/gst-bill-maker/">Free GST bill maker</a> · <a href="/gst-calculator/">GST calculator</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var API = 'https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  var off = /^(localhost|127\.)/.test(location.hostname); // local/test: show the roadmap, send nothing
+  var list = document.getElementById('list'), form = document.getElementById('f');
+  var titleEl = document.getElementById('title'), nameEl = document.getElementById('name'), shopEl = document.getElementById('shop'), hp = document.getElementById('website');
+  var sendBtn = document.getElementById('send'), msg = document.getElementById('msg');
+
+  // Roadmap shown if the board can't be reached yet (e.g. before the DB is ready).
+  var SEED = [
+    'Supplier khata — track what you owe your suppliers',
+    'Stock / inventory — know how much is left',
+    'Collection date on udhaar — a reminder for when money is due',
+    'PDF khata statement on WhatsApp',
+    'Full Hindi app, end to end'
+  ];
+
+  function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'x' + Date.now().toString(16) + Math.random().toString(16).slice(2); } }
+  function vid() { try { var v = localStorage.getItem('mdb.vid'); if (!v) { v = uuid(); localStorage.setItem('mdb.vid', v); } return v; } catch (e) { return uuid(); } }
+  function voted() { try { return JSON.parse(localStorage.getItem('mdb.voted') || '[]'); } catch (e) { return []; } }
+  function markVoted(id) { try { var a = voted(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem('mdb.voted', JSON.stringify(a)); } } catch (e) {} }
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+  function render(rows) {
+    if (!rows.length) { list.innerHTML = '<li class="idea"><div class="body"><div class="t">No ideas yet — be the first.</div></div></li>'; return; }
+    var mine = voted();
+    list.innerHTML = rows.map(function (r) {
+      var meta = [];
+      if (r.name) meta.push(esc(r.name));
+      if (r.shop) meta.push(esc(r.shop));
+      var did = mine.indexOf(r.id) >= 0;
+      return '<li class="idea">' +
+        '<button type="button" class="vote" data-id="' + esc(r.id) + '" aria-pressed="' + (did ? 'true' : 'false') + '" aria-label="Upvote">' +
+          '<span class="up">▲</span><span class="n">' + (r.votes || 0) + '</span>' +
+        '</button>' +
+        '<div class="body"><div class="t">' + esc(r.title) + (r.pinned ? '<span class="pin">On our roadmap</span>' : '') + '</div>' +
+        (meta.length ? '<div class="meta">' + meta.join(' · ') + '</div>' : '') + '</div></li>';
+    }).join('');
+  }
+
+  function renderSeed() {
+    list.innerHTML = SEED.map(function (t) {
+      return '<li class="idea"><button type="button" class="vote" disabled aria-label="Upvote"><span class="up">▲</span><span class="n">—</span></button>' +
+        '<div class="body"><div class="t">' + esc(t) + '<span class="pin">On our roadmap</span></div></div></li>';
+    }).join('');
+  }
+
+  function load() {
+    if (off) { renderSeed(); return; }
+    fetch(API + 'ideas_board?select=id,title,name,shop,pinned,votes&order=pinned.desc,votes.desc,created_at.desc', { headers: H })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rows) { render(rows); })
+      .catch(function () { renderSeed(); });
+  }
+
+  list.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.vote') : null;
+    if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
+    var id = b.dataset.id; if (!id) return;
+    b.setAttribute('aria-pressed', 'true');
+    var n = b.querySelector('.n'); n.textContent = (parseInt(n.textContent, 10) || 0) + 1;
+    markVoted(id);
+    if (off) return;
+    fetch(API + 'idea_votes', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H),
+      body: JSON.stringify({ idea_id: id, visitor_id: vid() }) }).catch(function () {});
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (hp.value) { msg.textContent = 'Thanks!'; msg.className = 'msg ok'; form.reset(); return; } // honeypot: silently drop bots
+    var title = titleEl.value.trim();
+    titleEl.setAttribute('aria-invalid', String(title.length < 3));
+    if (title.length < 3) { msg.textContent = 'Please write a few more words.'; msg.className = 'msg err'; titleEl.focus(); return; }
+    var body = { title: title.slice(0, 140), name: (nameEl.value.trim() || null), shop: (shopEl.value.trim() || null) };
+    if (off) { msg.textContent = 'Thanks! Your idea is posted.'; msg.className = 'msg ok'; form.reset(); titleEl.removeAttribute('aria-invalid'); return; }
+    sendBtn.disabled = true; msg.textContent = 'Posting…'; msg.className = 'msg';
+    fetch(API + 'ideas', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=representation' }, H), body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function () {
+        msg.textContent = 'Thanks! Your idea is posted.'; msg.className = 'msg ok';
+        form.reset(); titleEl.removeAttribute('aria-invalid');
+        if (window.mdbJourney) window.mdbJourney('lead_open', 'session');
+        load();
+      })
+      .catch(function () { msg.textContent = 'Could not save right now. Please try again in a bit.'; msg.className = 'msg err'; })
+      .then(function () { sendBtn.disabled = false; });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
