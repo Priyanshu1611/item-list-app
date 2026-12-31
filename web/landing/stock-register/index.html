@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>स्टॉक रजिस्टर फ़ॉर्मेट · मुफ़्त प्रिंट और Excel · Stock Register Format · MyDukanBook</title>
+<meta name="description" content="दुकान का मुफ़्त स्टॉक रजिस्टर फ़ॉर्मेट: खाली पन्ने A4 पर प्रिंट करें, या ऑनलाइन भरें, बचा स्टॉक अपने आप निकलेगा। Excel (CSV) डाउनलोड, बिना साइन-अप। Free printable stock register format.">
+<link rel="canonical" href="https://mydukanbook.pages.dev/stock-register/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="स्टॉक रजिस्टर फ़ॉर्मेट · मुफ़्त प्रिंट · MyDukanBook">
+<meta property="og:description" content="खाली स्टॉक रजिस्टर प्रिंट करें या ऑनलाइन भरें, बचा स्टॉक अपने आप। बिना साइन-अप।">
+<meta property="og:image" content="https://mydukanbook.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://mydukanbook.pages.dev/stock-register/">
+<meta property="og:type" content="website">
+<link rel="preload" href="/fonts/Mukta_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/Mukta_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url(/fonts/Mukta_400Regular.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url(/fonts/Mukta_600SemiBold.ttf) format("truetype"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(/fonts/Mukta_700Bold.ttf) format("truetype"); }
+:root { --paper: #F4F6F3; --surface: #fff; --sunk: #EAEFEB; --ink: #0B2E22; --ink-soft: #2F4840; --muted: #56665F; --faint: #87938D; --line: #D8DFDA; --brand: #0E7A4F; --mint: #8FD6B0; --brand-deep: #0A5C3B; --brand-wash: #E3F4EA; --lena: #B3261E; --mila: #1C7445; --focus: #1F5EFF; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; max-width: 1100px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 21px; text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 3px; }
+.lang button { font: 600 14px/1 Mukta, sans-serif; border: 0; background: none; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font: 600 17px/1 Mukta, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.btn.link { border: 0; background: none; color: var(--muted); min-height: 40px; padding: 0 8px; text-decoration: underline; }
+.btn.full { width: 100%; }
+h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 26px 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.intro { color: var(--ink-soft); margin: 0 0 16px; max-width: 46em; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 16px; background: var(--brand-wash); color: var(--brand-deep); border-radius: 12px; padding: 12px 16px; font-weight: 600; font-size: 15px; margin: 0 0 20px; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 0 0 18px; }
+.fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.fields .full { grid-column: 1 / -1; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+input, select { font: 400 16px/1.35 Mukta, system-ui, sans-serif; color: var(--ink); background: var(--sunk); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; min-height: 46px; width: 100%; }
+input:focus, select:focus { border-color: var(--ink); outline: none; background: #fff; }
+h2 { font-size: 20px; margin: 0 0 12px; font-weight: 700; }
+.actions { display: grid; gap: 8px; margin-top: 14px; }
+.cta { margin-top: 16px; background: var(--brand-wash); border-radius: 12px; padding: 14px; }
+.cta p { margin: 0 0 10px; color: var(--brand-deep); font-weight: 600; }
+.hi2 { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+.hi2 h2 { font-size: 21px; margin: 0 0 6px; } .hi2 p { margin: 0; color: var(--ink-soft); }
+.faq h2 { font-size: 23px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 6px 0 0; color: var(--ink-soft); }
+.made { color: var(--muted); font-size: 14px; margin: 20px 0; text-align: center; }
+footer { border-top: 1px solid var(--line); margin-top: 20px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; height: auto; padding: 18px 16px; color: var(--muted); font-size: 14px; max-width: 1100px; }
+@media (max-width: 430px) { .fields { grid-template-columns: 1fr; } }
+.item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; grid-template-columns: 1fr 1fr 1fr; align-items: end; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item .full { grid-column: 1 / -1; }
+.item .left { grid-column: 1 / span 2; font-weight: 700; font-variant-numeric: tabular-nums; }
+.item .left.low { color: var(--lena); }
+.item .rm { grid-column: -2 / -1; justify-self: end; }
+.row2 { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.summary { font-weight: 700; margin: 4px 0 0; }
+.hi2 ul { margin: 6px 0 0; padding-left: 20px; color: var(--ink-soft); }
+@media (min-width: 740px) { .item { grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr 1fr; } .item .full { grid-column: auto; } }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"स्टॉक रजिस्टर में क्या-क्या लिखते हैं?","acceptedAnswer":{"@type":"Answer","text":"तारीख़, सामान का नाम, इकाई, शुरुआती स्टॉक, आया (खरीद), गया (बिक्री), बचा स्टॉक और टिप्पणी। बचा स्टॉक = शुरुआती + आया − गया।"}},
+{"@type":"Question","name":"क्या यह स्टॉक रजिस्टर फ़ॉर्मेट मुफ़्त है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। कोई साइन-अप नहीं और कोई शुल्क नहीं। खाली रजिस्टर प्रिंट कर सकते हैं या PDF सेव कर सकते हैं।"}},
+{"@type":"Question","name":"क्या मेरा स्टॉक डेटा कहीं भेजा जाता है?","acceptedAnswer":{"@type":"Answer","text":"नहीं। आपका सामान और गिनती आपके फ़ोन या कंप्यूटर पर ही रहती है। हम सिर्फ़ पेज विज़िट और बटन का इस्तेमाल गिनते हैं।"}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/icons/logo-mark.svg" alt="" width="30" height="30">MyDukanBook</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="intro" data-t="intro"></p>
+  <div class="trust">
+    <span>✓ <span data-t="t_free"></span></span>
+    <span>✓ <span data-t="t_device"></span></span>
+    <span>✓ <span data-t="t_print"></span></span>
+  </div>
+
+  <div class="panel">
+    <h2 data-t="h_blank"></h2>
+    <div class="fields">
+      <label class="full"><span data-t="f_shop"></span><input id="shop" maxlength="80" autocomplete="organization" data-ph="ph_shop"></label>
+      <label><span data-t="f_month"></span><input id="month" type="month"></label>
+      <label><span data-t="f_pages"></span><select id="pages"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
+    </div>
+    <div class="actions"><button type="button" class="btn primary full" id="blank" data-t="blank"></button></div>
+  </div>
+
+  <div class="panel">
+    <h2 data-t="h_fill"></h2>
+    <p class="hint" data-t="fill_hint"></p>
+    <div id="rows"></div>
+    <button type="button" class="btn small" id="add" data-t="add"></button>
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="btn dark full" id="print" data-t="print"></button>
+      <button type="button" class="btn full" id="csv" data-t="csv"></button>
+      <div class="row2">
+        <button type="button" class="btn link" id="next" data-t="next"></button>
+        <button type="button" class="btn link" id="clear" data-t="clear"></button>
+      </div>
+    </div>
+    <div class="cta">
+      <p data-t="cta_p"></p>
+      <a class="btn primary full" href="/app?utm_source=stockregister&amp;utm_campaign=madewith" data-t="cta_a"></a>
+    </div>
+  </div>
+
+  <section class="hi2">
+    <h2 data-t="about_h"></h2>
+    <p data-t="about_p"></p>
+    <ul><li data-t="tip_1"></li><li data-t="tip_2"></li><li data-t="tip_3"></li></ul>
+  </section>
+
+  <section class="faq">
+    <h2 data-t="faq_h"></h2>
+    <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+    <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+    <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+  </section>
+
+  <p class="made"><span data-t="made_q"></span> <a href="/?utm_source=stockregister&amp;utm_medium=web&amp;utm_campaign=madewith">MyDukanBook</a> · <a href="/udhaar-khata/" data-t="l_udhaar"></a> · <a href="/gst-invoice-format/" data-t="l_format"></a> · <a href="/gst-bill-maker/" data-t="l_bill"></a> · <a href="/hsn-code-finder/" data-t="l_hsn"></a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 MyDukanBook</span><span><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ideas/">Suggest a feature</a></span></div></footer>
+
+<template id="row-t">
+  <div class="item">
+    <label class="full"><span class="l-name"></span><input data-k="name" maxlength="80"></label>
+    <label><span class="l-unit"></span><select data-k="unit"></select></label>
+    <label><span class="l-open"></span><input data-k="open" inputmode="decimal" placeholder="0"></label>
+    <label><span class="l-in"></span><input data-k="in" inputmode="decimal" placeholder="0"></label>
+    <label><span class="l-out"></span><input data-k="out" inputmode="decimal" placeholder="0"></label>
+    <label><span class="l-min"></span><input data-k="min" inputmode="decimal"></label>
+    <div class="left" data-k="left"></div>
+    <button type="button" class="btn link rm"></button>
+  </div>
+</template>
+
+<script src="/journey.js"></script>
+<script>
+(function () {
+  var en = {
+    h1: 'Stock register format', intro: 'Print a blank stock register for your shop, or fill it here and the closing stock works out by itself. No sign-up.',
+    t_free: 'Free, no sign-up', t_device: 'Stays on your device', t_print: 'A4 print, PDF, Excel',
+    h_blank: 'Blank register to print', f_shop: 'Shop name', ph_shop: 'e.g. Sharma Hardware', f_month: 'Month', f_pages: 'Pages', blank: 'Print blank register (A4)',
+    h_fill: 'Or fill it online', fill_hint: 'Closing stock = opening + in \u2212 out. Saved in this browser.',
+    name: 'Item name', unit: 'Unit', open: 'Opening', in: 'In (bought)', out: 'Out (sold)', min: 'Low-stock level', left: 'Closing', low: 'low stock', remove: 'Remove', add: '+ Add item',
+    items: 'Items: ', lowcount: 'Low stock: ',
+    print: 'Print filled register', csv: 'Download for Excel (CSV)', next: 'Start next month (closing becomes opening)', clear: 'Start new', confirm_clear: 'Remove all items?', confirm_next: 'Make closing stock the new opening stock and clear In and Out?',
+    empty: 'Write at least one item name.',
+    cta_p: 'Let stock go down by itself when you make a bill. Turn on stock for your items in the free MyDukanBook app.', cta_a: 'Track stock with billing: Start free',
+    about_h: 'What is a stock register?', about_p: 'A stock register is the shop\u2019s record of every item: how much you had, how much came in, how much went out and how much is left.',
+    tip_1: 'Write new goods on the day they arrive.', tip_2: 'Count the shelf once a month and compare it with the register.', tip_3: 'Set a low-stock level for fast-moving items so you reorder in time.',
+    faq_h: 'Questions',
+    q1: 'What goes in a stock register?', a1: 'Date, item name, unit, opening stock, in (purchase), out (sale), closing stock and a remark. Closing = opening + in \u2212 out.',
+    q2: 'Is this stock register format free?', a2: 'Yes. No sign-up, no charge. Print the blank register or save it as a PDF.',
+    q3: 'Is my stock data sent anywhere?', a3: 'No. Your items and counts stay on your device. We only count page visits and button use.',
+    made_q: 'Made free with', l_udhaar: 'Udhaar khata', l_format: 'GST invoice format', l_bill: 'GST bill maker', l_hsn: 'HSN code finder',
+    st_title: 'Stock Register', st_month: 'Month', st_no: 'No.', st_date: 'Date', st_note: 'Remark', st_page: 'Page', st_made: 'Made free with MyDukanBook \u00b7 mydukanbook.pages.dev/stock-register'
+  };
+  var hi = {
+    h1: 'स्टॉक रजिस्टर फ़ॉर्मेट', intro: 'अपनी दुकान के लिए खाली स्टॉक रजिस्टर प्रिंट कीजिए, या यहीं भरिए और बचा स्टॉक अपने आप निकलेगा। बिना साइन-अप।',
+    t_free: 'मुफ़्त, बिना साइन-अप', t_device: 'आपके फ़ोन पर ही', t_print: 'A4 प्रिंट, PDF, Excel',
+    h_blank: 'खाली रजिस्टर प्रिंट करें', f_shop: 'दुकान का नाम', ph_shop: 'जैसे शर्मा हार्डवेयर', f_month: 'महीना', f_pages: 'कितने पन्ने', blank: 'खाली रजिस्टर प्रिंट करें (A4)',
+    h_fill: 'या ऑनलाइन भरें', fill_hint: 'बचा स्टॉक = शुरुआती + आया \u2212 गया। इसी ब्राउज़र में सेव रहता है।',
+    name: 'सामान का नाम', unit: 'इकाई', open: 'शुरुआती', in: 'आया (खरीद)', out: 'गया (बिक्री)', min: 'कम स्टॉक सीमा', left: 'बचा', low: 'स्टॉक कम है', remove: 'हटाएँ', add: '+ सामान जोड़ें',
+    items: 'सामान: ', lowcount: 'कम स्टॉक: ',
+    print: 'भरा हुआ रजिस्टर प्रिंट करें', csv: 'Excel के लिए डाउनलोड (CSV)', next: 'अगला महीना शुरू करें (बचा = शुरुआती)', clear: 'नया शुरू करें', confirm_clear: 'सारा सामान हटाएँ?', confirm_next: 'बचे स्टॉक को नया शुरुआती स्टॉक बनाएँ और आया-गया खाली करें?',
+    empty: 'कम से कम एक सामान का नाम लिखिए।',
+    cta_p: 'बिल बनाते ही स्टॉक अपने आप घटे। मुफ़्त MyDukanBook ऐप में अपने सामान का स्टॉक चालू कीजिए।', cta_a: 'बिलिंग के साथ स्टॉक रखें: मुफ़्त शुरू करें',
+    about_h: 'स्टॉक रजिस्टर क्या है?', about_p: 'स्टॉक रजिस्टर दुकान के हर सामान का हिसाब है: कितना था, कितना आया, कितना गया और कितना बचा।',
+    tip_1: 'नया माल जिस दिन आए, उसी दिन लिखें।', tip_2: 'महीने में एक बार दुकान का माल गिनकर रजिस्टर से मिलाएँ।', tip_3: 'तेज़ बिकने वाले सामान की कम स्टॉक सीमा रखें ताकि समय पर मँगा सकें।',
+    faq_h: 'सवाल',
+    q1: 'स्टॉक रजिस्टर में क्या-क्या लिखते हैं?', a1: 'तारीख़, सामान का नाम, इकाई, शुरुआती स्टॉक, आया (खरीद), गया (बिक्री), बचा स्टॉक और टिप्पणी। बचा = शुरुआती + आया \u2212 गया।',
+    q2: 'क्या यह स्टॉक रजिस्टर फ़ॉर्मेट मुफ़्त है?', a2: 'हाँ। कोई साइन-अप नहीं, कोई शुल्क नहीं। खाली रजिस्टर प्रिंट करें या PDF सेव करें।',
+    q3: 'क्या मेरा स्टॉक डेटा कहीं भेजा जाता है?', a3: 'नहीं। आपका सामान और गिनती आपके डिवाइस पर ही रहती है। हम सिर्फ़ पेज विज़िट और बटन का इस्तेमाल गिनते हैं।',
+    made_q: 'मुफ़्त बनाया', l_udhaar: 'उधार खाता', l_format: 'GST इनवॉइस फ़ॉर्मेट', l_bill: 'GST बिल मेकर', l_hsn: 'HSN कोड फ़ाइंडर',
+    st_title: 'स्टॉक रजिस्टर', st_month: 'महीना', st_no: 'क्रम', st_date: 'तारीख़', st_note: 'टिप्पणी', st_page: 'पन्ना', st_made: 'मुफ़्त बनाया MyDukanBook से \u00b7 mydukanbook.pages.dev/stock-register'
+  };
+  var UNITS = [['pcs', 'नग / pcs'], ['box', 'डिब्बा / box'], ['bag', 'बोरी / bag'], ['kg', 'kg'], ['ltr', 'लीटर / ltr'], ['mtr', 'मीटर / mtr'], ['ft', 'फ़ुट / ft'], ['pkt', 'पैकेट / pkt'], ['dozen', 'दर्जन / dozen']];
+  var dict = hi, lang = 'hi', STORE = 'mdb.stockregister';
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('rows'), tpl = $('row-t');
+  var num = function (v) { var n = Number(String(v || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  var round = function (n) { return Math.round(n * 1000) / 1000; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  function labelRow(node) {
+    ['name', 'unit', 'open', 'in', 'out', 'min'].forEach(function (k) { node.querySelector('.l-' + k).textContent = dict[k]; });
+    node.querySelector('.rm').textContent = dict.remove;
+  }
+  function addRow(data) {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    var u = node.querySelector('[data-k=unit]');
+    UNITS.forEach(function (x) { u.appendChild(new Option(x[1], x[0])); });
+    if (data) ['name', 'unit', 'open', 'in', 'out', 'min'].forEach(function (k) { if (data[k]) node.querySelector('[data-k=' + k + ']').value = data[k]; });
+    labelRow(node);
+    node.querySelector('.rm').addEventListener('click', function () { node.remove(); if (!box.children.length) addRow(); update(); });
+    box.appendChild(node);
+    return node;
+  }
+  function readRows() {
+    return [].map.call(box.children, function (row) {
+      var v = function (k) { return row.querySelector('[data-k=' + k + ']').value.trim(); };
+      var r = { name: v('name'), unit: v('unit'), open: v('open'), in: v('in'), out: v('out'), min: v('min') };
+      r.left = round(num(r.open) + num(r.in) - num(r.out));
+      r.low = r.left < 0 || (r.min !== '' && r.left <= num(r.min));
+      return r;
+    });
+  }
+  function update() {
+    var rows = readRows(), named = 0, low = 0;
+    rows.forEach(function (r, i) {
+      var el = box.children[i].querySelector('[data-k=left]');
+      el.textContent = dict.left + ': ' + r.left + (r.low && r.name ? ' \u00b7 ' + dict.low : '');
+      el.className = 'left' + (r.low && r.name ? ' low' : '');
+      if (r.name) { named++; if (r.low) low++; }
+    });
+    $('summary').textContent = named ? dict.items + named + ' \u00b7 ' + dict.lowcount + low : '';
+    try { localStorage.setItem(STORE, JSON.stringify({ shop: $('shop').value, rows: rows.filter(function (r) { return r.name; }) })); } catch (e) {}
+  }
+
+  function monthText() {
+    var m = $('month').value.split('-');
+    return m.length === 2 ? new Date(+m[0], +m[1] - 1, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long', year: 'numeric' }) : '';
+  }
+  // A4 landscape register. rows = null prints blank ruled pages.
+  function registerHtml(rows) {
+    var PER = 20, pages = rows ? Math.max(1, Math.ceil(rows.length / PER)) : Number($('pages').value);
+    var head = [dict.st_no, dict.st_date, dict.name, dict.unit, dict.open, dict.in, dict.out, dict.left, dict.st_note];
+    var out = '';
+    for (var p = 0; p < pages; p++) {
+      var trs = '';
+      for (var i = 0; i < PER; i++) {
+        var n = p * PER + i, r = rows && rows[n];
+        var cells = r ? [n + 1, '', r.name, r.unit, r.open, r.in, r.out, r.left, r.low ? dict.low : ''] : [n + 1, '', '', '', '', '', '', '', ''];
+        trs += '<tr>' + cells.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+      }
+      out += '<section><header><b>' + esc($('shop').value.trim() || dict.f_shop + ': ____________________') + '</b><span>' + esc(dict.st_title) + ' \u00b7 ' + esc(dict.st_month) + ': ' + esc(monthText() || '__________') + '</span><span>' + esc(dict.st_page) + ' ' + (p + 1) + '</span></header>'
+        + '<table><colgroup><col style="width:5%"><col style="width:9%"><col style="width:26%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup>'
+        + '<thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + trs + '</tbody></table>'
+        + '<footer>' + esc(dict.st_made) + '</footer></section>';
+    }
+    return '<!DOCTYPE html><html lang="' + lang + '"><head><meta charset="utf-8"><title>' + esc(dict.st_title) + '</title><style>'
+      + '@page{size:A4 landscape;margin:8mm}body{font-family:"Mukta","Noto Sans Devanagari","Segoe UI",Arial,sans-serif;color:#000;font-size:11px;margin:0}'
+      + 'section{break-after:page}section:last-child{break-after:auto}header{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:4px}'
+      + 'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:0 4px;height:7.6mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}th{background:#eee}'
+      + 'footer{text-align:center;color:#666;font-size:9px;margin-top:3px}</style></head><body>' + out + '</body></html>';
+  }
+  function printHtml(html) {
+    var frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(frame);
+    var doc = frame.contentDocument; doc.open(); doc.write(html); doc.close();
+    setTimeout(function () { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+    setTimeout(function () { frame.remove(); }, 60000);
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  }
+  function filled() {
+    var rows = readRows().filter(function (r) { return r.name; });
+    if (!rows.length) { $('summary').textContent = dict.empty; return null; }
+    return rows;
+  }
+  function downloadCsv(rows) {
+    var cell = function (v) {
+      var s = String(v);
+      if (/^[=+@\t\r]/.test(s) || /^-(?!\d)/.test(s)) s = "'" + s; // stop Excel running a name as a formula
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var lines = [[dict.name, dict.unit, dict.open, dict.in, dict.out, dict.left, dict.min]].concat(rows.map(function (r) { return [r.name, r.unit, num(r.open), num(r.in), num(r.out), r.left, r.min]; }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(function (l) { return l.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'stock-register-' + ($('month').value || 'mydukanbook') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    if (window.mdbJourney) window.mdbJourney('tool_use');
+  }
+
+  function apply(l) {
+    lang = (l === 'en') ? 'en' : 'hi'; dict = (lang === 'en') ? en : hi;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (dict[k] != null) el.textContent = dict[k]; });
+    document.querySelectorAll('[data-ph]').forEach(function (el) { var k = el.getAttribute('data-ph'); if (dict[k] != null) el.setAttribute('placeholder', dict[k]); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    [].forEach.call(box.children, labelRow);
+    update();
+  }
+
+  var savedLang = null; try { savedLang = localStorage.getItem('pl.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var explicit = q.get('lang'), utmSrc = (q.get('utm_source') || '').toLowerCase();
+  var start = 'hi', persist = false;
+  if (explicit === 'hi' || explicit === 'en') { start = explicit; persist = true; }
+  else if (savedLang === 'hi' || savedLang === 'en') { start = savedLang; }
+  else if (['whatsapp', 'wa', 'ig', 'instagram'].indexOf(utmSrc) >= 0) { persist = true; }
+  if (persist) { try { localStorage.setItem('pl.lang', start); } catch (e) {} }
+
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
+  $('shop').value = saved.shop || '';
+  $('month').value = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
+  (saved.rows || []).forEach(addRow);
+  if (!box.children.length) addRow();
+  apply(start);
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); try { localStorage.setItem('pl.lang', lang); } catch (e) {} });
+  });
+  $('add').addEventListener('click', function () { var n = addRow(); n.querySelector('[data-k=name]').focus(); update(); });
+  box.addEventListener('input', update);
+  box.addEventListener('change', update);
+  $('shop').addEventListener('input', update);
+  $('blank').addEventListener('click', function () { printHtml(registerHtml(null)); });
+  $('print').addEventListener('click', function () { var r = filled(); if (r) printHtml(registerHtml(r)); });
+  $('csv').addEventListener('click', function () { var r = filled(); if (r) downloadCsv(r); });
+  $('next').addEventListener('click', function () {
+    if (!filled() || !window.confirm(dict.confirm_next)) return;
+    var rows = readRows().filter(function (r) { return r.name; });
+    box.textContent = '';
+    rows.forEach(function (r) { addRow({ name: r.name, unit: r.unit, open: String(Math.max(0, r.left)), min: r.min }); });
+    var m = $('month').value.split('-');
+    if (m.length === 2) $('month').value = new Date(Date.UTC(+m[0], +m[1], 1)).toISOString().slice(0, 7);
+    apply(lang);
+  });
+  $('clear').addEventListener('click', function () {
+    if (!window.confirm(dict.confirm_clear)) return;
+    box.textContent = ''; addRow(); apply(lang);
+  });
+
+  // Page visit count only (no stock details), same as the other pages.
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmxtYW93YXJzcXNmeGVjcGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTM1NzIsImV4cCI6MjA5MTA2OTU3Mn0.n8780BrIJhRdjs8bhfoCqa-AWugIK3MPQmQgQ0QbDks';
+  var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (x) {}
+  if (ref === location.hostname) ref = '';
+  function track(kind) {
+    fetch('https://ekrlmaowarsqsfxecpcz.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, path: location.pathname.slice(0, 200), referrer_host: ref.slice(0, 200) || null, utm_source: (q.get('utm_source') || '').slice(0, 80) || null,
+        utm_medium: (q.get('utm_medium') || '').slice(0, 80) || null, utm_campaign: (q.get('utm_campaign') || '').slice(0, 80) || null, lang: lang, mobile: matchMedia('(max-width: 759px)').matches }) }).catch(function () {});
+  }
+  document.querySelectorAll('a[href^="/app"]').forEach(function (a) { a.addEventListener('click', function () { track('signup_click'); }); });
+  track('visit');
+})();
+</script>
+</body>
+</html>
