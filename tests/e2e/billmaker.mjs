@@ -188,6 +188,51 @@ for (const [vp, tag] of [[{ width: 375, height: 812 }, 'phone'], [{ width: 1366,
   expect(sent.length === 0, `invoice-format page sends nothing offline (${sent.join(', ')})`);
   await ctx.close();
 }
+// Stock register (/stock-register): Hindi-first, closing stock maths, blank + filled print, CSV, sends nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) sent.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`[stock] pageerror ${e.message}`));
+  page.on('dialog', (d) => d.accept());
+  await page.goto(BASE + '/stock-register/');
+  await page.locator('#rows .item').first().waitFor();
+  expect((await page.evaluate(() => document.documentElement.lang)) === 'hi', 'stock: defaults to Hindi');
+  const printed = () => page.evaluate(() => { const d = [...document.querySelectorAll('iframe')].pop().contentDocument; return { pages: d.querySelectorAll('section').length, rows: d.querySelectorAll('tbody tr').length, text: d.body.textContent }; });
+  await page.click('#blank');
+  const blank = await printed();
+  expect(blank.pages === 2 && blank.rows === 40 && blank.text.includes('स्टॉक रजिस्टर'), 'stock: blank register prints 2 ruled pages');
+  await page.fill('#shop', 'Sharma Hardware');
+  const row = page.locator('#rows .item').nth(0);
+  await row.locator('[data-k=name]').fill('=Cement, 50kg');
+  await row.locator('[data-k=open]').fill('40');
+  await row.locator('[data-k=in]').fill('10');
+  await row.locator('[data-k=out]').fill('45');
+  await row.locator('[data-k=min]').fill('10');
+  expect((await row.locator('[data-k=left]').textContent()).includes('5') && (await row.locator('[data-k=left]').getAttribute('class')).includes('low'), 'stock: 40 + 10 − 45 leaves 5 and flags low stock');
+  await page.click('#print');
+  expect((await printed()).text.includes('Cement, 50kg'), 'stock: filled register prints the item');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#csv')]);
+  const csv = (await import('node:fs')).readFileSync(await dl.path(), 'utf8');
+  expect(csv.includes('"\'=Cement, 50kg",pcs,40,10,45,5,10'), 'stock: CSV has the row, quoted and formula-safe');
+  await page.reload();
+  expect((await page.inputValue('#rows [data-k=open]')) === '40', 'stock: entries remembered in this browser');
+  await page.click('#next');
+  expect((await page.inputValue('#rows [data-k=open]')) === '5' && (await page.inputValue('#rows [data-k=out]')) === '', 'stock: next month carries closing to opening');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'stock: no sideways scroll on phone');
+  await page.screenshot({ path: `${OUT}/phone-28-stock-register.png`, fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.screenshot({ path: `${OUT}/laptop-28-stock-register.png`, fullPage: true });
+  const sheet = await ctx.newPage();
+  await page.click('#print');
+  await sheet.setViewportSize({ width: 1060, height: 720 });
+  await sheet.setContent(await page.evaluate(() => [...document.querySelectorAll('iframe')].pop().contentDocument.documentElement.outerHTML));
+  await sheet.screenshot({ path: `${OUT}/laptop-29-stock-register-print.png`, fullPage: true });
+  expect(sent.length === 0, `stock page sends nothing offline (${sent.join(', ')})`);
+  await ctx.close();
+}
+
 // Udhaar call demo (/udhaar-call-demo): Hindi-first, plays the scripted reminder call, sends nothing.
 {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
